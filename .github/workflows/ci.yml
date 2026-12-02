@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Manual runs from the Actions tab ("Run workflow"), e.g. when GitHub missed an event.
+  workflow_dispatch:
 
 jobs:
   check:

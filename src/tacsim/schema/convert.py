@@ -8,6 +8,13 @@ from pydantic import BaseModel
 
 from tacsim.core.ratings import parse_rating
 from tacsim.models.catalog import AbilityType, AttackPlan, DefenseSetup, MapTag, RangeProfile, Trait
+from tacsim.models.circuit import (
+    Circuit,
+    EventDef,
+    QualificationDef,
+    ReputationRules,
+    StageDef,
+)
 from tacsim.models.rules import (
     AgeRules,
     ConditionRules,
@@ -37,6 +44,7 @@ from tacsim.models.runtime import (
     TeamProfile,
     Weapon,
 )
+from tacsim.schema.circuit import TournamentsSchema
 from tacsim.schema.content import AbilitySchema, AgentSchema, MapSchema, PlayerSchema, TeamSchema
 from tacsim.schema.equipment import AgentMatchupsSchema, ShieldSchema, WeaponSchema
 from tacsim.schema.loader import DataSet
@@ -283,4 +291,57 @@ def build_rules(schema: RulesSchema) -> Rules:
         development=section(DevelopmentRules, schema.development),
         potential=section(PotentialRules, schema.potential),
         condition=section(ConditionRules, schema.condition),
+    )
+
+
+def build_circuit(schema: TournamentsSchema) -> Circuit:
+    """Runtime copy of tournaments.json, events in calendar order."""
+    events: list[EventDef] = []
+    for event in sorted(schema.events, key=lambda item: item.weeks[0]):
+        events.append(
+            EventDef(
+                id=event.id,
+                name=event.name,
+                kind=event.kind,
+                first_week=event.weeks[0],
+                last_week=event.weeks[1],
+                teams=event.teams,
+                stages=tuple(
+                    StageDef(
+                        name=stage.name,
+                        format=stage.format,
+                        teams=stage.teams,
+                        best_of=stage.best_of,
+                        finals_best_of=stage.finals_best_of or stage.best_of,
+                        groups=stage.groups or 1,
+                        advance=stage.advance or 0,
+                        byes=stage.byes,
+                    )
+                    for stage in event.stages
+                ),
+                qualification=tuple(
+                    QualificationDef(source=rule.source, places=tuple(rule.places))
+                    for rule in event.qualification
+                ),
+                circuit_points=dict(event.circuit_points),
+                attended_points=event.attended_points,
+                prize_pool=event.prize.pool,
+                prize_split=tuple(event.prize.split_percent),
+            )
+        )
+    reputation = schema.reputation
+    return Circuit(
+        code=schema.circuit.code,
+        name=schema.circuit.name,
+        events=tuple(events),
+        teams_per_region=schema.teams_per_region,
+        reputation=ReputationRules(
+            regional_by_place=tuple(reputation.regional_by_place),
+            regional_bottom_places=reputation.regional_bottom_places,
+            regional_bottom_change=reputation.regional_bottom_change,
+            international_by_place=tuple(reputation.international_by_place),
+            international_attended=reputation.international_attended,
+            minimum=reputation.minimum,
+            maximum=reputation.maximum,
+        ),
     )

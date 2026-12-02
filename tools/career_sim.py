@@ -36,7 +36,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seasons", type=int, default=20)
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--workers", type=int, default=os.cpu_count() or 1)
-    parser.add_argument("--maps-per-week", type=int, default=2)
     parser.add_argument("--data-dir", type=Path, default=REPO_ROOT / "data")
     args = parser.parse_args(argv)
 
@@ -45,7 +44,7 @@ def main(argv: list[str] | None = None) -> int:
         print("data is invalid:\n" + "\n".join(report.errors))
         return 1
 
-    career = Career(report.data, args.seed, maps_per_week=args.maps_per_week, workers=args.workers)
+    career = Career(report.data, args.seed, workers=args.workers)
     world = career.world
     start_means = starter_means(world)
     start_global = statistics.fmean(start_means.values())
