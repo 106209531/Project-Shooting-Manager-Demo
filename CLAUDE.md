@@ -135,7 +135,7 @@ src/tacsim/save/         Serialization, versioning, migrations
 tests/                   unit/, integration/, regression/
 src/tacsim/worldgen/     Seeded generation of teams and players (integer math only)
 src/tacsim/analysis/     Balance metrics and the parallel balance runner
-src/tacsim/career/       Multi-season career loop (weeks, events, season close, intake)
+src/tacsim/career/       Multi-season career loop (weeks, events, season close, intake) and save/load
 tools/                   validate_data, export_schemas, generate_world, balance_sim
 docs/                    GDD, formulas, competition, decisions, schemas/
 ```
@@ -373,15 +373,17 @@ Keep this list current; remove items when resolved.
 - [x] Author 12 agents, 7 maps, 18 weapons, 4 shields, the ZPC circuit, sponsors, events (M1)
 - [x] Match engine: engagement, round clock, economy, buys, tactics, ultimates, overtime (M2)
 - [x] AI match decisions (lineup, buys, tactics, ultimates), commentary, `tools/sim_match.py` (M2)
-- [ ] Map veto and best-of series (needed by the competition layer, M5)
+- [x] Map veto and best-of series (M5)
 - [x] Management rules: contracts, transfers, compensation, retirement, youth intake (M4)
 - [x] Development, form, morale, fatigue, dynamic potential, scouting ranges (M4)
 - [x] Career loop with AI rosters; 20-season stability check passes on seeds 1 to 3 (M4)
-- [ ] Real ZPC schedule, standings, and Circuit Points replace the M4 placeholder schedule (M5)
-- [ ] AI fee transfers between teams (M5)
+- [x] Real ZPC schedule: brackets, groups, Swiss, GSL, qualification, Circuit Points, prizes, reputation (M5)
+- [x] AI fee transfers between teams (M5)
+- [x] Save/load with versioning, including events in progress (M5)
+- [ ] Board goals and firing (deferred from M5 to M7 with sponsors)
+- [ ] Playable text UI for the manager's own team (M6)
 - [x] Build `tools/balance_sim` and set up the first win-rate report (M3)
 - [x] First balance pass: all targets met on seeds 1 to 5 (M3)
-- [ ] Add save/load with versioning
 
 ---
 
@@ -402,6 +404,7 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-03 | M5 built: ZPC formats as round generators, veto and series, circuit rewards, AI fee bids, versioned saves | See docs/decisions.md |
 | 2026-12-03 | M4 built: management layer, career loop, career_sim; youth potential 12.20; stability criteria revised | See docs/decisions.md |
 | 2026-12-02 | M4 rules agreed: youth and pro contracts, one move per window, minimum pro age 18, dynamic potential, youth intake = retirements ± 2 | See docs/management.md §6 |
 | 2026-12-02 | M3: balance runner with controlled random-agent maps; first tuning pass passes all targets | See docs/decisions.md |

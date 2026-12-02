@@ -244,6 +244,62 @@
       "title": "QualificationRule",
       "type": "object"
     },
+    "ReputationSchema": {
+      "additionalProperties": false,
+      "description": "Reputation changes from event results (docs/competition.md section 5).",
+      "properties": {
+        "international_attended": {
+          "title": "International Attended",
+          "type": "integer"
+        },
+        "international_by_place": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "International By Place",
+          "type": "array"
+        },
+        "maximum": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Maximum",
+          "type": "integer"
+        },
+        "minimum": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Minimum",
+          "type": "integer"
+        },
+        "regional_bottom_change": {
+          "title": "Regional Bottom Change",
+          "type": "integer"
+        },
+        "regional_bottom_places": {
+          "minimum": 0,
+          "title": "Regional Bottom Places",
+          "type": "integer"
+        },
+        "regional_by_place": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Regional By Place",
+          "type": "array"
+        }
+      },
+      "required": [
+        "regional_by_place",
+        "regional_bottom_places",
+        "regional_bottom_change",
+        "international_by_place",
+        "international_attended",
+        "minimum",
+        "maximum"
+      ],
+      "title": "ReputationSchema",
+      "type": "object"
+    },
     "StageFormat": {
       "enum": [
         "double_elimination",
@@ -363,6 +419,9 @@
       "title": "Events",
       "type": "array"
     },
+    "reputation": {
+      "$ref": "#/$defs/ReputationSchema"
+    },
     "roster_locks": {
       "items": {
         "maximum": 52,
@@ -412,7 +471,8 @@
     "calendar",
     "roster_locks",
     "transfer_windows",
-    "events"
+    "events",
+    "reputation"
   ],
   "title": "TournamentsSchema",
   "type": "object"

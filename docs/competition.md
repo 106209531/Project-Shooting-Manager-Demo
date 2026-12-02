@@ -169,7 +169,45 @@ All values are placeholders *(tune)* in `data/tournaments.json`.
 
 ---
 
-## 6. Invariants
+## 6. Implementation notes (M5)
+
+**Stages are generators.** Every format in `tacsim.competition.formats` yields one bracket round at a time and receives that round's outcomes. A stage therefore runs across several weekly turns. An event in progress is saved as its seeding plus the outcomes played so far, and loading replays them.
+
+**Scheduling.**
+- When an event starts, each bracket estimates how many rounds it needs, by a dry run where favorites win.
+- Each event week plays `ceil(remaining rounds / remaining weeks)` rounds per bracket.
+- The event's last week plays everything that is left.
+- Regional events run one bracket per region. International events run a single bracket.
+
+**Double elimination.**
+- The losers of each upper round drop to the lower bracket.
+- The lower bracket plays "minor" rounds among itself until its size matches the number of drop-downs, then a "major" round against them, crossed over to avoid rematches.
+- With the 12-team Opening and 4 byes, the result is the standard places: 1, 2, 3, 4, 5-6, 7-8, 9-12.
+
+**Seeding.**
+- Opening seeds by the previous season's Circuit Points. In year 1 everyone has 0, so seeding falls back to reputation.
+- Shot 1 and Shot 2 seed by the current Circuit Points, then reputation.
+- International events seed by tier (all champions, then runners-up, ...), then Circuit Points.
+- An international double-elimination stage reorders its bottom half so first-round pairs come from different regions where possible.
+- When a stage has fewer teams than remain in the event, the top seeds skip it. In Premiere II, the regional champions wait for the Swiss qualifiers.
+
+**Veto and sides.** See `formulas.md` §2. The opponent of the team that picked a map chooses the starting side. AI teams start on attack when the map's `attacker_bias` is above 0.5.
+
+**Reputation** (`tournaments.json` → `reputation`):
+
+| Event | Change |
+|---|---|
+| Regional | +4 / +2 / +1 for places 1-3; -2 for the bottom 4 places |
+| International | +8 / +5 / +3 / +3 for places 1-4; +1 for every other participant |
+
+Reputation stays within 0-100.
+
+**AI transfers.**
+- At the start of each window, every AI team may buy one clear upgrade (at least +0.80 average over its weakest starter) from a rival in its own region.
+- The fee is the release clause, or 24 months' wages when there is none.
+- The seller keeps its two best starters.
+
+## 7. Invariants
 
 - Every region has exactly 12 tier-1 teams in v0.1.
 - Each event's qualification slots per region match section 1. Qualifiers are resolved before the event starts.

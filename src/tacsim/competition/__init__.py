@@ -1,1 +1,1 @@
-"""ZPC circuit, brackets, standings, Circuit Points (milestone M5)."""
+"""Competition formats, events, standings, and Circuit Points (milestone M5)."""

@@ -4,6 +4,35 @@ Newest first. Each entry: date, decision, reason, and what it affects.
 
 ---
 
+## 2026-12-03: M5 full season built
+
+**Competition**
+- `tacsim.competition.formats` implements double elimination (with byes), round-robin groups, Swiss, and GSL groups as **round generators**.
+- `tacsim.competition.events` handles stage chaining, qualification (including the Circuit Points rule for Sovereign), seeding, region-aware openers, and rewards (Circuit Points, prize money, reputation).
+
+**Series:** `tacsim.ai.series` handles the pro-standard veto on the 7-map pool for Bo1, Bo3, and Bo5, map preferences from mastery and map fit, side choice, and play until a majority.
+
+**Career**
+- The ZPC calendar replaces the M4 placeholder schedule.
+- A full year is 512 series and about 1,280 maps, and takes about 8 s on 24 workers.
+- AI teams also make fee bids at the start of each window, about 40-70 transfers a season.
+
+**Saves**
+- `tacsim.save.world_io` holds the versioned envelope, migrations registry, and world serialization.
+- `tacsim.career.persistence` saves the whole career, including events in progress, which are replayed from their outcomes on load.
+- A test saves mid-event, loads, and checks that 4 more weeks are byte-identical to an uninterrupted run.
+
+**CI:** added `workflow_dispatch`, because GitHub Actions missed the M4 events during an outage.
+
+**Validation**
+- 202 tests pass.
+- The balance report passes (seed 1).
+- The 20-season career passes on seeds 1-3 with the real circuit.
+
+**Deferred:** board goals and firing move to M7 (with sponsors). The manager's own UI is M6.
+
+---
+
 ## 2026-12-03: M4 management layer built
 
 **Code**

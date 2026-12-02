@@ -130,6 +130,20 @@ class EventSchema(BaseModel):
         return self
 
 
+class ReputationSchema(BaseModel):
+    """Reputation changes from event results (docs/competition.md section 5)."""
+
+    model_config = STRICT_CONFIG
+
+    regional_by_place: list[int]
+    regional_bottom_places: NonNegativeInt
+    regional_bottom_change: int
+    international_by_place: list[int]
+    international_attended: int
+    minimum: Annotated[int, Field(ge=0, le=100)]
+    maximum: Annotated[int, Field(ge=0, le=100)]
+
+
 class TournamentsSchema(BaseModel):
     model_config = STRICT_CONFIG
 
@@ -140,6 +154,7 @@ class TournamentsSchema(BaseModel):
     roster_locks: list[Week]
     transfer_windows: list[WeekRange]
     events: Annotated[list[EventSchema], Field(min_length=1)]
+    reputation: ReputationSchema
 
     @model_validator(mode="after")
     def _check(self) -> Self:
