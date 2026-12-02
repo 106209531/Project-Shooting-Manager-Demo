@@ -13,6 +13,7 @@ It draws on the management genre (Football Manager, Esport Manager, Teamfight Ma
 - Overview, features, and roadmap: `README.md`
 - Detailed design: `docs/GDD.md` (create it if missing)
 - Formulas and math: `docs/formulas.md`
+- Competition circuit, calendar, and formats: `docs/competition.md`
 - Decision history: `docs/decisions.md`
 
 **Language policy (v0.1):** everything is in English: code, comments, docs, commit messages, and in-game text. Keep all player-facing strings in one place (see section 9) so localization can be added later.
@@ -23,8 +24,8 @@ It draws on the management genre (Football Manager, Esport Manager, Teamfight Ma
 
 These override convenience. Follow them in every change.
 
-1. **Original content only (IP rule).** Never use names, logos, characters, agents, abilities, maps, weapons, locations, or lore from Valorant or any Riot Games product. This applies to code, comments, variable names, sample data, tests, and docs. When creating new names, invent them; do not lightly alter existing ones. Ability effects must be original and expressed as abstract modifiers.
-2. **Deterministic simulation.** All randomness goes through a seeded RNG that is passed in explicitly. Same seed plus same inputs must produce the same outputs. Never call a global or unseeded random function in game logic.
+1. **Original content only (IP rule).** Never use names, logos, characters, agents, abilities, maps, weapons, locations, or lore from Valorant or any Riot Games product, and never reuse a known character name from any other game or franchise (for example, Overwatch or Apex Legends). This applies to code, comments, variable names, sample data, tests, and docs. When creating new names, invent them; do not lightly alter existing ones. Ability effects must be original and expressed as abstract modifiers. **Exception by design:** match rules, timers, and economy numbers deliberately mirror Valorant's competitive ruleset (rules and numbers are mechanics, not protected expression); when a rule question comes up, follow Valorant's competitive behavior unless `docs/formulas.md` says otherwise. Agent kits must not copy specific Valorant abilities. Competition names never use "VCT", "Masters", "Champions", "Kickoff", or "Stage"; use the ZPC names in `docs/competition.md`.
+2. **Deterministic simulation.** All randomness goes through a seeded RNG that is passed in explicitly. Same seed plus same inputs must produce the same outputs. Never call a global or unseeded random function in game logic. Each subsystem uses its own RNG stream derived from the master seed (see `docs/formulas.md` section 8), so adding a draw in one system never changes another.
 3. **Logic and UI are separate.** Simulation and management code must run headless. Nothing in `sim/`, `management/`, `competition/`, `ai/`, `events/`, or `save/` may import from `ui/`.
 4. **Data-driven balance.** Tuning constants, formulas' weights, agent effects, map values, and economy numbers live in `data/` (especially `data/tuning.json`), not hard-coded in logic.
 5. **Never destroy user data.** Do not delete or overwrite files in `data/` or any save file without explicit instruction. Prefer adding new files or making targeted edits.
@@ -34,16 +35,28 @@ These override convenience. Follow them in every change.
 
 ## 3. Tech Stack
 
-> **Status: not decided.** When the user picks a stack, fill this table and add an entry to `docs/decisions.md`. Until then, do not assume a language. If a task requires code, ask which stack to use.
+> **Status: decided 2026-12-02** (see `docs/decisions.md`).
 
 | Item | Choice |
 |---|---|
-| Language | _TBD_ |
-| UI library | _TBD_ (terminal/text) |
-| Test framework | _TBD_ |
-| Formatter / linter | _TBD_ |
-| Data validation | _TBD_ (JSON Schema or equivalent) |
-| Package manager | _TBD_ |
+| Language | Python 3.12+ (`requires-python >= 3.12`); package `tacsim` under `src/` |
+| Runtime state | `@dataclass(slots=True)` with integer state (ratings in hundredths, scrip, time in tenths) |
+| Data validation | Pydantic v2, **only at boundaries** (`schema/`, `save/`, tools); JSON Schema exported to `docs/schemas/` |
+| UI library | Textual (with Rich), version pinned |
+| Test framework | pytest + Hypothesis (`derandomize=True` in CI) + pytest-xdist |
+| Formatter / linter | ruff (lint + format) |
+| Type checker | pyright, strict mode |
+| Package manager | uv (lockfile `uv.lock` is committed) |
+| Balance analysis | `multiprocessing` for runs; pandas + matplotlib for analysis (dev dependency group only) |
+| CI | GitHub Actions (`.github/workflows/ci.yml`) |
+| Distribution | `uv tool install` for now; PyInstaller or Nuitka at M8 |
+
+**Python-specific rules for determinism and speed**
+- Never import `random`, `secrets`, or `numpy.random` inside `src/tacsim/`. Use `tacsim.core.rng`.
+- Never iterate a `set`/`frozenset` in game logic (string hash order changes between runs). Sort first or use a list or dict.
+- No Pydantic models inside `sim/`, `management/`, `competition/`, `ai/`, or `events/`. Convert at the boundary to plain dataclasses.
+- Before comparing to a random draw, quantize probabilities to an integer threshold (`tacsim.core.rng.Rng.chance`), so platform `math.exp` differences cannot flip outcomes.
+- NumPy and pandas are for tools only, never for the engine.
 
 Fixed decisions:
 - Static game data: JSON (CSV allowed for bulk tables)
@@ -54,29 +67,36 @@ Fixed decisions:
 
 ## 4. Commands
 
-> Fill these in once the stack is chosen. Keep this section accurate; other contributors and AI tools rely on it.
+Keep this section accurate; other contributors and AI tools rely on it.
 
 ```bash
-# install dependencies
-# <TBD>
+# install dependencies (creates .venv from uv.lock)
+uv sync
 
 # run the game
-# <TBD>
+uv run tacsim
 
-# run all tests
-# <TBD>
+# run all tests (parallel)
+uv run pytest -n auto
 
 # run a single test file
-# <TBD>
+uv run pytest tests/unit/test_rng.py
 
 # lint and format
-# <TBD>
+uv run ruff check .
+uv run ruff format .
+
+# type check
+uv run pyright
 
 # validate data files against schemas
-# <TBD>
+uv run python tools/validate_data.py
+
+# export JSON Schemas to docs/schemas/
+uv run python tools/export_schemas.py
 
 # headless balance simulation (default 10,000 matches, fixed seed)
-# <TBD>
+# not available yet (milestone M3)
 ```
 
 Before declaring a task done, run: tests, lint/format, and data validation (if data changed). If any command is not yet available, say so in your report.
@@ -85,27 +105,31 @@ Before declaring a task done, run: tests, lint/format, and data validation (if d
 
 ## 5. Repository Layout and Dependency Rules
 
+All source lives in the package `src/tacsim/`; the short names below are subpackages of it.
+
 ```
-data/           Static content and tuning (JSON/CSV)
-src/core/       Seeded RNG, config loading, ID generation, calendar/time
-src/models/     Plain data structures: Player, Team, Agent, Map, Contract, Tournament
-src/sim/        Match simulation: veto, round, engagement, economy
-src/management/ Finance, transfers, scouting, training, morale, contracts
-src/competition/ Leagues, brackets, standings, rankings
-src/ai/         AI team decision-making
-src/events/     Random event engine
-src/ui/         Text interface: menus, tables, commentary rendering
-src/save/       Serialization, versioning, migrations
-tests/          unit/, integration/, regression/
-tools/          generate_players, balance_sim, validate_data
-docs/           GDD, formulas, decisions
+data/                    Static content and tuning (JSON/CSV)
+src/tacsim/core/         Seeded RNG, seed derivation, rating conversion, IDs, calendar/time
+src/tacsim/models/       Plain dataclasses: Player, Team, Agent, Map, Contract, Tournament
+src/tacsim/schema/       Pydantic v2 models for data files (boundary only) and loaders
+src/tacsim/sim/          Match simulation: veto, round, engagement, economy
+src/tacsim/management/   Finance, transfers, scouting, training, morale, contracts
+src/tacsim/competition/  Circuit, brackets, standings, Circuit Points
+src/tacsim/ai/           AI team decision-making
+src/tacsim/events/       Random event engine
+src/tacsim/ui/           Textual interface: screens, tables, commentary rendering
+src/tacsim/save/         Serialization, versioning, migrations
+tests/                   unit/, integration/, regression/
+tools/                   validate_data, export_schemas, generate_players, balance_sim
+docs/                    GDD, formulas, competition, decisions, schemas/
 ```
 
 **Allowed dependency direction** (arrow means "may import"):
 
 ```
-ui -> management, competition, sim, models, core, save
-save -> models, core
+ui -> management, competition, sim, models, core, save, schema
+save -> schema, models, core
+schema -> models, core
 ai -> management, sim, models, core
 events -> management, models, core
 competition -> sim, models, core
@@ -116,10 +140,12 @@ core -> (nothing in src)
 ```
 
 Rules:
-- No circular imports.
+- No circular imports. `tests/unit/test_architecture.py` enforces these arrows by scanning imports.
 - `models/` contains data and simple helpers only; no I/O, no RNG calls, no UI.
 - `tools/` may import from `src/` but `src/` must never import from `tools/`.
-- Only `core/` constructs RNG instances; everything else receives one as a parameter.
+- Only `core/` constructs RNG instances and derives child seeds; everything else receives one as a parameter.
+- The RNG algorithm is implemented in `core/`, not taken from the language's default random module.
+- Iterate collections in sorted ID order before drawing random numbers; never rely on hash-map order.
 
 ---
 
@@ -127,18 +153,26 @@ Rules:
 
 | Term | Meaning |
 |---|---|
-| Agent | Playable character with a unique kit (3 basic abilities + 1 ultimate) |
+| Agent | Playable character with a unique kit (2 skills + 1 ultimate) |
+| Skill | One of an agent's two non-ultimate abilities: `basic` (bought) or `signature` (1 free charge per round) |
 | Role | Agent category: `vanguard`, `warden`, `seeker`, `anchor` |
 | Beacon | Attacker objective activated at a site (generic stand-in for a bomb-style objective) |
 | Scrip | In-round currency |
 | Funds | Team-level money |
-| Loadout tier | `eco`, `half`, `force`, `full` |
+| Buy strategy | Team-level buy decision: `eco`, `half`, `force`, `full` |
+| Disarm | Defenders neutralizing an active Beacon (7 s, checkpoint at 3.5 s) |
+| Rating | A player attribute on the 0.00 to 20.00 scale |
 | Engagement | One duel or fight inside a round |
 | Execute | Coordinated attacker push on a site |
 | Retake | Defenders recovering a site after the Beacon is activated |
 | Form | Short-term performance modifier |
-| Mastery | A player's skill with a specific agent or map (1 to 100) |
+| Mastery | A player's skill with a specific agent or map (0.00 to 20.00) |
 | Veto | Pre-match map pick/ban phase |
+| ZPC | Zenith Pro Circuit, the tier-1 circuit; prefix of every event name |
+| Opening, Shot 1, Shot 2 | The three regional splits of a year |
+| ZPC Premiere I / II | International events after Opening and after Shot 1 |
+| ZPC Sovereign | Year-end world championship (highest event) |
+| Circuit Points (CP) | Placement points used for seeding and the last Sovereign slots |
 
 Use these terms consistently in code and docs. Do not introduce synonyms.
 
@@ -151,11 +185,14 @@ Use these terms consistently in code and docs. Do not introduce synonyms.
 **Invariants to enforce (with validation and tests):**
 - A team has exactly 5 starters when entering a match; bench size is within configured limits.
 - A player belongs to at most one team at a time; contract dates are consistent.
-- Attributes are integers in the range 1 to 100 unless a field says otherwise.
+- Player ratings (attributes, hidden attributes, mastery) are floats from 0.00 to 20.00 with at most 2 decimals in JSON, and integer hundredths (0 to 2000) inside the game. The loader rejects anything else.
 - Agent composition for a match: 5 agents, no duplicates on the same team (configurable).
-- Each agent has exactly 3 basic abilities and 1 ultimate.
-- Probabilities are clamped to a configured range (for example 0.02 to 0.98) after all modifiers.
-- A match ends when a team reaches 13 rounds with a lead of at least 2 after overtime rules apply; side swap happens after round 12; overtime begins at 12-12 and is played in pairs of rounds.
+- Each agent has exactly 2 skills (one `basic`, one `signature`) and 1 ultimate.
+- All probability modifiers are in logit units; probabilities are clamped once, at the end, to a configured range (for example 0.02 to 0.98).
+- Effects only use stats from the closed stat catalog in `docs/formulas.md` section 2; `mul` is only allowed on multiplier stats. There is no direct round-win effect.
+- Match end (Valorant rules): first to 13; side swap after round 12; at 12-12, overtime swaps sides every round and ends as soon as a team leads by 2. A technical guard (`max_overtime_rounds_guard`) exists only so tests can prove termination; hitting it is an error.
+- Round end follows the win conditions in `docs/formulas.md` section 3 (100 s clock, 45 s Beacon timer, 7 s disarm). Killing all attackers after activation does not win the round without a disarm.
+- Scrip is per player, an integer, never negative, and never above 9,000.
 - Team funds may go negative only if the board-confidence rules allow it; otherwise block the action.
 - IDs are unique and prefixed (`p_`, `t_`, `a_`, `m_`, `tr_`, `sp_`, `ev_`).
 
@@ -174,21 +211,25 @@ BUY_PHASE -> TACTIC_SELECT -> OPENING_CONTACT -> MID_ROUND -> OBJECTIVE -> RESOL
 **Inputs per round:** team states, economy, chosen tactics, agent compositions, map, side, form/morale/fatigue, seeded RNG.
 **Outputs per round:** winner, kill log, economy updates, ultimate points update, narrative events.
 
-**Engagement formula (reference)**
+**Engagement formula (reference; full version in `docs/formulas.md` section 8)**
 
 ```
-score(P) = w_aim*aim + w_react*reflexes + w_pos*positioning + w_sense*game_sense
-         + w_agent*agent_effect + w_loadout*loadout_value + w_form*form
-         + map_modifier + matchup_modifier
-P(A wins) = 1 / (1 + exp(-k * (score(A) - score(B))))
+n(x) = (x - 10) / 10        ratings are on the 0.00 to 20.00 scale
+skill(P) = w_aim*n(aim) + w_react*n(reflexes) + w_pos*n(positioning) + w_sense*n(game_sense)
+           (+ w_clutch*n(clutch) when P is last alive)
+logit(A beats B) = k*(skill(A) - skill(B)) + edges + info + loadout + map + matchup + condition
+P(A beats B) = clamp(sigmoid(logit))
 ```
 
-All weights and `k` come from `data/tuning.json`.
+Every term is in logit units. All weights and `k` come from `data/tuning.json`.
+
+**Where each attribute enters:** aim, reflexes, positioning, and game_sense go into skill. Clutch counts when the player is last alive. Utility scales ability effects. Communication drives the trade check. Consistency sets match-form noise. Mentality sets how fast form changes between matches.
 
 **Ability modeling**
-- Abilities are modifiers (`stat`, `op`, `value`) with a `phase`, `target`, `cost`, and `charges`/`ult_points`.
+- Abilities are modifiers (`stat`, `op`, `value`) with a `phase`, `target`, `cost`, and `charges`/`ult_points`. The stat must come from the catalog.
+- Effect value is scaled by agent mastery and the `utility` attribute. The same ability never stacks with itself, and each stat is capped per side.
 - No coordinates, movement, or line-of-sight. If a mechanic seems to need space, translate it into an abstract modifier (for example, "reduces enemy info" or "raises execute success").
-- Resolve modifiers in a fixed, documented order: base stats, agent effects, loadout, map, matchup, form/morale, then clamp.
+- Fixed order for every check: base skill, agent effects, loadout, map, matchup, condition, then caps, sigmoid, and clamp. The match log prints the breakdown in this order.
 
 **Design preference:** simple, explainable rules beat detailed realism. Every outcome should be traceable in the match log.
 
@@ -222,7 +263,7 @@ All weights and `k` come from `data/tuning.json`.
 
 ## 11. Testing Strategy
 
-**Unit tests** cover: engagement probability math, economy rules (win/loss/bonus, buy decisions), match end conditions (13 rounds, side swap, overtime), contract and finance rules, morale/form updates, ability modifier ordering, ID and schema validation.
+**Unit tests** cover: engagement probability math, economy rules (3,000 / 1,900-2,400-2,900 / 200 / 300 / cap 9,000, overtime 5,000, buy decisions), round clock and Beacon timer outcomes (time-out, detonation, disarm with checkpoint), rating parsing (0.00 to 20.00, 2 decimals), match end conditions (13 rounds, side swap, overtime win by 2), contract and finance rules, morale/form updates, ability modifier ordering, ID and schema validation.
 
 **Integration tests** cover: a full match with a fixed seed, a full season with AI teams, save and load round trips, transfer negotiation flows.
 
@@ -234,9 +275,9 @@ All weights and `k` come from `data/tuning.json`.
 
 | Metric | Target band (tunable) |
 |---|---|
-| Win rate for each agent (when picked) | 47% to 53% |
+| Win rate for each agent (when picked, mirror matches excluded) | 47% to 53% |
 | Pick rate for each agent | Not below 3% and not above 25% |
-| Attacker win share per map | 47% to 53% |
+| Attacker round share per map | 47% to 53%, and within ±0.02 of the map's `attacker_bias` |
 | Win rate of the higher-rated team | Meaningfully above 50% but with real upsets (about 60% to 75% depending on gap) |
 | Average match length | Mostly 20 to 26 rounds |
 
@@ -293,18 +334,26 @@ Report results as a table in your summary whenever a balance-affecting change is
 Keep this list current; remove items when resolved.
 
 **Open design questions**
-- Tech stack choice (language, UI library)
-- Exact number of agents and maps for MVP (current target: about 10 agents, 3 to 4 maps)
+- Exact number of agents for MVP (current target: about 10); the map pool is 7 because the veto format needs it
 - Whether agent compositions may contain duplicate roles or duplicate agents
 - Difficulty model for AI teams
 - Final project name (the working title should be changed before public release)
 - License choice
 
+- Buy policy and ultimate use policy details (thresholds are placeholders in `docs/formulas.md`)
+- Exact shield and weapon prices for the current Valorant patch (re-check against Riot's patch notes); original names for the weapon roster
+- Tactical timeout count per map (check the current official pro rulebook)
+- Prize pool sizes, league stipend, and Circuit Point values (placeholders in `docs/competition.md`)
+- Team movement between years (tier 2, promotion/relegation) is out of scope for v0.1
+- Form update rule between matches (how `mentality` moves form)
+
 **Next steps**
-- [ ] Choose the tech stack; update sections 3 and 4
-- [ ] Write `docs/GDD.md` v0.1 (core loop, MVP scope, systems overview)
-- [ ] Define and validate JSON schemas for player, agent, map, team, tournament
-- [ ] Build `tools/generate_players` (50 to 100 fictional players, seeded)
+- [x] Define the simulation math: logit units, stat catalog, engagement loop, RNG streams (`docs/formulas.md`)
+- [x] Choose the tech stack; update sections 3 and 4
+- [x] Write `docs/GDD.md` v0.1 (core loop, MVP scope, systems overview)
+- [x] Define and validate schemas for player, agent, map, team, tuning (validator rejects unknown stats)
+- [ ] Schemas for tournaments, weapons, shields, sponsors, events (M1)
+- [ ] Build `tools/generate_players` (about 300 to 350 fictional players for 48 teams, seeded)
 - [ ] Prototype a single-round simulation, then a full match with overtime
 - [ ] Build `tools/balance_sim` and set up the first win-rate report
 - [ ] Add save/load with versioning
@@ -322,3 +371,11 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12 | Abilities modeled as abstract modifiers | Keeps simulation simple, explainable, and balanceable |
 | 2026-12 | English only for v0.1 | Simplify first version; strings centralized for later localization |
 | 2026-12 | Deterministic seeded RNG everywhere | Reproducible bugs and balance testing |
+| 2026-12-02 | Logit units for all modifiers; closed stat catalog; no round-win effect | One comparable modifier space; every outcome explainable |
+| 2026-12-02 | Per-subsystem RNG streams; capped overtime | Stable golden tests; guaranteed termination |
+| 2026-12-02 | Renamed Bastion, Pathfinder, Warden's Eye | Avoid other games' IP |
+| 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
+| 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
+| 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-02 | Python 3.12+ / Pydantic v2 (boundary only) / Textual / pytest+Hypothesis / uv+ruff+pyright / GitHub Actions | One language for engine, tools, and tests; fast formula iteration |
+| 2026-12-02 | Tier-1 ZPC circuit: 4 regions × 12 teams; Opening → Premiere I → Shot 1 → Premiere II → Shot 2 → Sovereign over 52 weeks | Owner's request; recognizable 3-letter brand without "VCT" |

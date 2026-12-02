@@ -1,0 +1,40 @@
+[
+  {
+    "id": "a_ember",
+    "name": "Ember",
+    "role": "vanguard",
+    "abilities": [
+      {
+        "id": "scorch_wall",
+        "type": "basic",
+        "phase": "execute",
+        "target": "enemy",
+        "effects": [
+          { "stat": "info", "op": "add", "value": -0.15 },
+          { "stat": "time_delay", "op": "add", "value": 3.0 }
+        ],
+        "cost": 200,
+        "max_charges": 2
+      },
+      {
+        "id": "flare_dash",
+        "type": "signature",
+        "phase": "engagement",
+        "target": "self",
+        "effects": [{ "stat": "first_contact_edge", "op": "add", "value": 0.25 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "inferno_rush",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [
+          { "stat": "execute_edge", "op": "add", "value": 0.4 },
+          { "stat": "duel_edge", "op": "add", "value": 0.1 }
+        ],
+        "ult_points": 7
+      }
+    ]
+  }
+]

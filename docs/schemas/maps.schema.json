@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "MapSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_affinity": {
+          "patternProperties": {
+            "^a_[a-z0-9][a-z0-9_]*$": {
+              "type": "number"
+            }
+          },
+          "title": "Agent Affinity",
+          "type": "object"
+        },
+        "attacker_bias": {
+          "maximum": 0.6,
+          "minimum": 0.4,
+          "title": "Attacker Bias",
+          "type": "number"
+        },
+        "id": {
+          "pattern": "^m_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "role_affinity": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Role"
+          },
+          "title": "Role Affinity",
+          "type": "object"
+        },
+        "site_profiles": {
+          "items": {
+            "$ref": "#/$defs/SiteProfileSchema"
+          },
+          "title": "Site Profiles",
+          "type": "array"
+        },
+        "sites": {
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Sites",
+          "type": "integer"
+        },
+        "tags": {
+          "items": {
+            "$ref": "#/$defs/MapTag"
+          },
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "sites",
+        "attacker_bias",
+        "tags",
+        "role_affinity",
+        "site_profiles"
+      ],
+      "title": "MapSchema",
+      "type": "object"
+    },
+    "MapTag": {
+      "enum": [
+        "tight",
+        "open",
+        "vertical",
+        "long_range"
+      ],
+      "title": "MapTag",
+      "type": "string"
+    },
+    "Role": {
+      "enum": [
+        "vanguard",
+        "warden",
+        "seeker",
+        "anchor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "SiteProfileSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ],
+          "title": "Id",
+          "type": "string"
+        },
+        "openness": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Openness",
+          "type": "number"
+        },
+        "retake_difficulty": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Retake Difficulty",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "openness",
+        "retake_difficulty"
+      ],
+      "title": "SiteProfileSchema",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/MapSchema"
+  },
+  "type": "array"
+}

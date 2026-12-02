@@ -1,0 +1,224 @@
+{
+  "$defs": {
+    "AbilitySchema": {
+      "additionalProperties": false,
+      "properties": {
+        "cost": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost"
+        },
+        "effects": {
+          "items": {
+            "$ref": "#/$defs/EffectSchema"
+          },
+          "minItems": 1,
+          "title": "Effects",
+          "type": "array"
+        },
+        "free_charges_per_round": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Free Charges Per Round"
+        },
+        "id": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "max_charges": {
+          "anyOf": [
+            {
+              "maximum": 4,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Charges"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        },
+        "type": {
+          "$ref": "#/$defs/AbilityType"
+        },
+        "ult_points": {
+          "anyOf": [
+            {
+              "maximum": 12,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ult Points"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "phase",
+        "target",
+        "effects"
+      ],
+      "title": "AbilitySchema",
+      "type": "object"
+    },
+    "AbilityType": {
+      "enum": [
+        "basic",
+        "signature",
+        "ultimate"
+      ],
+      "title": "AbilityType",
+      "type": "string"
+    },
+    "AgentSchema": {
+      "additionalProperties": false,
+      "description": "An agent: exactly 2 skills (one basic, one signature) and 1 ultimate.",
+      "properties": {
+        "abilities": {
+          "items": {
+            "$ref": "#/$defs/AbilitySchema"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "title": "Abilities",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^a_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 32,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "role",
+        "abilities"
+      ],
+      "title": "AgentSchema",
+      "type": "object"
+    },
+    "EffectSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "$ref": "#/$defs/Op"
+        },
+        "stat": {
+          "$ref": "#/$defs/Stat"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "stat",
+        "op",
+        "value"
+      ],
+      "title": "EffectSchema",
+      "type": "object"
+    },
+    "Op": {
+      "enum": [
+        "add",
+        "mul"
+      ],
+      "title": "Op",
+      "type": "string"
+    },
+    "Phase": {
+      "enum": [
+        "pre_round",
+        "engagement",
+        "execute",
+        "post_plant",
+        "retake"
+      ],
+      "title": "Phase",
+      "type": "string"
+    },
+    "Role": {
+      "enum": [
+        "vanguard",
+        "warden",
+        "seeker",
+        "anchor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "Stat": {
+      "enum": [
+        "duel_edge",
+        "first_contact_edge",
+        "trade_edge",
+        "post_plant_edge",
+        "retake_edge",
+        "info",
+        "execute_edge",
+        "hold_edge",
+        "disarm_edge",
+        "trade_chance",
+        "time_delay",
+        "ability_cost",
+        "ult_gain"
+      ],
+      "title": "Stat",
+      "type": "string"
+    },
+    "Target": {
+      "enum": [
+        "self",
+        "team",
+        "enemy"
+      ],
+      "title": "Target",
+      "type": "string"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/AgentSchema"
+  },
+  "type": "array"
+}

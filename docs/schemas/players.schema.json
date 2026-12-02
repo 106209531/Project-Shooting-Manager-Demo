@@ -1,0 +1,324 @@
+{
+  "$defs": {
+    "AgentMasterySchema": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "pattern": "^a_[a-z0-9][a-z0-9_]*$",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "mastery": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Mastery",
+          "type": "number"
+        }
+      },
+      "required": [
+        "agent_id",
+        "mastery"
+      ],
+      "title": "AgentMasterySchema",
+      "type": "object"
+    },
+    "AttributesSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "aim": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Aim",
+          "type": "number"
+        },
+        "clutch": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Clutch",
+          "type": "number"
+        },
+        "communication": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Communication",
+          "type": "number"
+        },
+        "consistency": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Consistency",
+          "type": "number"
+        },
+        "game_sense": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Game Sense",
+          "type": "number"
+        },
+        "mentality": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Mentality",
+          "type": "number"
+        },
+        "positioning": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Positioning",
+          "type": "number"
+        },
+        "reflexes": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Reflexes",
+          "type": "number"
+        },
+        "utility": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Utility",
+          "type": "number"
+        }
+      },
+      "required": [
+        "aim",
+        "reflexes",
+        "game_sense",
+        "positioning",
+        "utility",
+        "clutch",
+        "communication",
+        "mentality",
+        "consistency"
+      ],
+      "title": "AttributesSchema",
+      "type": "object"
+    },
+    "ContractSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "format": "date",
+          "title": "End",
+          "type": "string"
+        },
+        "release_clause": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Release Clause"
+        },
+        "start": {
+          "format": "date",
+          "title": "Start",
+          "type": "string"
+        },
+        "team_id": {
+          "pattern": "^t_[a-z0-9][a-z0-9_]*$",
+          "title": "Team Id",
+          "type": "string"
+        },
+        "wage": {
+          "minimum": 0,
+          "title": "Wage",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "team_id",
+        "wage",
+        "start",
+        "end"
+      ],
+      "title": "ContractSchema",
+      "type": "object"
+    },
+    "HiddenAttributesSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "ambition": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Ambition",
+          "type": "number"
+        },
+        "injury_proneness": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Injury Proneness",
+          "type": "number"
+        },
+        "loyalty": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Loyalty",
+          "type": "number"
+        },
+        "potential": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Potential",
+          "type": "number"
+        },
+        "professionalism": {
+          "description": "Rating from 0.00 to 20.00 with at most 2 decimals",
+          "maximum": 20.0,
+          "minimum": 0.0,
+          "title": "Professionalism",
+          "type": "number"
+        }
+      },
+      "required": [
+        "potential",
+        "injury_proneness",
+        "professionalism",
+        "ambition",
+        "loyalty"
+      ],
+      "title": "HiddenAttributesSchema",
+      "type": "object"
+    },
+    "PlayerSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "age": {
+          "maximum": 45,
+          "minimum": 15,
+          "title": "Age",
+          "type": "integer"
+        },
+        "agent_pool": {
+          "items": {
+            "$ref": "#/$defs/AgentMasterySchema"
+          },
+          "minItems": 1,
+          "title": "Agent Pool",
+          "type": "array"
+        },
+        "attributes": {
+          "$ref": "#/$defs/AttributesSchema"
+        },
+        "contract": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContractSchema"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "handle": {
+          "maxLength": 24,
+          "minLength": 1,
+          "title": "Handle",
+          "type": "string"
+        },
+        "hidden": {
+          "$ref": "#/$defs/HiddenAttributesSchema"
+        },
+        "id": {
+          "pattern": "^p_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "nationality": {
+          "pattern": "^[A-Z]{2}$",
+          "title": "Nationality",
+          "type": "string"
+        },
+        "primary_role": {
+          "$ref": "#/$defs/Role"
+        },
+        "region": {
+          "$ref": "#/$defs/Region"
+        },
+        "secondary_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "traits": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Traits",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "handle",
+        "name",
+        "age",
+        "nationality",
+        "region",
+        "primary_role",
+        "attributes",
+        "hidden",
+        "agent_pool"
+      ],
+      "title": "PlayerSchema",
+      "type": "object"
+    },
+    "Region": {
+      "enum": [
+        "NR",
+        "EA",
+        "SS",
+        "WF"
+      ],
+      "title": "Region",
+      "type": "string"
+    },
+    "Role": {
+      "enum": [
+        "vanguard",
+        "warden",
+        "seeker",
+        "anchor"
+      ],
+      "title": "Role",
+      "type": "string"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/PlayerSchema"
+  },
+  "type": "array"
+}
