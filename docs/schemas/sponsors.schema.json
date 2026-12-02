@@ -1,0 +1,117 @@
+{
+  "$defs": {
+    "SponsorClauseKind": {
+      "enum": [
+        "placement",
+        "reputation"
+      ],
+      "title": "SponsorClauseKind",
+      "type": "string"
+    },
+    "SponsorClauseSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "bonus": {
+          "minimum": 0,
+          "title": "Bonus",
+          "type": "integer"
+        },
+        "event": {
+          "anyOf": [
+            {
+              "pattern": "^tr_[a-z0-9][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event"
+        },
+        "kind": {
+          "$ref": "#/$defs/SponsorClauseKind"
+        },
+        "threshold": {
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Threshold",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "threshold",
+        "bonus"
+      ],
+      "title": "SponsorClauseSchema",
+      "type": "object"
+    },
+    "SponsorSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "base_per_month": {
+          "minimum": 0,
+          "title": "Base Per Month",
+          "type": "integer"
+        },
+        "clauses": {
+          "items": {
+            "$ref": "#/$defs/SponsorClauseSchema"
+          },
+          "title": "Clauses",
+          "type": "array"
+        },
+        "duration_months": {
+          "maximum": 36,
+          "minimum": 1,
+          "title": "Duration Months",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^sp_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "min_reputation": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Min Reputation",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "tier": {
+          "$ref": "#/$defs/SponsorTier"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "tier",
+        "min_reputation",
+        "base_per_month",
+        "duration_months"
+      ],
+      "title": "SponsorSchema",
+      "type": "object"
+    },
+    "SponsorTier": {
+      "enum": [
+        "local",
+        "regional",
+        "global"
+      ],
+      "title": "SponsorTier",
+      "type": "string"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/SponsorSchema"
+  },
+  "type": "array"
+}

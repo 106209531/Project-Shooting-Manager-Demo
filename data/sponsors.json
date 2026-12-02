@@ -1,0 +1,75 @@
+[
+  {
+    "id": "sp_lightwell_energy",
+    "name": "Lightwell Energy",
+    "tier": "global",
+    "min_reputation": 75,
+    "base_per_month": 60000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "placement", "event": "tr_sovereign", "threshold": 4, "bonus": 250000 },
+      { "kind": "reputation", "threshold": 80, "bonus": 10000 }
+    ]
+  },
+  {
+    "id": "sp_quillstone_peripherals",
+    "name": "Quillstone Peripherals",
+    "tier": "global",
+    "min_reputation": 65,
+    "base_per_month": 40000,
+    "duration_months": 24,
+    "clauses": [{ "kind": "placement", "event": "tr_premiere_2", "threshold": 3, "bonus": 120000 }]
+  },
+  {
+    "id": "sp_northpine_mobile",
+    "name": "Northpine Mobile",
+    "tier": "regional",
+    "min_reputation": 50,
+    "base_per_month": 22000,
+    "duration_months": 12,
+    "clauses": [{ "kind": "placement", "event": "tr_shot_2", "threshold": 2, "bonus": 60000 }]
+  },
+  {
+    "id": "sp_bluecask_beverages",
+    "name": "Bluecask Beverages",
+    "tier": "regional",
+    "min_reputation": 45,
+    "base_per_month": 18000,
+    "duration_months": 12,
+    "clauses": [{ "kind": "reputation", "threshold": 55, "bonus": 4000 }]
+  },
+  {
+    "id": "sp_tessellate_cloud",
+    "name": "Tessellate Cloud",
+    "tier": "regional",
+    "min_reputation": 55,
+    "base_per_month": 25000,
+    "duration_months": 18,
+    "clauses": [{ "kind": "placement", "event": "tr_premiere_1", "threshold": 4, "bonus": 70000 }]
+  },
+  {
+    "id": "sp_marrow_apparel",
+    "name": "Marrow Apparel",
+    "tier": "local",
+    "min_reputation": 20,
+    "base_per_month": 8000,
+    "duration_months": 12
+  },
+  {
+    "id": "sp_kettlebrook_foods",
+    "name": "Kettlebrook Foods",
+    "tier": "local",
+    "min_reputation": 10,
+    "base_per_month": 5000,
+    "duration_months": 6
+  },
+  {
+    "id": "sp_ridgeway_chairs",
+    "name": "Ridgeway Chairs",
+    "tier": "local",
+    "min_reputation": 30,
+    "base_per_month": 9000,
+    "duration_months": 12,
+    "clauses": [{ "kind": "placement", "event": "tr_opening", "threshold": 2, "bonus": 15000 }]
+  }
+]

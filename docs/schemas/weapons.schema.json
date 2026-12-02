@@ -1,0 +1,84 @@
+{
+  "$defs": {
+    "RangeProfile": {
+      "enum": [
+        "close",
+        "mid",
+        "long"
+      ],
+      "title": "RangeProfile",
+      "type": "string"
+    },
+    "WeaponClass": {
+      "enum": [
+        "sidearm",
+        "smg",
+        "shotgun",
+        "rifle",
+        "sniper",
+        "machine_gun"
+      ],
+      "title": "WeaponClass",
+      "type": "string"
+    },
+    "WeaponSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "armor_penetration": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Armor Penetration",
+          "type": "number"
+        },
+        "default": {
+          "default": false,
+          "title": "Default",
+          "type": "boolean"
+        },
+        "id": {
+          "pattern": "^w_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "price": {
+          "minimum": 0,
+          "title": "Price",
+          "type": "integer"
+        },
+        "range_profile": {
+          "$ref": "#/$defs/RangeProfile"
+        },
+        "strength": {
+          "maximum": 2.0,
+          "minimum": -2.0,
+          "title": "Strength",
+          "type": "number"
+        },
+        "weapon_class": {
+          "$ref": "#/$defs/WeaponClass"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "weapon_class",
+        "price",
+        "strength",
+        "range_profile",
+        "armor_penetration"
+      ],
+      "title": "WeaponSchema",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/WeaponSchema"
+  },
+  "type": "array"
+}

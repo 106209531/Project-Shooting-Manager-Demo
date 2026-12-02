@@ -1,0 +1,54 @@
+{
+  "$defs": {
+    "ShieldSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "cost": {
+          "minimum": 0,
+          "title": "Cost",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^sh_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "protection": {
+          "minimum": 0,
+          "title": "Protection",
+          "type": "integer"
+        },
+        "regenerates": {
+          "default": false,
+          "title": "Regenerates",
+          "type": "boolean"
+        },
+        "value": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "cost",
+        "protection",
+        "value"
+      ],
+      "title": "ShieldSchema",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/ShieldSchema"
+  },
+  "type": "array"
+}

@@ -9,10 +9,7 @@
         "type": "basic",
         "phase": "execute",
         "target": "enemy",
-        "effects": [
-          { "stat": "info", "op": "add", "value": -0.15 },
-          { "stat": "time_delay", "op": "add", "value": 3.0 }
-        ],
+        "effects": [{ "stat": "info", "op": "add", "value": -0.2 }],
         "cost": 200,
         "max_charges": 2
       },
@@ -34,6 +31,382 @@
           { "stat": "duel_edge", "op": "add", "value": 0.1 }
         ],
         "ult_points": 7
+      }
+    ]
+  },
+  {
+    "id": "a_kestrel",
+    "name": "Kestrel",
+    "role": "vanguard",
+    "abilities": [
+      {
+        "id": "slipstream",
+        "type": "basic",
+        "phase": "engagement",
+        "target": "team",
+        "effects": [{ "stat": "trade_edge", "op": "add", "value": 0.12 }],
+        "cost": 150,
+        "max_charges": 2
+      },
+      {
+        "id": "quickstep",
+        "type": "signature",
+        "phase": "engagement",
+        "target": "self",
+        "effects": [{ "stat": "duel_edge", "op": "add", "value": 0.1 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "tailwind",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [
+          { "stat": "trade_chance", "op": "add", "value": 0.4 },
+          { "stat": "trade_edge", "op": "add", "value": 0.15 }
+        ],
+        "ult_points": 7
+      }
+    ]
+  },
+  {
+    "id": "a_ironclad",
+    "name": "Ironclad",
+    "role": "vanguard",
+    "abilities": [
+      {
+        "id": "bulwark_charge",
+        "type": "basic",
+        "phase": "engagement",
+        "target": "self",
+        "effects": [{ "stat": "first_contact_edge", "op": "add", "value": 0.2 }],
+        "cost": 250,
+        "max_charges": 1
+      },
+      {
+        "id": "brace",
+        "type": "signature",
+        "phase": "post_plant",
+        "target": "self",
+        "effects": [{ "stat": "post_plant_edge", "op": "add", "value": 0.12 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "iron_vanguard",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [
+          { "stat": "first_contact_edge", "op": "add", "value": 0.3 },
+          { "stat": "execute_edge", "op": "add", "value": 0.2 }
+        ],
+        "ult_points": 8
+      }
+    ]
+  },
+  {
+    "id": "a_mire",
+    "name": "Mire",
+    "role": "warden",
+    "abilities": [
+      {
+        "id": "sludge_pool",
+        "type": "basic",
+        "phase": "retake",
+        "target": "enemy",
+        "effects": [{ "stat": "retake_edge", "op": "add", "value": -0.15 }],
+        "cost": 200,
+        "max_charges": 2
+      },
+      {
+        "id": "bog_line",
+        "type": "signature",
+        "phase": "execute",
+        "target": "enemy",
+        "effects": [{ "stat": "execute_edge", "op": "add", "value": -0.15 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "drowned_ground",
+        "type": "ultimate",
+        "phase": "post_plant",
+        "target": "team",
+        "effects": [{ "stat": "post_plant_edge", "op": "add", "value": 0.35 }],
+        "ult_points": 7
+      }
+    ]
+  },
+  {
+    "id": "a_vesper",
+    "name": "Vesper",
+    "role": "warden",
+    "abilities": [
+      {
+        "id": "dusk_veil",
+        "type": "basic",
+        "phase": "execute",
+        "target": "enemy",
+        "effects": [{ "stat": "info", "op": "add", "value": -0.2 }],
+        "cost": 200,
+        "max_charges": 2
+      },
+      {
+        "id": "shade_step",
+        "type": "signature",
+        "phase": "engagement",
+        "target": "self",
+        "effects": [{ "stat": "duel_edge", "op": "add", "value": 0.08 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "eventide",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "enemy",
+        "effects": [
+          { "stat": "info", "op": "add", "value": -0.4 },
+          { "stat": "hold_edge", "op": "add", "value": -0.15 }
+        ],
+        "ult_points": 8
+      }
+    ]
+  },
+  {
+    "id": "a_tallow",
+    "name": "Tallow",
+    "role": "warden",
+    "abilities": [
+      {
+        "id": "tallow_screen",
+        "type": "basic",
+        "phase": "execute",
+        "target": "team",
+        "effects": [{ "stat": "execute_edge", "op": "add", "value": 0.15 }],
+        "cost": 100,
+        "max_charges": 3
+      },
+      {
+        "id": "wick_cloud",
+        "type": "signature",
+        "phase": "retake",
+        "target": "team",
+        "effects": [{ "stat": "retake_edge", "op": "add", "value": 0.1 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "candlefog",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [{ "stat": "execute_edge", "op": "add", "value": 0.35 }],
+        "ult_points": 7
+      }
+    ]
+  },
+  {
+    "id": "a_sonar",
+    "name": "Sonar",
+    "role": "seeker",
+    "abilities": [
+      {
+        "id": "ping_pulse",
+        "type": "basic",
+        "phase": "pre_round",
+        "target": "team",
+        "effects": [{ "stat": "info", "op": "add", "value": 0.15 }],
+        "cost": 250,
+        "max_charges": 1
+      },
+      {
+        "id": "echo_dart",
+        "type": "signature",
+        "phase": "retake",
+        "target": "team",
+        "effects": [{ "stat": "retake_edge", "op": "add", "value": 0.12 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "deep_scan",
+        "type": "ultimate",
+        "phase": "retake",
+        "target": "team",
+        "effects": [
+          { "stat": "info", "op": "add", "value": 0.35 },
+          { "stat": "retake_edge", "op": "add", "value": 0.2 }
+        ],
+        "ult_points": 7
+      }
+    ]
+  },
+  {
+    "id": "a_halcyon",
+    "name": "Halcyon",
+    "role": "seeker",
+    "abilities": [
+      {
+        "id": "stillwater",
+        "type": "basic",
+        "phase": "engagement",
+        "target": "enemy",
+        "effects": [{ "stat": "first_contact_edge", "op": "add", "value": -0.15 }],
+        "cost": 200,
+        "max_charges": 2
+      },
+      {
+        "id": "calm_read",
+        "type": "signature",
+        "phase": "engagement",
+        "target": "team",
+        "effects": [{ "stat": "info", "op": "add", "value": 0.1 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "halcyon_hour",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "enemy",
+        "effects": [
+          { "stat": "duel_edge", "op": "add", "value": -0.15 },
+          { "stat": "hold_edge", "op": "add", "value": -0.15 }
+        ],
+        "ult_points": 8
+      }
+    ]
+  },
+  {
+    "id": "a_lodestar",
+    "name": "Lodestar",
+    "role": "seeker",
+    "abilities": [
+      {
+        "id": "survey_drone",
+        "type": "basic",
+        "phase": "pre_round",
+        "target": "team",
+        "effects": [{ "stat": "info", "op": "add", "value": 0.12 }],
+        "cost": 300,
+        "max_charges": 1
+      },
+      {
+        "id": "true_north",
+        "type": "signature",
+        "phase": "engagement",
+        "target": "team",
+        "effects": [{ "stat": "duel_edge", "op": "add", "value": 0.06 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "guiding_star",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [
+          { "stat": "duel_edge", "op": "add", "value": 0.12 },
+          { "stat": "execute_edge", "op": "add", "value": 0.15 }
+        ],
+        "ult_points": 8
+      }
+    ]
+  },
+  {
+    "id": "a_keystone",
+    "name": "Keystone",
+    "role": "anchor",
+    "abilities": [
+      {
+        "id": "cornerstone",
+        "type": "basic",
+        "phase": "execute",
+        "target": "team",
+        "effects": [{ "stat": "hold_edge", "op": "add", "value": 0.15 }],
+        "cost": 200,
+        "max_charges": 2
+      },
+      {
+        "id": "plumb_line",
+        "type": "signature",
+        "phase": "engagement",
+        "target": "self",
+        "effects": [{ "stat": "duel_edge", "op": "add", "value": 0.1 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "load_bearing",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [{ "stat": "hold_edge", "op": "add", "value": 0.35 }],
+        "ult_points": 8
+      }
+    ]
+  },
+  {
+    "id": "a_bellwether",
+    "name": "Bellwether",
+    "role": "anchor",
+    "abilities": [
+      {
+        "id": "tripwire_bell",
+        "type": "basic",
+        "phase": "pre_round",
+        "target": "enemy",
+        "effects": [{ "stat": "first_contact_edge", "op": "add", "value": -0.12 }],
+        "cost": 200,
+        "max_charges": 2
+      },
+      {
+        "id": "toll",
+        "type": "signature",
+        "phase": "pre_round",
+        "target": "team",
+        "effects": [{ "stat": "info", "op": "add", "value": 0.1 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "alarm_tower",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [
+          { "stat": "info", "op": "add", "value": 0.3 },
+          { "stat": "hold_edge", "op": "add", "value": 0.15 }
+        ],
+        "ult_points": 7
+      }
+    ]
+  },
+  {
+    "id": "a_redoubt",
+    "name": "Redoubt",
+    "role": "anchor",
+    "abilities": [
+      {
+        "id": "barricade",
+        "type": "basic",
+        "phase": "execute",
+        "target": "team",
+        "effects": [{ "stat": "time_delay", "op": "add", "value": 4.0 }],
+        "cost": 300,
+        "max_charges": 1
+      },
+      {
+        "id": "earthwork",
+        "type": "signature",
+        "phase": "execute",
+        "target": "team",
+        "effects": [{ "stat": "hold_edge", "op": "add", "value": 0.1 }],
+        "free_charges_per_round": 1
+      },
+      {
+        "id": "siege_line",
+        "type": "ultimate",
+        "phase": "execute",
+        "target": "team",
+        "effects": [
+          { "stat": "time_delay", "op": "add", "value": 8.0 },
+          { "stat": "hold_edge", "op": "add", "value": 0.2 }
+        ],
+        "ult_points": 8
       }
     ]
   }

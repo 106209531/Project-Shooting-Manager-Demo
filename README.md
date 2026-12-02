@@ -50,7 +50,7 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 | Ruleset | Mirrors Valorant's competitive rules: first to 13, side swap after round 12, overtime at 12-12 until a 2-round lead, 100 s rounds, 45 s Beacon timer |
 | Player ratings | Float 0.00 to 20.00, at most 2 decimals |
 | Agent kit | 2 skills + 1 ultimate |
-| Scope of v0.1 (MVP) | Tier 1 only: 4 regions × 12 teams, about 10 agents, 7-map pool, 1 full 52-week year of the ZPC circuit |
+| Scope of v0.1 (MVP) | Tier 1 only: 4 regions × 12 teams, 12 agents, 7-map pool, 1 full 52-week year of the ZPC circuit |
 | Language (v0.1) | English only |
 | Status | Design and prototype phase |
 
@@ -229,7 +229,7 @@ An ability definition specifies:
 | Bellwether | Anchor | Early warning that blunts rushes |
 | Redoubt | Anchor | Delays enemy Beacon activation |
 
-The MVP ships about 10 of these 12; the final cut is an open question in `CLAUDE.md`.
+The MVP ships all 12 (3 per role). Full kits are in `data/agents.json`.
 
 **Effects use a closed stat catalog** (`duel_edge`, `first_contact_edge`, `trade_edge`, `info`, `execute_edge`, `hold_edge`, `post_plant_edge`, `retake_edge`, `disarm_edge`, `trade_chance`, `time_delay`, `ability_cost`, `ult_gain`). Probability stats are in logit units. There is no direct "win the round" effect: every outcome goes through engagements and checks so the log can explain it. Effect strength scales with the player's agent mastery and `utility` attribute. See `docs/formulas.md`.
 
@@ -376,26 +376,27 @@ Decided on 2026-12-02 (see `docs/decisions.md`).
 
 ## Project Structure
 
-Target layout. Items marked *(M1+)* do not exist yet.
+Target layout. Items marked *(M2+)* do not exist yet.
 
 ```
 .
 ├── README.md
 ├── CLAUDE.md
+├── LICENSE              # MIT
 ├── pyproject.toml / uv.lock
 ├── data/
 │   ├── agents.json
 │   ├── maps.json
 │   ├── tuning.json          # all balance constants
-│   ├── agent_matchups.json  (M1+)
-│   ├── weapons.json         (M1+)
-│   ├── shields.json         (M1+)
-│   ├── players.json         (M1+, generated)
-│   ├── teams.json           (M1+)
-│   ├── tournaments.json     (M1+)
-│   ├── events.json          (M1+)
-│   ├── sponsors.json        (M1+)
-│   └── names/               (M1+, name pools for generation)
+│   ├── agent_matchups.json  # counters and synergies
+│   ├── weapons.json         # 18 weapons, 6 classes
+│   ├── shields.json
+│   ├── players.json         # generated (seeded)
+│   ├── teams.json           # generated (seeded)
+│   ├── tournaments.json     # ZPC circuit and calendar
+│   ├── events.json          # random events
+│   ├── sponsors.json
+│   └── names/pools.json     # name pools for generation
 ├── src/tacsim/
 │   ├── core/                # seeded RNG, seed derivation, ratings, IDs
 │   ├── models/              # plain dataclasses
@@ -414,7 +415,7 @@ Target layout. Items marked *(M1+)* do not exist yet.
 ├── tools/
 │   ├── validate_data.py
 │   ├── export_schemas.py
-│   ├── generate_players.py  (M1)
+│   ├── generate_world.py    # teams.json + players.json
 │   └── balance_sim.py       (M3)
 └── docs/
     ├── GDD.md
@@ -439,6 +440,7 @@ uv run tacsim                            # run the game (placeholder screen in M
 uv run pytest -n auto                    # run tests
 uv run ruff check . && uv run pyright    # lint and type check
 uv run python tools/validate_data.py     # validate data files
+uv run python tools/generate_world.py    # regenerate teams and players (seeded)
 ```
 
 The headless balance simulation arrives in M3. **First milestone for a new contributor:** run the tests and the data validator, then read `docs/formulas.md`.
@@ -507,10 +509,7 @@ Field names are `snake_case`. IDs are prefixed strings.
       "type": "basic",
       "phase": "execute",
       "target": "enemy",
-      "effects": [
-        { "stat": "info", "op": "add", "value": -0.15 },
-        { "stat": "time_delay", "op": "add", "value": 3.0 }
-      ],
+      "effects": [{ "stat": "info", "op": "add", "value": -0.2 }],
       "cost": 200,
       "max_charges": 2
     },
@@ -541,8 +540,8 @@ Field names are `snake_case`. IDs are prefixed strings.
 
 ```json
 {
-  "id": "m_glasshaven",
-  "name": "Glasshaven",
+  "id": "m_glassmere",
+  "name": "Glassmere",
   "sites": 2,
   "attacker_bias": 0.49,
   "tags": ["open", "long_range"],
@@ -590,7 +589,7 @@ Every schema change bumps the save `version` and adds a migration.
 ## Sample Match Log
 
 ```
-=== Nightfall Collective vs Ironwood Syndicate | Map: Glasshaven ===
+=== Nightfall Collective vs Ironwood Syndicate | Map: Glassmere ===
 Round 1 | NFC attack | Pistol round: 800 vs 800
   0:12  Sorrel (Ember) wins the opening duel against Torv (Keystone). 5v4.
   0:31  NFC execute on A with Tallow smoke cover.
@@ -649,7 +648,7 @@ MVP: Sorrel (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 
 ## License
 
-Not yet chosen. Suggested: MIT for code and CC BY 4.0 for data content. Update when decided.
+This project is licensed under the [MIT License](LICENSE). It covers the code and the data content in this repository.
 
 ---
 

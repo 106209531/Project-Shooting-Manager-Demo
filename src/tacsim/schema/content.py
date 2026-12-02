@@ -21,6 +21,7 @@ from tacsim.models.catalog import (
     Role,
     Stat,
     Target,
+    Trait,
 )
 from tacsim.schema.types import (
     STRICT_CONFIG,
@@ -216,7 +217,7 @@ class PlayerSchema(BaseModel):
     attributes: AttributesSchema
     hidden: HiddenAttributesSchema
     agent_pool: Annotated[list[AgentMasterySchema], Field(min_length=1)]
-    traits: list[SnakeName] = Field(default_factory=list[str])
+    traits: list[Trait] = Field(default_factory=list[Trait])
     contract: ContractSchema | None = None
 
     @model_validator(mode="after")
@@ -226,6 +227,8 @@ class PlayerSchema(BaseModel):
             raise ValueError("agent_pool must not repeat an agent")
         if self.secondary_role is self.primary_role:
             raise ValueError("secondary_role must differ from primary_role")
+        if len(set(self.traits)) != len(self.traits):
+            raise ValueError("traits must not repeat")
         return self
 
 

@@ -1,0 +1,20 @@
+[
+  { "id": "w_pike", "name": "Pike", "weapon_class": "sidearm", "price": 0, "strength": 0.0, "range_profile": "close", "armor_penetration": 0.2, "default": true },
+  { "id": "w_scatter", "name": "Scatter", "weapon_class": "sidearm", "price": 300, "strength": 0.15, "range_profile": "close", "armor_penetration": 0.1 },
+  { "id": "w_hornet", "name": "Hornet", "weapon_class": "sidearm", "price": 450, "strength": 0.2, "range_profile": "close", "armor_penetration": 0.15 },
+  { "id": "w_wisp", "name": "Wisp", "weapon_class": "sidearm", "price": 500, "strength": 0.25, "range_profile": "mid", "armor_penetration": 0.3 },
+  { "id": "w_magistrate", "name": "Magistrate", "weapon_class": "sidearm", "price": 800, "strength": 0.3, "range_profile": "mid", "armor_penetration": 0.45 },
+  { "id": "w_gnat", "name": "Gnat", "weapon_class": "smg", "price": 1100, "strength": 0.45, "range_profile": "close", "armor_penetration": 0.25 },
+  { "id": "w_marten", "name": "Marten", "weapon_class": "smg", "price": 1600, "strength": 0.6, "range_profile": "close", "armor_penetration": 0.3 },
+  { "id": "w_bramble", "name": "Bramble", "weapon_class": "shotgun", "price": 850, "strength": 0.4, "range_profile": "close", "armor_penetration": 0.2 },
+  { "id": "w_thresher", "name": "Thresher", "weapon_class": "shotgun", "price": 1850, "strength": 0.65, "range_profile": "close", "armor_penetration": 0.3 },
+  { "id": "w_lark", "name": "Lark", "weapon_class": "rifle", "price": 2050, "strength": 0.75, "range_profile": "mid", "armor_penetration": 0.5 },
+  { "id": "w_heron", "name": "Heron", "weapon_class": "rifle", "price": 2250, "strength": 0.8, "range_profile": "long", "armor_penetration": 0.6 },
+  { "id": "w_harrier", "name": "Harrier", "weapon_class": "rifle", "price": 2900, "strength": 1.0, "range_profile": "mid", "armor_penetration": 0.6 },
+  { "id": "w_mantis", "name": "Mantis", "weapon_class": "rifle", "price": 2900, "strength": 1.0, "range_profile": "long", "armor_penetration": 0.65 },
+  { "id": "w_needle", "name": "Needle", "weapon_class": "sniper", "price": 950, "strength": 0.5, "range_profile": "long", "armor_penetration": 0.6 },
+  { "id": "w_kite", "name": "Kite", "weapon_class": "sniper", "price": 2400, "strength": 0.9, "range_profile": "long", "armor_penetration": 0.8 },
+  { "id": "w_longbow", "name": "Longbow", "weapon_class": "sniper", "price": 4700, "strength": 1.2, "range_profile": "long", "armor_penetration": 1.0 },
+  { "id": "w_rook", "name": "Rook", "weapon_class": "machine_gun", "price": 1600, "strength": 0.55, "range_profile": "mid", "armor_penetration": 0.4 },
+  { "id": "w_bulwark", "name": "Bulwark", "weapon_class": "machine_gun", "price": 3200, "strength": 0.85, "range_profile": "mid", "armor_penetration": 0.5 }
+]

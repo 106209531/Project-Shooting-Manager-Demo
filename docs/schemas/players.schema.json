@@ -274,8 +274,7 @@
         },
         "traits": {
           "items": {
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "type": "string"
+            "$ref": "#/$defs/Trait"
           },
           "title": "Traits",
           "type": "array"
@@ -314,6 +313,23 @@
         "anchor"
       ],
       "title": "Role",
+      "type": "string"
+    },
+    "Trait": {
+      "description": "Player personality and playstyle tags.",
+      "enum": [
+        "entry_fragger",
+        "clutch_master",
+        "tilt_prone",
+        "leader",
+        "lurker",
+        "support_player",
+        "big_game",
+        "streaky",
+        "mentor",
+        "flex"
+      ],
+      "title": "Trait",
       "type": "string"
     }
   },

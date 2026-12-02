@@ -1,7 +1,7 @@
 [
   {
-    "id": "m_glasshaven",
-    "name": "Glasshaven",
+    "id": "m_glassmere",
+    "name": "Glassmere",
     "sites": 2,
     "attacker_bias": 0.49,
     "tags": ["open", "long_range"],
@@ -10,6 +10,86 @@
     "site_profiles": [
       { "id": "A", "openness": 0.7, "retake_difficulty": 0.55 },
       { "id": "B", "openness": 0.4, "retake_difficulty": 0.65 }
+    ]
+  },
+  {
+    "id": "m_cinderfall",
+    "name": "Cinderfall",
+    "sites": 2,
+    "attacker_bias": 0.51,
+    "tags": ["tight", "vertical"],
+    "role_affinity": { "vanguard": 0.1, "warden": 0.05, "seeker": -0.05, "anchor": 0.0 },
+    "agent_affinity": { "a_ironclad": 0.04, "a_tallow": 0.03 },
+    "site_profiles": [
+      { "id": "A", "openness": 0.3, "retake_difficulty": 0.6 },
+      { "id": "B", "openness": 0.35, "retake_difficulty": 0.5 }
+    ]
+  },
+  {
+    "id": "m_verdigris",
+    "name": "Verdigris",
+    "sites": 3,
+    "attacker_bias": 0.52,
+    "tags": ["open"],
+    "role_affinity": { "vanguard": 0.0, "warden": 0.0, "seeker": 0.1, "anchor": -0.05 },
+    "agent_affinity": { "a_sonar": 0.04, "a_lodestar": 0.03 },
+    "site_profiles": [
+      { "id": "A", "openness": 0.6, "retake_difficulty": 0.45 },
+      { "id": "B", "openness": 0.5, "retake_difficulty": 0.5 },
+      { "id": "C", "openness": 0.65, "retake_difficulty": 0.4 }
+    ]
+  },
+  {
+    "id": "m_tidewater",
+    "name": "Tidewater",
+    "sites": 2,
+    "attacker_bias": 0.48,
+    "tags": ["tight"],
+    "role_affinity": { "vanguard": 0.0, "warden": 0.05, "seeker": 0.0, "anchor": 0.1 },
+    "agent_affinity": { "a_keystone": 0.04, "a_mire": 0.03 },
+    "site_profiles": [
+      { "id": "A", "openness": 0.25, "retake_difficulty": 0.7 },
+      { "id": "B", "openness": 0.4, "retake_difficulty": 0.6 }
+    ]
+  },
+  {
+    "id": "m_ashgrove",
+    "name": "Ashgrove",
+    "sites": 2,
+    "attacker_bias": 0.5,
+    "tags": ["vertical"],
+    "role_affinity": { "vanguard": 0.05, "warden": 0.0, "seeker": 0.05, "anchor": 0.0 },
+    "agent_affinity": { "a_kestrel": 0.03, "a_halcyon": 0.03 },
+    "site_profiles": [
+      { "id": "A", "openness": 0.5, "retake_difficulty": 0.5 },
+      { "id": "B", "openness": 0.45, "retake_difficulty": 0.55 }
+    ]
+  },
+  {
+    "id": "m_lanternreach",
+    "name": "Lanternreach",
+    "sites": 3,
+    "attacker_bias": 0.53,
+    "tags": ["open", "long_range"],
+    "role_affinity": { "vanguard": -0.05, "warden": 0.05, "seeker": 0.1, "anchor": -0.05 },
+    "agent_affinity": { "a_vesper": 0.04, "a_bellwether": 0.02 },
+    "site_profiles": [
+      { "id": "A", "openness": 0.75, "retake_difficulty": 0.4 },
+      { "id": "B", "openness": 0.55, "retake_difficulty": 0.5 },
+      { "id": "C", "openness": 0.7, "retake_difficulty": 0.45 }
+    ]
+  },
+  {
+    "id": "m_quarry_nine",
+    "name": "Quarry Nine",
+    "sites": 2,
+    "attacker_bias": 0.47,
+    "tags": ["tight", "vertical"],
+    "role_affinity": { "vanguard": 0.0, "warden": 0.1, "seeker": -0.05, "anchor": 0.05 },
+    "agent_affinity": { "a_redoubt": 0.04, "a_tallow": 0.02 },
+    "site_profiles": [
+      { "id": "A", "openness": 0.3, "retake_difficulty": 0.65 },
+      { "id": "B", "openness": 0.35, "retake_difficulty": 0.6 }
     ]
   }
 ]

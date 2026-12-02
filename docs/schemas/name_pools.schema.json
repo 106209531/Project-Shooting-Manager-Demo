@@ -1,0 +1,162 @@
+{
+  "$defs": {
+    "Region": {
+      "enum": [
+        "NR",
+        "EA",
+        "SS",
+        "WF"
+      ],
+      "title": "Region",
+      "type": "string"
+    },
+    "RegionNamesSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "$ref": "#/$defs/SyllablePoolSchema"
+        },
+        "given": {
+          "$ref": "#/$defs/SyllablePoolSchema"
+        },
+        "nationalities": {
+          "minProperties": 1,
+          "patternProperties": {
+            "^[A-Z]{2}$": {
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "title": "Nationalities",
+          "type": "object"
+        }
+      },
+      "required": [
+        "nationalities",
+        "given",
+        "family"
+      ],
+      "title": "RegionNamesSchema",
+      "type": "object"
+    },
+    "SyllablePoolSchema": {
+      "additionalProperties": false,
+      "description": "Names are built as start + (optional middle) + end.",
+      "properties": {
+        "ends": {
+          "items": {
+            "pattern": "^[a-z]{1,6}$",
+            "type": "string"
+          },
+          "minItems": 3,
+          "title": "Ends",
+          "type": "array"
+        },
+        "middles": {
+          "items": {
+            "pattern": "^[a-z]{1,6}$",
+            "type": "string"
+          },
+          "minItems": 3,
+          "title": "Middles",
+          "type": "array"
+        },
+        "starts": {
+          "items": {
+            "pattern": "^[a-z]{1,6}$",
+            "type": "string"
+          },
+          "minItems": 3,
+          "title": "Starts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "starts",
+        "middles",
+        "ends"
+      ],
+      "title": "SyllablePoolSchema",
+      "type": "object"
+    },
+    "TeamNamePartsSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "prefixes": {
+          "items": {
+            "pattern": "^[A-Z][A-Za-z]{1,15}$",
+            "type": "string"
+          },
+          "minItems": 12,
+          "title": "Prefixes",
+          "type": "array"
+        },
+        "suffixes": {
+          "items": {
+            "pattern": "^[A-Z][A-Za-z]{1,15}$",
+            "type": "string"
+          },
+          "minItems": 6,
+          "title": "Suffixes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "prefixes",
+        "suffixes"
+      ],
+      "title": "TeamNamePartsSchema",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "blocked_handles": {
+      "items": {
+        "pattern": "^[a-z0-9]+$",
+        "type": "string"
+      },
+      "title": "Blocked Handles",
+      "type": "array"
+    },
+    "blocked_words": {
+      "items": {
+        "pattern": "^[a-z]+$",
+        "type": "string"
+      },
+      "title": "Blocked Words",
+      "type": "array"
+    },
+    "handles": {
+      "$ref": "#/$defs/SyllablePoolSchema"
+    },
+    "regions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/RegionNamesSchema"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/Region"
+      },
+      "title": "Regions",
+      "type": "object"
+    },
+    "team_names": {
+      "$ref": "#/$defs/TeamNamePartsSchema"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "regions",
+    "handles",
+    "team_names",
+    "blocked_handles",
+    "blocked_words"
+  ],
+  "title": "NamePoolsSchema",
+  "type": "object"
+}

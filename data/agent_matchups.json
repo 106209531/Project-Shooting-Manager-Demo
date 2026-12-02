@@ -1,0 +1,22 @@
+{
+  "pairs": [
+    { "agent": "a_ironclad", "opponent": "a_keystone", "value": 0.08, "reason": "Shield push absorbs the first shot from a held angle" },
+    { "agent": "a_keystone", "opponent": "a_kestrel", "value": 0.06, "reason": "Fortified angle punishes fast peeks" },
+    { "agent": "a_bellwether", "opponent": "a_ember", "value": 0.07, "reason": "Early warning blunts burst entries" },
+    { "agent": "a_halcyon", "opponent": "a_kestrel", "value": 0.06, "reason": "Calm read removes the speed advantage" },
+    { "agent": "a_sonar", "opponent": "a_vesper", "value": 0.07, "reason": "Pulse reveals players hiding in vision denial" },
+    { "agent": "a_lodestar", "opponent": "a_mire", "value": 0.05, "reason": "Scans find safe routes through slowed ground" },
+    { "agent": "a_vesper", "opponent": "a_lodestar", "value": 0.05, "reason": "Vision denial blinds the scanner" },
+    { "agent": "a_redoubt", "opponent": "a_ember", "value": 0.05, "reason": "Barricades soak the entry burst" },
+    { "agent": "a_ember", "opponent": "a_tallow", "value": 0.05, "reason": "Fire clears screened corners" },
+    { "agent": "a_mire", "opponent": "a_ironclad", "value": 0.06, "reason": "Slowed ground stalls the shield push" }
+  ],
+  "synergies": [
+    { "agents": ["a_tallow", "a_ember"], "stat": "execute_edge", "value": 0.08, "reason": "Screen plus burst entry" },
+    { "agents": ["a_sonar", "a_kestrel"], "stat": "trade_edge", "value": 0.06, "reason": "Reveal, then fast trade" },
+    { "agents": ["a_mire", "a_keystone"], "stat": "hold_edge", "value": 0.08, "reason": "Slowed approach into a fortified site" },
+    { "agents": ["a_vesper", "a_lodestar"], "stat": "info", "value": 0.06, "reason": "Deny their vision, keep your own" },
+    { "agents": ["a_redoubt", "a_bellwether"], "stat": "time_delay", "value": 2.0, "reason": "Warning plus barricade buys time" },
+    { "agents": ["a_ironclad", "a_halcyon", "a_tallow"], "stat": "execute_edge", "value": 0.1, "reason": "Classic three-layer site take" }
+  ]
+}
