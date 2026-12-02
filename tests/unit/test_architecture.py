@@ -21,10 +21,11 @@ ALLOWED: dict[str, set[str]] = {
     "save": {"schema", "models", "core"},
     "ui": {"management", "competition", "sim", "models", "core", "save", "schema"},
     "worldgen": {"schema", "models", "core"},
+    "analysis": {"ai", "sim", "models", "core"},
 }
 
 # Layers that must stay free of Pydantic (runtime state uses plain dataclasses).
-NO_PYDANTIC = {"core", "models", "sim", "management", "competition", "ai", "events"}
+NO_PYDANTIC = {"core", "models", "sim", "management", "competition", "ai", "events", "analysis"}
 BANNED_MODULES = {"random", "secrets", "numpy.random"}
 
 

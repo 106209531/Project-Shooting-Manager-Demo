@@ -75,6 +75,7 @@ class EngagementTuning(BaseModel):
     skill_weights: SkillWeights
     clutch_weight: Annotated[float, Field(ge=0.0)]
     trade_base: float
+    info_duel_weight: Annotated[float, Field(ge=0.0)]
 
 
 class ConditionTuning(BaseModel):
@@ -231,6 +232,7 @@ class RoundFlowTuning(BaseModel):
     retake_delay_s: SecondsRange
     post_plant_base_edge: float
     defender_hold_duel_edge: float
+    bias_duel_weight: Annotated[float, Field(ge=0.0)]
     opening_trait_percent: dict[Trait, Annotated[int, Field(ge=1, le=500)]]
 
     @model_validator(mode="after")

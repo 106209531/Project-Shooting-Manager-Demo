@@ -274,7 +274,7 @@ class _Generator:
         players: list[dict[str, Any]] = []
         for reputation in reputations:
             team = self.make_team(rng, region, reputation)
-            team_mean = 1150 + (reputation - 60) * 14
+            team_mean = 1150 + (reputation - 60) * 6
             roles = [Role.VANGUARD, Role.WARDEN, Role.SEEKER, Role.ANCHOR]
             flex_role = list(Role)[rng.randbelow(len(Role))]
             for slot in range(ROSTER_SIZE + BENCH_SIZE):

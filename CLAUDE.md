@@ -104,8 +104,8 @@ uv run python tools/sim_match.py --home t_0001 --away t_0013 --map m_glassmere -
 # quick aggregate over random pairings (attacker share, round length, end reasons)
 uv run python tools/sim_match.py --count 500
 
-# headless balance simulation with win-rate report (10,000 matches, fixed seed)
-# not available yet (milestone M3)
+# headless balance simulation: 10,000 AI maps + 10,000 random-agent maps, report in reports/
+uv run python tools/balance_sim.py              # add --seed N, --strict (exit 1 on any FAIL)
 ```
 
 Before declaring a task done, run: tests, lint/format, and data validation (if data changed). If any command is not yet available, say so in your report.
@@ -130,6 +130,7 @@ src/tacsim/ui/           Textual interface: screens, tables, commentary renderin
 src/tacsim/save/         Serialization, versioning, migrations
 tests/                   unit/, integration/, regression/
 src/tacsim/worldgen/     Seeded generation of teams and players (integer math only)
+src/tacsim/analysis/     Balance metrics and the parallel balance runner
 tools/                   validate_data, export_schemas, generate_world, balance_sim
 docs/                    GDD, formulas, competition, decisions, schemas/
 ```
@@ -141,6 +142,7 @@ ui -> management, competition, sim, models, core, save, schema
 save -> schema, models, core
 schema -> models, core
 worldgen -> schema, models, core
+analysis -> ai, sim, models, core
 ai -> management, sim, models, core
 events -> management, models, core
 competition -> sim, models, core
@@ -282,15 +284,15 @@ Every term is in logit units. All weights and `k` come from `data/tuning.json`.
 
 **Property-style checks** (where supported): probabilities always within the clamp range; scrip never negative; match always terminates; the same seed gives identical results across runs.
 
-**Balance tests (headless simulation):** run at least 10,000 matches with varied seeds using `tools/balance_sim`.
+**Balance tests (headless simulation):** run `tools/balance_sim.py` (10,000 AI maps plus 10,000 controlled maps with random agents). Agent win rates come from the controlled maps, so strong teams' agent preferences do not bias them. After a balance change, check at least seeds 1 to 3.
 
 | Metric | Target band (tunable) |
 |---|---|
-| Win rate for each agent (when picked, mirror matches excluded) | 47% to 53% |
-| Pick rate for each agent | Not below 3% and not above 25% |
+| Win rate for each agent (controlled maps, mirror matches excluded) | 47% to 53% |
+| Pick rate for each agent | 15% to 70% (12-agent pool: 5 of 12 per team gives a 41.7% average) |
 | Attacker round share per map | 47% to 53%, and within ±0.02 of the map's `attacker_bias` |
 | Win rate of the higher-rated team | Meaningfully above 50% but with real upsets (about 60% to 75% depending on gap) |
-| Average match length | Mostly 20 to 26 rounds |
+| Average match length | At least half of all maps have 20 to 26 rounds |
 
 Report results as a table in your summary whenever a balance-affecting change is made.
 
@@ -366,7 +368,8 @@ Keep this list current; remove items when resolved.
 - [x] Match engine: engagement, round clock, economy, buys, tactics, ultimates, overtime (M2)
 - [x] AI match decisions (lineup, buys, tactics, ultimates), commentary, `tools/sim_match.py` (M2)
 - [ ] Map veto and best-of series (needed by the competition layer, M5)
-- [ ] Build `tools/balance_sim` and set up the first win-rate report
+- [x] Build `tools/balance_sim` and set up the first win-rate report (M3)
+- [x] First balance pass: all targets met on seeds 1 to 5 (M3)
 - [ ] Add save/load with versioning
 
 ---
@@ -388,6 +391,7 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-02 | M3: balance runner with controlled random-agent maps; first tuning pass passes all targets | See docs/decisions.md |
 | 2026-12-02 | M2: engine per formulas.md §12; GDD buy and ultimate policies adopted | First playable map simulation |
 | 2026-12-02 | M1: 12 agents, 7 maps, generated world (seed 20270101), roster 5 + 1 bench | Full M1 content; see docs/decisions.md |
 | 2026-12-02 | Python 3.12+ / Pydantic v2 (boundary only) / Textual / pytest+Hypothesis / uv+ruff+pyright / GitHub Actions | One language for engine, tools, and tests; fast formula iteration |

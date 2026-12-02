@@ -157,19 +157,23 @@ class _Round:
         plan = config.attack_plans[setup.plan]
         defense = config.defense_setups[setup.setup]
         book = self.book
-        book.add_team(Side.ATTACK, Window.ALWAYS, Stat.FIRST_CONTACT_EDGE, plan.first_contact_edge)
-        book.add_team(Side.ATTACK, Window.ALWAYS, Stat.INFO, plan.info)
-        book.add_team(
+        # Tactics, side, and map edges are fixed round modifiers (not capped).
+        book.add_base(Side.ATTACK, Window.ALWAYS, Stat.FIRST_CONTACT_EDGE, plan.first_contact_edge)
+        book.add_base(Side.ATTACK, Window.ALWAYS, Stat.INFO, plan.info)
+        book.add_base(
             Side.ATTACK,
             Window.PRE,
             Stat.EXECUTE_EDGE,
             config.tactic_matrix[(setup.plan, setup.setup)],
         )
-        book.add_team(Side.DEFENSE, Window.ALWAYS, Stat.HOLD_EDGE, defense.hold_edge)
+        book.add_base(Side.DEFENSE, Window.ALWAYS, Stat.HOLD_EDGE, defense.hold_edge)
         # Defenders hold prepared angles before activation; attackers do after it.
-        book.add_team(Side.DEFENSE, Window.PRE, Stat.DUEL_EDGE, config.defender_hold_duel_edge)
-        book.add_team(Side.ATTACK, Window.POST, Stat.POST_PLANT_EDGE, config.post_plant_base_edge)
-        book.add_team(Side.DEFENSE, Window.ALWAYS, Stat.INFO, defense.info)
+        book.add_base(Side.DEFENSE, Window.PRE, Stat.DUEL_EDGE, config.defender_hold_duel_edge)
+        # The map's side balance also shows up in fights, not only in the plant.
+        side_edge = config.bias_duel_weight * logit(self.map.attacker_bias)
+        book.add_base(Side.ATTACK, Window.ALWAYS, Stat.DUEL_EDGE, side_edge)
+        book.add_base(Side.ATTACK, Window.POST, Stat.POST_PLANT_EDGE, config.post_plant_base_edge)
+        book.add_base(Side.DEFENSE, Window.ALWAYS, Stat.INFO, defense.info)
 
         for side, team in self.teams.items():
             agents = {player.agent.id for player in team.players}

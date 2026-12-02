@@ -14,14 +14,14 @@ import argparse
 import sys
 from pathlib import Path
 
-from tacsim.ai.match_ai import AiController, choose_lineup
+from tacsim.ai.quick_match import play_ai_match
 from tacsim.core.seeds import derive, rng_for
 from tacsim.models.catalog import Side
 from tacsim.models.runtime import GameContent, TeamProfile
 from tacsim.schema.convert import build_content, build_teams
 from tacsim.schema.loader import validate_data_dir
 from tacsim.sim.events import RoundEndReason
-from tacsim.sim.match import MatchResult, MatchSetup, simulate_match
+from tacsim.sim.match import MatchResult
 from tacsim.ui.commentary import render_events, render_scoreboard
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -45,18 +45,7 @@ def play(
     seed: int,
     match_id: str,
 ) -> MatchResult:
-    game_map = content.maps[map_id]
-    rng = rng_for(seed, "match", match_id)
-    setup = MatchSetup(
-        content=content,
-        map_id=map_id,
-        home=choose_lineup(home, content.agents, game_map),
-        away=choose_lineup(away, content.agents, game_map),
-        home_controller=AiController(home, content.config),
-        away_controller=AiController(away, content.config),
-        home_starts_on=Side.ATTACK if rng.randbelow(2) == 0 else Side.DEFENSE,
-    )
-    return simulate_match(setup, rng)
+    return play_ai_match(content, home, away, map_id=map_id, rng=rng_for(seed, "match", match_id))
 
 
 def aggregate(content: GameContent, teams: dict[str, TeamProfile], count: int, seed: int) -> None:

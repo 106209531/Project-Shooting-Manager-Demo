@@ -52,6 +52,7 @@ def build_config(tuning: TuningSchema) -> SimConfig:
         w_sense=weights.game_sense,
         w_clutch=tuning.engagement.clutch_weight,
         trade_base=tuning.engagement.trade_base,
+        info_duel_weight=tuning.engagement.info_duel_weight,
         w_form=tuning.condition.form_weight,
         w_morale=tuning.condition.morale_weight,
         w_fatigue=tuning.condition.fatigue_weight,
@@ -98,6 +99,7 @@ def build_config(tuning: TuningSchema) -> SimConfig:
         retake_delay=_range(tuning.round_flow.retake_delay_s),
         post_plant_base_edge=tuning.round_flow.post_plant_base_edge,
         defender_hold_duel_edge=tuning.round_flow.defender_hold_duel_edge,
+        bias_duel_weight=tuning.round_flow.bias_duel_weight,
         opening_trait_percent=dict(tuning.round_flow.opening_trait_percent),
         attack_plans={
             plan: AttackPlanConfig(

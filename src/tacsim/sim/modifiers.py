@@ -48,6 +48,11 @@ class ModifierBook:
         self._config = config
         self._team: dict[Side, _Bucket] = {Side.ATTACK: _bucket(), Side.DEFENSE: _bucket()}
         self._self: dict[str, _Bucket] = {}
+        self._base: dict[Side, _Bucket] = {Side.ATTACK: _bucket(), Side.DEFENSE: _bucket()}
+
+    def add_base(self, side: Side, window: Window, stat: Stat, value: float) -> None:
+        """Fixed round modifiers (side and map edges). Not subject to the stacking cap."""
+        self._base[side][(window, stat)] += value
 
     def add_team(self, side: Side, window: Window, stat: Stat, value: float) -> None:
         self._team[side][(window, stat)] += value
@@ -83,10 +88,11 @@ class ModifierBook:
         return max(-limit, min(limit, value))
 
     def team(self, side: Side, stat: Stat, *, activated: bool) -> float:
-        return self._cap(stat, self._sum(self._team[side], stat, activated))
+        capped = self._cap(stat, self._sum(self._team[side], stat, activated))
+        return capped + self._sum(self._base[side], stat, activated)
 
     def player(self, player: PlayerState, side: Side, stat: Stat, *, activated: bool) -> float:
         """Team plus personal modifiers for ``player``, capped together."""
         total = self._sum(self._team[side], stat, activated)
         total += self._sum(self._self.get(player.id), stat, activated)
-        return self._cap(stat, total)
+        return self._cap(stat, total) + self._sum(self._base[side], stat, activated)

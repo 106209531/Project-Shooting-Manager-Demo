@@ -58,6 +58,17 @@ def choose_lineup(team: TeamProfile, agents: Mapping[str, Agent], game_map: Game
     return Lineup(team=team, agents=assigned, sniper_id=sniper.id if sniper else None)
 
 
+def random_lineup(team: TeamProfile, agents: Mapping[str, Agent], rng: Rng) -> Lineup:
+    """Distinct agents assigned at random. Used to measure agent strength without the
+    bias of strong teams preferring certain agents."""
+    pool = sorted(agents)
+    rng.shuffle(pool)
+    assigned = {player.id: pool[index] for index, player in enumerate(team.players)}
+    snipers = [p for p in team.players if agents[assigned[p.id]].role in SNIPER_ROLES]
+    sniper = max(snipers, key=lambda item: (item.ratings["aim"], item.id), default=None)
+    return Lineup(team=team, agents=assigned, sniper_id=sniper.id if sniper else None)
+
+
 @dataclass(frozen=True, slots=True)
 class AiController:
     team: TeamProfile

@@ -220,7 +220,8 @@ There is no `round_win` stat. Every outcome must come from engagements, checks, 
 **Stacking**
 - The same ability never stacks with itself.
 - Different sources add up.
-- After summing, each logit stat is capped per side at `max_stat_total` = 0.6 *(tune)*.
+- After summing, each logit stat from **abilities and synergies** is capped per side at `max_stat_total` = 0.6 *(tune)*.
+- Fixed round modifiers (tactics, the defenders' hold edge, the post-plant edge, the map side edge) are added after the cap. The cap exists to stop ability stacking, not to swallow fixed rules.
 
 **Resolution order** for every check:
 1. base skill
@@ -345,7 +346,7 @@ Default `k` = 2.0 *(tune)*. With this value, a skill gap of 0.2 (about 2 rating 
 
 `tools/balance_sim` reports the following metrics against the targets in `CLAUDE.md` section 11:
 
-- **Agent win rate.** Mirror matches excluded.
+- **Agent win rate.** Computed over **controlled maps** where agents are assigned at random, and only where one team fielded that agent. Mirror matches are excluded, because they always come out at 50%. Random assignment removes the bias of strong teams preferring certain agents.
 - **Agent pick rate.**
 - **Attacker round share per map.** Within ±0.02 of the map's `attacker_bias`, and inside 47% to 53%.
 - **Higher-rated team win rate.** Bucketed by rating gap.
@@ -416,3 +417,24 @@ rating = (kills + 0.5 * first_kills + 0.5 * (activations + disarms) + 0.2 * roun
 The MVP is the highest-rated player on the winning team.
 
 **Unfamiliar agent:** a player on an agent outside their pool plays at mastery 5.00.
+
+---
+
+## 13. Balance changes in M3
+
+**Information in duels.** `info` counts at `info_duel_weight` = 0.35 in engagements and at full weight in the activation check. At full weight, information agents dominated because the stat applies to every fight.
+
+**Map side edge.** The attackers get `bias_duel_weight * logit(attacker_bias)` (weight 0.22) on `duel_edge` all round. It is a fixed modifier, so the stacking cap does not apply. This makes each map's attacker round share track its `attacker_bias`.
+
+**Buying.** `eco_threshold` = 2,400. A team that loses the pistol round now saves on round 2, so the pistol winner converts round 2 about 72% of the time.
+
+**Round flow** *(tune)*:
+
+| Setting | Value |
+|---|---|
+| `activation_base` | -1.5 |
+| `post_plant_base_edge` | 0.45 |
+| `retake_delay_s` | 10 to 20 |
+| `defender_hold_duel_edge` | 0.10 |
+| Slow plan timing | opening 40 to 65 s, engagements 8 to 18 s |
+| Default plan engagements | 6 to 15 s |

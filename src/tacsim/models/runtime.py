@@ -192,6 +192,7 @@ class SimConfig:
     w_sense: float
     w_clutch: float
     trade_base: float
+    info_duel_weight: float
     # condition
     w_form: float
     w_morale: float
@@ -246,6 +247,7 @@ class SimConfig:
     retake_delay: tuple[int, int]
     post_plant_base_edge: float
     defender_hold_duel_edge: float
+    bias_duel_weight: float
     opening_trait_percent: Mapping[Trait, int]
     # tactics
     attack_plans: Mapping[AttackPlan, AttackPlanConfig]
