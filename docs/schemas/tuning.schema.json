@@ -1,0 +1,416 @@
+{
+  "$defs": {
+    "CarryOverTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "pickup_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Pickup Chance",
+          "type": "number"
+        },
+        "shield_keep_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Shield Keep Chance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "shield_keep_chance",
+        "pickup_chance"
+      ],
+      "title": "CarryOverTuning",
+      "type": "object"
+    },
+    "ConditionTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "fatigue_weight": {
+          "minimum": 0.0,
+          "title": "Fatigue Weight",
+          "type": "number"
+        },
+        "form_weight": {
+          "minimum": 0.0,
+          "title": "Form Weight",
+          "type": "number"
+        },
+        "morale_weight": {
+          "minimum": 0.0,
+          "title": "Morale Weight",
+          "type": "number"
+        },
+        "sigma_form": {
+          "minimum": 0.0,
+          "title": "Sigma Form",
+          "type": "number"
+        }
+      },
+      "required": [
+        "form_weight",
+        "morale_weight",
+        "fatigue_weight",
+        "sigma_form"
+      ],
+      "title": "ConditionTuning",
+      "type": "object"
+    },
+    "EconomyTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "beacon_activation": {
+          "minimum": 0,
+          "title": "Beacon Activation",
+          "type": "integer"
+        },
+        "cap": {
+          "exclusiveMinimum": 0,
+          "title": "Cap",
+          "type": "integer"
+        },
+        "half_start": {
+          "minimum": 0,
+          "title": "Half Start",
+          "type": "integer"
+        },
+        "kill": {
+          "minimum": 0,
+          "title": "Kill",
+          "type": "integer"
+        },
+        "loss_streak": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Loss Streak",
+          "type": "array"
+        },
+        "overtime_scrip": {
+          "minimum": 0,
+          "title": "Overtime Scrip",
+          "type": "integer"
+        },
+        "round_win": {
+          "minimum": 0,
+          "title": "Round Win",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "half_start",
+        "round_win",
+        "loss_streak",
+        "kill",
+        "beacon_activation",
+        "cap",
+        "overtime_scrip"
+      ],
+      "title": "EconomyTuning",
+      "type": "object"
+    },
+    "EffectScalingTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "mastery_base": {
+          "minimum": 0.0,
+          "title": "Mastery Base",
+          "type": "number"
+        },
+        "mastery_span": {
+          "minimum": 0.0,
+          "title": "Mastery Span",
+          "type": "number"
+        },
+        "utility_base": {
+          "minimum": 0.0,
+          "title": "Utility Base",
+          "type": "number"
+        },
+        "utility_span": {
+          "minimum": 0.0,
+          "title": "Utility Span",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mastery_base",
+        "mastery_span",
+        "utility_base",
+        "utility_span"
+      ],
+      "title": "EffectScalingTuning",
+      "type": "object"
+    },
+    "EngagementTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "clutch_weight": {
+          "minimum": 0.0,
+          "title": "Clutch Weight",
+          "type": "number"
+        },
+        "k": {
+          "exclusiveMinimum": 0.0,
+          "title": "K",
+          "type": "number"
+        },
+        "skill_weights": {
+          "$ref": "#/$defs/SkillWeights"
+        },
+        "trade_base": {
+          "title": "Trade Base",
+          "type": "number"
+        }
+      },
+      "required": [
+        "k",
+        "skill_weights",
+        "clutch_weight",
+        "trade_base"
+      ],
+      "title": "EngagementTuning",
+      "type": "object"
+    },
+    "MatchTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "half_length": {
+          "exclusiveMinimum": 0,
+          "title": "Half Length",
+          "type": "integer"
+        },
+        "max_overtime_rounds_guard": {
+          "exclusiveMinimum": 0,
+          "title": "Max Overtime Rounds Guard",
+          "type": "integer"
+        },
+        "overtime_lead": {
+          "exclusiveMinimum": 0,
+          "title": "Overtime Lead",
+          "type": "integer"
+        },
+        "rounds_to_win": {
+          "exclusiveMinimum": 0,
+          "title": "Rounds To Win",
+          "type": "integer"
+        },
+        "tactical_timeouts": {
+          "minimum": 0,
+          "title": "Tactical Timeouts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rounds_to_win",
+        "half_length",
+        "overtime_lead",
+        "max_overtime_rounds_guard",
+        "tactical_timeouts"
+      ],
+      "title": "MatchTuning",
+      "type": "object"
+    },
+    "ProbabilityTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "clamp_max": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Clamp Max",
+          "type": "number"
+        },
+        "clamp_min": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Clamp Min",
+          "type": "number"
+        },
+        "max_stat_total": {
+          "exclusiveMinimum": 0.0,
+          "title": "Max Stat Total",
+          "type": "number"
+        }
+      },
+      "required": [
+        "clamp_min",
+        "clamp_max",
+        "max_stat_total"
+      ],
+      "title": "ProbabilityTuning",
+      "type": "object"
+    },
+    "RoundTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "beacon_timer_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Beacon Timer S",
+          "type": "number"
+        },
+        "disarm_checkpoint_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Disarm Checkpoint S",
+          "type": "number"
+        },
+        "disarm_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Disarm S",
+          "type": "number"
+        },
+        "plant_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Plant S",
+          "type": "number"
+        },
+        "round_clock_s": {
+          "exclusiveMinimum": 0.0,
+          "title": "Round Clock S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "round_clock_s",
+        "plant_s",
+        "beacon_timer_s",
+        "disarm_s",
+        "disarm_checkpoint_s"
+      ],
+      "title": "RoundTuning",
+      "type": "object"
+    },
+    "SkillWeights": {
+      "additionalProperties": false,
+      "properties": {
+        "aim": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Aim",
+          "type": "number"
+        },
+        "game_sense": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Game Sense",
+          "type": "number"
+        },
+        "positioning": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Positioning",
+          "type": "number"
+        },
+        "reflexes": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Reflexes",
+          "type": "number"
+        }
+      },
+      "required": [
+        "aim",
+        "reflexes",
+        "positioning",
+        "game_sense"
+      ],
+      "title": "SkillWeights",
+      "type": "object"
+    },
+    "UltimateTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "orbs_per_map": {
+          "minimum": 0,
+          "title": "Orbs Per Map",
+          "type": "integer"
+        },
+        "per_activation": {
+          "minimum": 0,
+          "title": "Per Activation",
+          "type": "integer"
+        },
+        "per_death": {
+          "minimum": 0,
+          "title": "Per Death",
+          "type": "integer"
+        },
+        "per_disarm": {
+          "minimum": 0,
+          "title": "Per Disarm",
+          "type": "integer"
+        },
+        "per_kill": {
+          "minimum": 0,
+          "title": "Per Kill",
+          "type": "integer"
+        },
+        "per_orb": {
+          "minimum": 0,
+          "title": "Per Orb",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "per_kill",
+        "per_death",
+        "per_activation",
+        "per_disarm",
+        "per_orb",
+        "orbs_per_map"
+      ],
+      "title": "UltimateTuning",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "carry_over": {
+      "$ref": "#/$defs/CarryOverTuning"
+    },
+    "condition": {
+      "$ref": "#/$defs/ConditionTuning"
+    },
+    "economy": {
+      "$ref": "#/$defs/EconomyTuning"
+    },
+    "effect_scaling": {
+      "$ref": "#/$defs/EffectScalingTuning"
+    },
+    "engagement": {
+      "$ref": "#/$defs/EngagementTuning"
+    },
+    "match": {
+      "$ref": "#/$defs/MatchTuning"
+    },
+    "probability": {
+      "$ref": "#/$defs/ProbabilityTuning"
+    },
+    "round": {
+      "$ref": "#/$defs/RoundTuning"
+    },
+    "ultimate": {
+      "$ref": "#/$defs/UltimateTuning"
+    },
+    "version": {
+      "exclusiveMinimum": 0,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "probability",
+    "engagement",
+    "condition",
+    "effect_scaling",
+    "economy",
+    "round",
+    "match",
+    "carry_over",
+    "ultimate"
+  ],
+  "title": "TuningSchema",
+  "type": "object"
+}

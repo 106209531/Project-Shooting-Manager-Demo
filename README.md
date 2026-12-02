@@ -1,10 +1,10 @@
 # Valosim (working title)
 
-A **text-based esports management simulation**. You are the manager of a professional team in a fictional 5v5 tactical shooter scene: scout and sign players, balance the books, pick agents and tactics, enter regional circuits and a world championship, and build a dynasty.
+A **text-based esports management simulation**. You are the manager of a professional team in a fictional 5v5 tactical shooter scene: scout and sign players, balance the books, pick agents and tactics, compete through the ZPC circuit up to the ZPC Sovereign world championship, and build a dynasty.
 
 Inspired by the management genre (Football Manager, Esport Manager, Teamfight Manager) with one distinctive twist: a **hero-agent system** where every agent has a unique kit that changes how rounds play out.
 
-> **Disclaimer.** This is an independent fan-inspired project. It is not affiliated with, endorsed by, or sponsored by Riot Games or any other company. All players, teams, agents, abilities, maps, regions, and lore in this game are original fictional creations. See [IP and Legal](#ip-and-legal).
+> **Disclaimer.** This is an independent fan-inspired project. It is not affiliated with, endorsed by, or sponsored by Riot Games or any other company. All players, teams, agents, abilities, maps, weapons, regions, and lore in this game are original fictional creations. Match rules, timers, and economy numbers deliberately mirror Valorant's competitive ruleset, since game rules are not protected expression. See [IP and Legal](#ip-and-legal).
 
 > **Naming note.** "Valosim" is a placeholder. It echoes a trademarked name, so rename the project before any public release.
 
@@ -47,8 +47,10 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 | Genre | Management simulation, text-based |
 | Perspective | Team manager (no direct control in matches) |
 | Players per team | 5 starters plus bench |
-| Match format | First to 13 rounds, side swap after round 12, overtime on 12-12 |
-| Scope of v0.1 (MVP) | 1 region, 8 to 12 teams, about 10 agents, 3 to 4 maps, 1 full season |
+| Ruleset | Mirrors Valorant's competitive rules: first to 13, side swap after round 12, overtime at 12-12 until a 2-round lead, 100 s rounds, 45 s Beacon timer |
+| Player ratings | Float 0.00 to 20.00, at most 2 decimals |
+| Agent kit | 2 skills + 1 ultimate |
+| Scope of v0.1 (MVP) | Tier 1 only: 4 regions × 12 teams, about 10 agents, 7-map pool, 1 full 52-week year of the ZPC circuit |
 | Language (v0.1) | English only |
 | Status | Design and prototype phase |
 
@@ -74,10 +76,11 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 - Detailed player attributes (aim, game sense, positioning, utility usage, clutch, communication, mentality, and more)
 - Player potential, age curves, traits, and role preferences
 - Agent pools per player with mastery levels
-- Agents with 3 basic abilities and 1 ultimate, grouped into 4 roles
+- Agents with 2 skills (one bought, one free signature) and 1 ultimate, grouped into 4 roles
 
 **Matches**
-- Round-by-round simulation with economy, buy decisions, tactics, and engagement resolution
+- Round-by-round simulation on a real round clock (100 s, 45 s Beacon timer, 4 s plant, 7 s disarm with a half checkpoint)
+- Per-player economy, weapons, and shields priced like Valorant; buy strategies (eco, half, force, full)
 - Agent counters and synergies
 - Map advantages and side bias
 - Play-by-play text commentary and a post-match report
@@ -91,8 +94,9 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 - Transfer market with AI-driven competition
 
 **Competition**
-- Regional circuit with league stage and playoffs
-- Qualifiers and a world championship
+- The ZPC circuit: three regional splits (Opening, Shot 1, Shot 2), two international ZPC Premiere events, and the ZPC Sovereign world championship
+- Circuit Points for seeding and Sovereign qualification
+- Travel weeks with a rest-or-bootcamp trade-off
 - Rankings and a reputation system that affects sponsors and recruitment
 
 **Technical**
@@ -120,9 +124,9 @@ All names here are original placeholders and can be changed freely.
 - **Funds**: team-level money (wages, prizes, sponsors)
 - **Scrip**: in-round currency used to buy loadouts
 
-**Loadout tiers** (used by the economy model): `eco`, `half`, `force`, `full`.
+**Buy strategies** (team-level decisions): `eco`, `half`, `force`, `full`. Players then buy weapons, shields, and skills with their own Scrip.
 
-**Objective**: attackers carry a **Beacon** and activate it at a site; defenders try to disrupt it. A round ends by elimination or by Beacon resolution.
+**Objective**: attackers carry a **Beacon** and activate it at a site (4 s). It then completes after 45 s unless defenders disarm it (7 s, with progress saved at 3.5 s). Attackers win by eliminating all defenders or when the Beacon completes. Defenders win by eliminating all attackers before activation, by running out the 100 s round clock, or by disarming.
 
 ---
 
@@ -137,18 +141,26 @@ All names here are original placeholders and can be changed freely.
    contracts, staff)      timeouts)      rankings, news)
 ```
 
-**Time model.** The game advances in **weekly turns**. A season is a fixed number of weeks.
+**Time model.** The game advances in **weekly turns**. One year is 52 weeks, and week 1 is early January. International weeks can contain several match days.
 
-| Phase | Weeks (example) | What happens |
+| Weeks | Approx. dates | Phase |
 |---|---|---|
-| Pre-season | 1 to 4 | Transfer window open, training, sponsor deals |
-| Regional league | 5 to 16 | Weekly matches, mid-season transfer window |
-| Regional playoffs | 17 to 19 | Single or double elimination |
-| Qualifiers | 20 to 22 | Top teams earn world slots |
-| World championship | 23 to 26 | Group stage and playoffs |
-| Off-season | 27 to 30 | Contracts expire, retirements, youth intake, awards |
+| 1-2 | early Jan | Pre-season, roster lock |
+| 3-7 | mid Jan - mid Feb | **ZPC Opening** (regional) |
+| 8 | late Feb | Travel / bootcamp |
+| 9-10 | late Feb - early Mar | **ZPC Premiere I** (international, 8 teams) |
+| 11 | mid Mar | Mid-season transfer window 1 |
+| 12-19 | mid Mar - mid May | **ZPC Shot 1** (regional: groups, then playoffs) |
+| 20-21 | late May | Travel / bootcamp |
+| 22-24 | June | **ZPC Premiere II** (international, 12 teams) |
+| 25-26 | late Jun - early Jul | Mid-season transfer window 2, final roster lock |
+| 27-34 | July - early Sep | **ZPC Shot 2** (regional; decides Sovereign slots) |
+| 35-36 | mid Sep | Travel / bootcamp |
+| 37-40 | late Sep - mid Oct | **ZPC Sovereign** (world championship, 16 teams) |
+| 41-43 | late Oct - early Nov | Season close: awards, contract expiries, retirements |
+| 44-52 | Nov - Dec | Off-season: main transfer window, youth intake |
 
-Week counts are tunable in `data/tournaments.json`.
+Full calendar, formats, and qualification rules: `docs/competition.md`. Week counts are tunable in `data/tournaments.json`.
 
 ---
 
@@ -162,12 +174,14 @@ Each player has:
 |---|---|
 | Identity | id, handle, real name, age, nationality, region |
 | Role | primary role, secondary role, role flexibility |
-| Core attributes (1 to 100) | aim, reflexes, game_sense, positioning, utility, clutch, communication, mentality, consistency |
-| Hidden | potential, injury_proneness, professionalism, ambition, loyalty |
-| Dynamic | form (short term), morale, fatigue, confidence |
-| Agent pool | list of `{agent_id, mastery}` with mastery 1 to 100 |
+| Core attributes (0.00 to 20.00) | aim, reflexes, game_sense, positioning, utility, clutch, communication, mentality, consistency |
+| Hidden (0.00 to 20.00) | potential, injury_proneness, professionalism, ambition, loyalty |
+| Dynamic | form (-1 to +1), morale and fatigue (0 to 100), confidence |
+| Agent pool | list of `{agent_id, mastery}` with mastery 0.00 to 20.00 |
 | Contract | wage, start, end, release clause, bonuses, squad status |
 | Traits | tags such as `entry_fragger`, `clutch_master`, `tilt_prone`, `leader` |
+
+**Rating scale.** Every rating is a float from 0.00 to 20.00 with at most 2 decimals. 10.00 is an average professional and 16 or more is world class. Internally, ratings are stored as integer hundredths so that saves and simulations stay exact.
 
 **Development.** Attributes grow with age and training until a peak window (about 22 to 26) and decline slowly after. Potential caps long-term growth. Mentality and consistency affect how much form fluctuates.
 
@@ -182,7 +196,13 @@ Agents are grouped into four **roles**. These names are original; the functions 
 | Seeker | Gather information and enable teammates | Info advantage, retake support |
 | Anchor | Hold sites and punish pushes | Defense hold, late-round clutch |
 
-**Ability structure.** Every agent has 3 basic abilities and 1 ultimate. Abilities are modeled as **modifiers** applied to the simulation, not spatial effects.
+**Ability structure.** Every agent has exactly **2 skills and 1 ultimate**, modeled as **modifiers** applied to the simulation, not spatial effects:
+
+| Slot | Type | How it is obtained |
+|---|---|---|
+| Skill 1 | `basic` | Bought in the buy phase; unused charges carry over until half-time |
+| Skill 2 | `signature` | 1 free charge every round |
+| Ultimate | `ultimate` | Needs 6 to 9 points: +1 per kill, death, Beacon activation, disarm, or ultimate orb |
 
 An ability definition specifies:
 - **phase**: when it can apply (`pre_round`, `engagement`, `execute`, `post_plant`, `retake`)
@@ -204,10 +224,14 @@ An ability definition specifies:
 | Tallow | Warden | Smoke-like cover that raises execute success |
 | Sonar | Seeker | Reveals enemy count, improves retake odds |
 | Halcyon | Seeker | Reduces enemy reaction advantage on pushes |
-| Pathfinder | Seeker | Teammate buff after a successful scan |
-| Bastion | Anchor | Strengthens a single site hold |
-| Warden's Eye | Anchor | Early warning that blunts rushes |
+| Lodestar | Seeker | Teammate buff after a successful scan |
+| Keystone | Anchor | Strengthens a single site hold |
+| Bellwether | Anchor | Early warning that blunts rushes |
 | Redoubt | Anchor | Delays enemy Beacon activation |
+
+The MVP ships about 10 of these 12; the final cut is an open question in `CLAUDE.md`.
+
+**Effects use a closed stat catalog** (`duel_edge`, `first_contact_edge`, `trade_edge`, `info`, `execute_edge`, `hold_edge`, `post_plant_edge`, `retake_edge`, `disarm_edge`, `trade_chance`, `time_delay`, `ability_cost`, `ult_gain`). Probability stats are in logit units. There is no direct "win the round" effect: every outcome goes through engagements and checks so the log can explain it. Effect strength scales with the player's agent mastery and `utility` attribute. See `docs/formulas.md`.
 
 **Counters and synergies.** A matrix in `data/agent_matchups.json` gives pairwise modifiers (for example, an agent that punishes area denial) and composition synergies (for example, two Wardens on one site).
 
@@ -219,7 +243,7 @@ Each map has:
 |---|---|
 | id, name | Original fictional name |
 | sites | Number of Beacon sites (2 or 3) |
-| attacker_bias | Baseline attacker win share (about 0.47 to 0.53) |
+| attacker_bias | Baseline attacker round share (about 0.47 to 0.53); enters the activation check and is verified by the balance simulation |
 | role_affinity | Per-role modifier on this map |
 | agent_affinity | Per-agent modifier on this map |
 | site_profiles | Per-site attributes: openness, chokes, retake difficulty |
@@ -231,10 +255,10 @@ Players can have **map mastery** that adds a bonus on maps they have practiced.
 
 **Match flow**
 
-1. **Pre-match**: scouting report, veto (ban, pick, side choice), agent selection.
+1. **Pre-match**: scouting report, pro-standard veto from a 7-map pool (Bo3: ban, ban, pick, pick, ban, ban, decider), agent selection.
 2. **Rounds**: each round runs the state machine below.
-3. **Half-time**: side swap, tactical adjustments.
-4. **Overtime**: starts on 12-12, play in pairs of rounds until one side leads by 2.
+3. **Half-time**: side swap after round 12; scrip, weapons, and purchased skill charges reset (ultimate points carry over).
+4. **Overtime**: starts at 12-12, sides swap every round, every player gets 5,000 scrip per round, and the match ends as soon as a team leads by 2.
 5. **Post-match**: result, player ratings, report, morale and finance updates.
 
 **Round state machine**
@@ -243,38 +267,40 @@ Players can have **map mastery** that adds a bonus on maps they have practiced.
 BUY_PHASE -> TACTIC_SELECT -> OPENING_CONTACT -> MID_ROUND -> OBJECTIVE -> RESOLUTION
 ```
 
-- **BUY_PHASE**: each team decides a loadout tier from scrip and the round situation.
+- **BUY_PHASE**: each team picks a buy strategy; each player buys a weapon, a shield, and skill charges with their own scrip.
 - **TACTIC_SELECT**: attackers choose a plan (`rush`, `default`, `split`, `slow`, `fake`); defenders choose a setup (`stack`, `balanced`, `aggressive`, `retake`).
-- **OPENING_CONTACT**: first engagement sets numerical advantage.
-- **MID_ROUND**: a series of engagements until the Beacon is activated or one side is eliminated.
-- **OBJECTIVE**: activation, post-plant, retake.
+- **OPENING_CONTACT**: one attacker and one defender, drawn by role and tactic weights, fight the first engagement.
+- **MID_ROUND**: after each kill, a trade check (driven by `communication`), then an activation check for attackers, then the next engagement. Every action spends time on the 100 s round clock.
+- **OBJECTIVE**: after activation the 45 s Beacon timer runs; engagements use post-plant and retake edges. Defenders must finish a 7 s disarm in time, even if every attacker is dead.
 - **RESOLUTION**: winner, kills, economy update, ultimate points update.
 
-**Engagement resolution (sketch)**
+**Engagement resolution (summary)**
 
-For two players A and B in an engagement:
+Every term is in logit units, so skill, abilities, loadout, map, and matchup are directly comparable:
 
 ```
-score(P) = w_aim * aim + w_react * reflexes + w_pos * positioning
-         + w_sense * game_sense + w_agent * agent_effect
-         + w_loadout * loadout_value + w_form * form
-         + map_modifier + matchup_modifier
+skill(P) = w_aim*n(aim) + w_react*n(reflexes) + w_pos*n(positioning) + w_sense*n(game_sense)
+           (+ w_clutch*n(clutch) when last alive)        where n(x) = (x - 10) / 10
 
-P(A wins) = 1 / (1 + exp(-k * (score(A) - score(B))))
+logit(A beats B) = k*(skill(A) - skill(B)) + edges + info + loadout + map + matchup + condition
+P(A beats B)     = clamp(sigmoid(logit))
 ```
 
-All weights (`w_*`) and `k` are tunable constants in `data/tuning.json`. Randomness comes from a seeded RNG passed into the simulation.
+The full model (every term, check, and default) is in `docs/formulas.md`. All weights and `k` are tunable in `data/tuning.json`. Randomness comes from per-subsystem RNG streams derived from the save's master seed.
 
-**Economy model (tunable placeholders)**
+**Economy model (per player, Valorant values)**
 
 | Event | Scrip |
 |---|---|
-| Round win | 3000 |
-| Round loss | 1900, plus loss bonus up to +1500 for consecutive losses |
+| First round of each half | 800 |
+| Round win | 3,000 |
+| Round loss | 1,900 / 2,400 / 2,900 for the 1st / 2nd / 3rd+ loss in a row |
 | Kill | 200 |
-| Beacon activation (attacker) | 300 |
+| Beacon activation | 300 to every attacker, win or lose |
+| Overtime | 5,000 per player each round |
+| Cap | 9,000 |
 
-Loadout tiers have costs and strength values in `data/loadouts.json`.
+Weapons (6 classes priced like Valorant, original names) live in `data/weapons.json`. Shields (light 400, regen 650, heavy 1,000) live in `data/shields.json`. Survivors keep their weapon, and killers may pick up stronger weapons.
 
 **Outputs of a match**: final score, per-round log, per-player stats (kills, deaths, assists, impact), rating, MVP, and a short narrative summary.
 
@@ -305,14 +331,18 @@ Rules:
 
 ### Tournaments
 
-| Tournament | Format (default) |
-|---|---|
-| Regional League | Round-robin, best of 1 or 3 |
-| Regional Playoffs | Double elimination, best of 3, final best of 5 |
-| Qualifiers | Seeded bracket by league standing |
-| World Championship | Group stage, then single elimination playoffs |
+v0.1 covers **tier 1 only**: 4 regions with 12 fixed teams each (48 teams), no promotion or relegation. Every event belongs to the **ZPC (Zenith Pro Circuit)**.
 
-Entry requirements, prize pools, ranking points, and schedules are data-driven. Registration is a manager action with a deadline and an entry fee.
+| Event | Type | Teams | Format (default) | Qualifies |
+|---|---|---|---|---|
+| ZPC Opening | Regional | 12 per region | Double elimination; top 4 seeds get byes | Top 2 → Premiere I |
+| ZPC Premiere I | International | 8 | Double elimination | — |
+| ZPC Shot 1 | Regional | 12 per region | 2 groups of 6 (round robin), then 8-team double elimination | Top 3 → Premiere II |
+| ZPC Premiere II | International | 12 | Swiss stage (seeds 2-3), then 8-team double elimination with the regional champions | — |
+| ZPC Shot 2 | Regional | 12 per region | Same as Shot 1 | Champion and runner-up → Sovereign |
+| **ZPC Sovereign** | World championship | 16 | 4 GSL groups, then 8-team double elimination | — |
+
+All matches are best of 3; upper finals, lower finals, and grand finals are best of 5. **Circuit Points** from every event seed later events and award the last 2 Sovereign slots per region. Prize pools, CP tables, and slots are data-driven (`data/tournaments.json`). Details: `docs/competition.md`.
 
 ### AI Teams
 
@@ -330,93 +360,88 @@ Examples: injuries, visa delays, burnout, locker-room conflict, sponsor offers, 
 
 ## Tech Stack
 
-**Not finalized.** Pick one option below and record the decision in `CLAUDE.md`.
+Decided on 2026-12-02 (see `docs/decisions.md`).
 
-| Option | Pros | Cons |
+| Part | Tool | Why |
 |---|---|---|
-| Python + Rich/Textual | Fast prototyping, great data tooling for balance analysis | Distribution requires packaging |
-| TypeScript + Node (CLI) or React (web) | Easy sharing via browser, strong typing | More setup |
-| Rust | Fast mass simulation, strong typing | Slower to prototype |
-| Godot (GDScript/C#) | Easy path to a graphical UI later | Overkill for pure text |
-
-Common to all options:
-- Data in JSON (CSV for bulk tables)
-- Git for version control
-- A spreadsheet for balance analysis
-- Seeded RNG and a test framework from day one
+| Engine and management logic | Python 3.12+ (`dataclass(slots=True)`, type hints) | Fast to write and tune; formulas read like the math |
+| Data and schemas | JSON + Pydantic v2 (boundary only) | Typed, range-checked loading; JSON Schema export |
+| Text UI | Textual (with Rich) | Full terminal UI on Windows, macOS, Linux |
+| Balance tools | Python + `multiprocessing`, pandas, matplotlib | Runs the real engine headless, analysis in the same codebase |
+| Tests | pytest + Hypothesis + pytest-xdist | Unit, seed-based regression, and property tests |
+| Tooling | uv, ruff, pyright (strict), GitHub Actions | Reproducible env, lint/format, type checks, CI |
+| Distribution | `uv tool install` now; PyInstaller/Nuitka at M8 | |
 
 ---
 
 ## Project Structure
 
+Target layout. Items marked *(M1+)* do not exist yet.
+
 ```
-valosim/
+.
 ├── README.md
 ├── CLAUDE.md
-├── LICENSE
+├── pyproject.toml / uv.lock
 ├── data/
 │   ├── agents.json
-│   ├── agent_matchups.json
 │   ├── maps.json
-│   ├── loadouts.json
-│   ├── players.json
-│   ├── teams.json
-│   ├── tournaments.json
-│   ├── events.json
-│   ├── sponsors.json
-│   ├── names/               # name pools for generation
-│   └── tuning.json          # all balance constants
-├── src/
-│   ├── core/                # seeded RNG, config, IDs, time/calendar
-│   ├── models/              # Player, Team, Agent, Map, Contract, Tournament
+│   ├── tuning.json          # all balance constants
+│   ├── agent_matchups.json  (M1+)
+│   ├── weapons.json         (M1+)
+│   ├── shields.json         (M1+)
+│   ├── players.json         (M1+, generated)
+│   ├── teams.json           (M1+)
+│   ├── tournaments.json     (M1+)
+│   ├── events.json          (M1+)
+│   ├── sponsors.json        (M1+)
+│   └── names/               (M1+, name pools for generation)
+├── src/tacsim/
+│   ├── core/                # seeded RNG, seed derivation, ratings, IDs
+│   ├── models/              # plain dataclasses
+│   ├── schema/              # Pydantic models and loaders for data files
 │   ├── sim/                 # round, engagement, economy, match, veto
 │   ├── management/          # finance, transfers, scouting, training, morale
-│   ├── competition/         # leagues, brackets, rankings
+│   ├── competition/         # ZPC circuit, brackets, Circuit Points
 │   ├── ai/                  # AI team decisions
 │   ├── events/              # random event engine
-│   ├── ui/                  # text interface, menus, tables, commentary
+│   ├── ui/                  # Textual app
 │   └── save/                # serialization, versioning, migrations
 ├── tests/
 │   ├── unit/
 │   ├── integration/
 │   └── regression/          # seed-based golden outputs
 ├── tools/
-│   ├── generate_players.*   # fake player generator
-│   ├── balance_sim.*        # headless mass match simulation
-│   └── validate_data.*      # schema validation for data/
+│   ├── validate_data.py
+│   ├── export_schemas.py
+│   ├── generate_players.py  (M1)
+│   └── balance_sim.py       (M3)
 └── docs/
-    ├── GDD.md               # game design document
-    ├── formulas.md          # math behind simulation
-    └── decisions.md         # decision log
+    ├── GDD.md
+    ├── formulas.md
+    ├── competition.md
+    ├── decisions.md
+    └── schemas/             # exported JSON Schemas
 ```
 
 ---
 
 ## Getting Started
 
-> Fill this section in once the tech stack is chosen.
+Requires [uv](https://docs.astral.sh/uv/). uv installs a matching Python automatically.
 
 ```bash
 git clone <repo-url>
-cd valosim
+cd Project-Shooting-Manager-Demo
 
-# install dependencies
-# <TBD>
-
-# run the game
-# <TBD>
-
-# run tests
-# <TBD>
-
-# run a headless balance simulation (10,000 matches)
-# <TBD>
-
-# validate data files
-# <TBD>
+uv sync                                  # install dependencies
+uv run tacsim                            # run the game (placeholder screen in M0)
+uv run pytest -n auto                    # run tests
+uv run ruff check . && uv run pyright    # lint and type check
+uv run python tools/validate_data.py     # validate data files
 ```
 
-**First milestone for a new contributor:** run the balance simulation and confirm that win rates across agents and maps fall in the target bands described in `CLAUDE.md`.
+The headless balance simulation arrives in M3. **First milestone for a new contributor:** run the tests and the data validator, then read `docs/formulas.md`.
 
 ---
 
@@ -429,34 +454,34 @@ Field names are `snake_case`. IDs are prefixed strings.
 ```json
 {
   "id": "p_0001",
-  "handle": "Kael",
-  "name": "Kael Vanterra",
+  "handle": "Sorrel",
+  "name": "Sorrel Vanterra",
   "age": 21,
   "nationality": "VN",
   "region": "EA",
   "primary_role": "vanguard",
   "secondary_role": "seeker",
   "attributes": {
-    "aim": 78,
-    "reflexes": 80,
-    "game_sense": 71,
-    "positioning": 69,
-    "utility": 64,
-    "clutch": 75,
-    "communication": 66,
-    "mentality": 70,
-    "consistency": 62
+    "aim": 15.6,
+    "reflexes": 16.05,
+    "game_sense": 14.2,
+    "positioning": 13.75,
+    "utility": 12.8,
+    "clutch": 15.0,
+    "communication": 13.15,
+    "mentality": 14.0,
+    "consistency": 12.4
   },
   "hidden": {
-    "potential": 85,
-    "injury_proneness": 30,
-    "professionalism": 72,
-    "ambition": 80,
-    "loyalty": 45
+    "potential": 17.5,
+    "injury_proneness": 6.0,
+    "professionalism": 14.4,
+    "ambition": 16.0,
+    "loyalty": 9.0
   },
   "agent_pool": [
-    { "agent_id": "a_ember", "mastery": 82 },
-    { "agent_id": "a_kestrel", "mastery": 68 }
+    { "agent_id": "a_ember", "mastery": 16.4 },
+    { "agent_id": "a_kestrel", "mastery": 13.6 }
   ],
   "traits": ["entry_fragger"],
   "contract": {
@@ -478,38 +503,34 @@ Field names are `snake_case`. IDs are prefixed strings.
   "role": "vanguard",
   "abilities": [
     {
-      "id": "flare_dash",
-      "type": "basic",
-      "phase": "engagement",
-      "target": "self",
-      "effects": [{ "stat": "first_contact_win", "op": "add", "value": 0.06 }],
-      "cost": 200,
-      "charges": 1
-    },
-    {
       "id": "scorch_wall",
       "type": "basic",
       "phase": "execute",
       "target": "enemy",
-      "effects": [{ "stat": "enemy_info", "op": "add", "value": -0.04 }],
+      "effects": [
+        { "stat": "info", "op": "add", "value": -0.15 },
+        { "stat": "time_delay", "op": "add", "value": 3.0 }
+      ],
       "cost": 200,
-      "charges": 1
+      "max_charges": 2
     },
     {
-      "id": "heat_surge",
-      "type": "basic",
+      "id": "flare_dash",
+      "type": "signature",
       "phase": "engagement",
-      "target": "team",
-      "effects": [{ "stat": "trade_win", "op": "add", "value": 0.03 }],
-      "cost": 100,
-      "charges": 2
+      "target": "self",
+      "effects": [{ "stat": "first_contact_edge", "op": "add", "value": 0.25 }],
+      "free_charges_per_round": 1
     },
     {
       "id": "inferno_rush",
       "type": "ultimate",
       "phase": "execute",
       "target": "team",
-      "effects": [{ "stat": "round_win", "op": "add", "value": 0.10 }],
+      "effects": [
+        { "stat": "execute_edge", "op": "add", "value": 0.40 },
+        { "stat": "duel_edge", "op": "add", "value": 0.10 }
+      ],
       "ult_points": 7
     }
   ]
@@ -525,7 +546,7 @@ Field names are `snake_case`. IDs are prefixed strings.
   "sites": 2,
   "attacker_bias": 0.49,
   "tags": ["open", "long_range"],
-  "role_affinity": { "vanguard": 0.01, "warden": 0.02, "seeker": 0.00, "anchor": -0.01 },
+  "role_affinity": { "vanguard": 0.05, "warden": 0.10, "seeker": 0.00, "anchor": -0.05 },
   "site_profiles": [
     { "id": "A", "openness": 0.7, "retake_difficulty": 0.55 },
     { "id": "B", "openness": 0.4, "retake_difficulty": 0.65 }
@@ -570,17 +591,17 @@ Every schema change bumps the save `version` and adds a migration.
 
 ```
 === Nightfall Collective vs Ironwood Syndicate | Map: Glasshaven ===
-Round 1 | NFC attack | Loadouts: eco vs eco
-  0:12  Kael (Ember) wins the opening duel against Brann (Bastion). 5v4.
+Round 1 | NFC attack | Pistol round: 800 vs 800
+  0:12  Sorrel (Ember) wins the opening duel against Torv (Keystone). 5v4.
   0:31  NFC execute on A with Tallow smoke cover.
-  0:44  Beacon activated. Post-play: 4v3.
-  1:18  Ironwood retake fails. NFC win.            Score: 1-0
-Round 2 | NFC attack | Loadouts: full vs eco
+  0:44  Beacon activated (+300 each). 45 s timer. 4v3.
+  1:18  Ironwood retake fails. Beacon completes. NFC win.   Score: 1-0
+Round 2 | NFC attack | Buys: half vs eco
   ...
 Half-time: NFC 7 - 5 IWS. Sides swap.
 ...
 Final: NFC 13 - 10 IWS
-MVP: Kael (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
+MVP: Sorrel (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 ```
 
 ---
@@ -594,9 +615,9 @@ MVP: Kael (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 | M2 Engine | Playable match | Round engine, economy, tactics, 13-round matches, overtime, headless runner |
 | M3 Balance | Fair simulation | Mass simulation tool, win-rate dashboards, tuning pass |
 | M4 Management | Manager layer | Roster, contracts, finance, scouting, transfers, training |
-| M5 Season | Full season | Regional league, playoffs, standings, save/load, AI teams |
+| M5 Season | Full season | Opening and Shot splits for 4 regions, standings, Circuit Points, save/load, AI teams |
 | M6 UI polish | Playable MVP | Menus, tables, commentary, reports, tutorial |
-| M7 Expansion | Global scope | Qualifiers, world championship, sponsors, events, staff |
+| M7 Expansion | Global scope | ZPC Premiere I/II, ZPC Sovereign, travel, sponsors, events, staff |
 | M8 Release prep | Shareable build | Rename, playtests, packaging, legal review |
 
 **Post-MVP ideas**: coaching staff, academy/youth team, meta-game patch system, modding support, localization, graphical UI.
@@ -606,7 +627,9 @@ MVP: Kael (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 ## IP and Legal
 
 - No names, logos, characters, agents, abilities, maps, weapons, locations, or story content from Valorant or any Riot Games product are used.
+- The same applies to every other existing game and franchise (for example, hero shooters and battle royales): no agent, map, or player handle may reuse a known character's name.
 - All names are original. Do not create names by lightly altering existing ones.
+- Match rules, timers, and economy numbers intentionally follow Valorant's competitive ruleset. Rules and numbers are game mechanics, not protected expression; names, kits, maps, weapon names, art, and lore stay original.
 - Ability effects are original and expressed as abstract modifiers.
 - General genre conventions (5v5 teams, round-based economy, hero-style agents with abilities) are not owned by any single title, but copying specific designs is avoided.
 - If you plan to sell or monetize, read the publisher's guidelines for fan-created content and get proper legal advice. This README is not legal advice.
@@ -639,7 +662,14 @@ Not yet chosen. Suggested: MIT for code and CC BY 4.0 for data content. Update w
 | Engagement | A single duel or fight inside a round |
 | Execute | The attackers' coordinated push onto a site |
 | Form | A short-term performance modifier |
-| Loadout tier | The quality of equipment bought in a round: eco, half, force, full |
+| Buy strategy | Team-level buy decision for a round: eco, half, force, full |
+| Disarm | Defenders neutralizing an active Beacon (7 s, checkpoint at 3.5 s) |
+| Signature | The agent skill that gets 1 free charge every round |
 | Retake | Defenders' attempt to recover a site after the Beacon is activated |
 | Scrip | In-round currency |
 | Veto | The pick/ban phase before a match |
+| ZPC | Zenith Pro Circuit, the tier-1 professional circuit |
+| Opening, Shot 1, Shot 2 | The three regional splits of a ZPC year |
+| ZPC Premiere | International event after Opening (I) and after Shot 1 (II) |
+| ZPC Sovereign | The year-end world championship, the highest event |
+| Circuit Points (CP) | Points earned by placement across the year; used for seeding and Sovereign slots |
