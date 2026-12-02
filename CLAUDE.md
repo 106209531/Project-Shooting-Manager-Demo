@@ -98,7 +98,13 @@ uv run python tools/generate_world.py
 # export JSON Schemas to docs/schemas/
 uv run python tools/export_schemas.py
 
-# headless balance simulation (default 10,000 matches, fixed seed)
+# simulate one map with full commentary (teams by id or tag; add --breakdown for logit terms)
+uv run python tools/sim_match.py --home t_0001 --away t_0013 --map m_glassmere --seed 1
+
+# quick aggregate over random pairings (attacker share, round length, end reasons)
+uv run python tools/sim_match.py --count 500
+
+# headless balance simulation with win-rate report (10,000 matches, fixed seed)
 # not available yet (milestone M3)
 ```
 
@@ -343,7 +349,6 @@ Keep this list current; remove items when resolved.
 - Difficulty model for AI teams
 - Final project name (the working title should be changed before public release)
 
-- Buy policy and ultimate use policy details (thresholds are placeholders in `docs/formulas.md`)
 - Exact shield and weapon prices for the current Valorant patch (re-check against Riot's patch notes); original names for the weapon roster
 - Tactical timeout count per map (check the current official pro rulebook)
 - Prize pool sizes, league stipend, and Circuit Point values (placeholders in `docs/competition.md`)
@@ -358,7 +363,9 @@ Keep this list current; remove items when resolved.
 - [x] Schemas for tournaments, weapons, shields, matchups, sponsors, events, name pools (M1)
 - [x] Build `tools/generate_world` (48 teams, 336 players incl. 48 free agents, seeded) (M1)
 - [x] Author 12 agents, 7 maps, 18 weapons, 4 shields, the ZPC circuit, sponsors, events (M1)
-- [ ] Prototype a single-round simulation, then a full match with overtime
+- [x] Match engine: engagement, round clock, economy, buys, tactics, ultimates, overtime (M2)
+- [x] AI match decisions (lineup, buys, tactics, ultimates), commentary, `tools/sim_match.py` (M2)
+- [ ] Map veto and best-of series (needed by the competition layer, M5)
 - [ ] Build `tools/balance_sim` and set up the first win-rate report
 - [ ] Add save/load with versioning
 
@@ -381,6 +388,7 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-02 | M2: engine per formulas.md §12; GDD buy and ultimate policies adopted | First playable map simulation |
 | 2026-12-02 | M1: 12 agents, 7 maps, generated world (seed 20270101), roster 5 + 1 bench | Full M1 content; see docs/decisions.md |
 | 2026-12-02 | Python 3.12+ / Pydantic v2 (boundary only) / Textual / pytest+Hypothesis / uv+ruff+pyright / GitHub Actions | One language for engine, tools, and tests; fast formula iteration |
 | 2026-12-02 | Tier-1 ZPC circuit: 4 regions × 12 teams; Opening → Premiere I → Shot 1 → Premiere II → Shot 2 → Sovereign over 52 weeks | Owner's request; recognizable 3-letter brand without "VCT" |

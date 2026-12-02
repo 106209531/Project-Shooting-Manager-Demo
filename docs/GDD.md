@@ -88,8 +88,8 @@ These are referenced by other documents and must be settled before the milestone
 | Form update between matches | M4 | `form += rate * (performance - expected)`, with `rate` higher for low `mentality`; form decays toward 0 each week |
 | Attribute growth and decline | M4 | Weekly training points by focus; growth slows near `potential`; peak age 22 to 26, slow decline after 27 |
 | Emergency signings outside windows | M4 | Only free agents, only if fewer than 5 healthy players are available |
-| Buy policy (AI and auto-buy) | M2 | Team average scrip thresholds for eco, half, force, and full; pistol rounds always buy shields |
-| Ultimate use policy | M2 | Use on rounds with a full buy, or when the team is 2 or more rounds behind |
+| Buy policy (AI and auto-buy) | M2 | **Adopted** (formulas.md §12): thresholds on team average scrip; pistol rounds buy a light shield |
+| Ultimate use policy | M2 | **Adopted**: use on full buys, in overtime, or when 2 or more rounds behind |
 | Board goals and firing | M5 | Goals from reputation tier; fired after 2 failed years or 3 months of deficit |
 | Sponsors | M7 | Base payment plus clauses on placement and reputation |
 

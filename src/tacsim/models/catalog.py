@@ -146,6 +146,38 @@ class StageFormat(StrEnum):
     GSL_GROUPS = "gsl_groups"
 
 
+class Side(StrEnum):
+    ATTACK = "attack"
+    DEFENSE = "defense"
+
+    @property
+    def other(self) -> Side:
+        return Side.DEFENSE if self is Side.ATTACK else Side.ATTACK
+
+
+class AttackPlan(StrEnum):
+    RUSH = "rush"
+    DEFAULT = "default"
+    SPLIT = "split"
+    SLOW = "slow"
+    FAKE = "fake"
+
+
+class DefenseSetup(StrEnum):
+    STACK = "stack"
+    BALANCED = "balanced"
+    AGGRESSIVE = "aggressive"
+    RETAKE = "retake"
+
+
+class BuyStrategy(StrEnum):
+    PISTOL = "pistol"
+    ECO = "eco"
+    HALF = "half"
+    FORCE = "force"
+    FULL = "full"
+
+
 class CalendarPhase(StrEnum):
     PRESEASON = "preseason"
     EVENT = "event"

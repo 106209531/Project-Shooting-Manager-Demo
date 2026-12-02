@@ -352,3 +352,67 @@ Default `k` = 2.0 *(tune)*. With this value, a skill gap of 0.2 (about 2 rating 
 - **Match length.** Distribution of total rounds, plus the share of matches that go to overtime.
 - **Round-end reasons.** Share of rounds ending by elimination, time, detonation, and disarm. Compare these with professional Valorant statistics as a sanity check.
 - **Pistol-round conversion.** Win rate of round 2 for the team that won round 1.
+
+---
+
+## 12. Engine details fixed in M2
+
+These rules close gaps that sections 4 to 9 left open. The engine in `src/tacsim/sim/` implements exactly this.
+
+**Ability use per round**
+- **Signature skill:** used every round (the free charge).
+- **Basic skill:** one purchased charge is used per round while any remain.
+- **Ultimate:** used when the player has enough points and the team's controller allows it. The AI uses it on full buys, in overtime, or when trailing by `use_when_trailing_by` rounds.
+- **Phase to window:**
+
+  | Phase | Active |
+  |---|---|
+  | `pre_round`, `engagement` | the whole round |
+  | `execute` | until activation |
+  | `post_plant`, `retake` | after activation |
+
+- Effects with `op: mul` (`ability_cost`, `ult_gain`) are not applied yet. No shipped agent uses them.
+
+**Fixed round modifiers** *(tune)*
+- `defender_hold_duel_edge` is added to the defenders' `duel_edge` before activation, for holding prepared angles.
+- `post_plant_base_edge` is added to the attackers' `post_plant_edge` after activation.
+
+**Clock details**
+- The first fight after activation also costs `retake_delay_s`, the time defenders need to reach the site.
+- The defenders' `time_delay` is added once, to the plant cost. The attackers' `time_delay` is added once, to the disarm cost.
+- A failed contested disarm costs 3.5 s if it reached the checkpoint, otherwise 1 s.
+
+**Order of checks after each kill**
+1. Trade check.
+2. Activation check (before activation) or contested-disarm check (after activation).
+3. The next engagement.
+
+**Buying (per player, deterministic)**
+1. **Budget by strategy:**
+   - eco: `eco_budget`
+   - half: `half_budget`
+   - pistol, force, full: all of the player's scrip
+2. **Weapon:** the strongest affordable weapon after reserving money for a shield (1,000 on full; 400 on force, half, and pistol).
+   - Shotguns and machine guns are skipped.
+   - Snipers are bought only by the lineup's designated sniper, and only on full buys.
+   - A kept weapon is never bought again.
+3. **Shield:** the best shield the remaining money affords (none on eco).
+4. **Skill charges:** basic charges up to `max_charges` with the remaining money.
+
+**AI buy strategy**
+- Pistol on the first round of each half; full in overtime.
+- Full when the team's average scrip is at least `full_threshold`.
+- Force on the last round of a half or when the enemy is on match point.
+- Eco when the average is below `eco_threshold`.
+- Half otherwise.
+
+**Player match rating** (scoreboard and MVP):
+
+```
+rating = (kills + 0.5 * first_kills + 0.5 * (activations + disarms) + 0.2 * rounds)
+         / (deaths + 0.2 * rounds)
+```
+
+The MVP is the highest-rated player on the winning team.
+
+**Unfamiliar agent:** a player on an agent outside their pool plays at mastery 5.00.
