@@ -12,6 +12,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from tacsim.schema.circuit import TournamentsSchema
 from tacsim.schema.content import AgentSchema, MapSchema, PlayerSchema, TeamSchema
 from tacsim.schema.equipment import AgentMatchupsSchema, ShieldSchema, WeaponSchema
+from tacsim.schema.rules import RulesSchema
 from tacsim.schema.tuning import TuningSchema
 from tacsim.schema.world import NamePoolsSchema, RandomEventSchema, SponsorSchema
 
@@ -27,6 +28,7 @@ TOURNAMENTS_FILE = "tournaments.json"
 SPONSORS_FILE = "sponsors.json"
 EVENTS_FILE = "events.json"
 NAMES_FILE = "names/pools.json"
+RULES_FILE = "rules.json"
 
 REQUIRED_FILES = (
     TUNING_FILE,
@@ -39,6 +41,7 @@ REQUIRED_FILES = (
     SPONSORS_FILE,
     EVENTS_FILE,
     NAMES_FILE,
+    RULES_FILE,
     TEAMS_FILE,
     PLAYERS_FILE,
 )
@@ -67,6 +70,7 @@ class DataSet:
     sponsors: list[SponsorSchema] = field(default_factory=list[SponsorSchema])
     events: list[RandomEventSchema] = field(default_factory=list[RandomEventSchema])
     names: NamePoolsSchema | None = None
+    rules: RulesSchema | None = None
 
 
 @dataclass(slots=True)
@@ -144,6 +148,7 @@ def validate_data_dir(data_dir: Path, *, require_world: bool = True) -> Validati
     data.sponsors = load(SPONSORS_FILE, _list_parser(_SPONSORS)) or []
     data.events = load(EVENTS_FILE, _list_parser(_EVENTS)) or []
     data.names = load(NAMES_FILE, _model_parser(NamePoolsSchema))
+    data.rules = load(RULES_FILE, _model_parser(RulesSchema))
 
     report.errors.extend(check_references(data))
     return report
@@ -157,6 +162,7 @@ def check_references(data: DataSet) -> list[str]:
         *_team_errors(data),
         *_equipment_errors(data),
         *_circuit_errors(data),
+        *_age_errors(data),
     ]
 
 
@@ -258,3 +264,15 @@ def _circuit_errors(data: DataSet) -> list[str]:
                     f"{TEAMS_FILE}: region {region} has {count} teams, expected {expected}"
                 )
     return errors
+
+
+def _age_errors(data: DataSet) -> list[str]:
+    """Contracted players must have reached the minimum professional age."""
+    if data.rules is None:
+        return []
+    minimum = data.rules.ages.pro_min
+    return [
+        f"{PLAYERS_FILE}: {player.id} is {player.age} but has a pro contract (minimum {minimum})"
+        for player in data.players
+        if player.contract is not None and player.age < minimum
+    ]

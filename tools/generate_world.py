@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from tacsim.schema.loader import PLAYERS_FILE, TEAMS_FILE, validate_data_dir
-from tacsim.worldgen.generator import DEFAULT_SEED, generate_world
+from tacsim.worldgen.generator import DEFAULT_SEED, generate_world, prospect_profile
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
@@ -33,14 +33,18 @@ def main(argv: list[str] | None = None) -> int:
 
     report = validate_data_dir(args.data_dir, require_world=False)
     data = report.data
-    if data.names is None or not data.agents or data.tournaments is None:
+    if data.names is None or not data.agents or data.tournaments is None or data.rules is None:
         for error in report.errors:
             print(f"error: {error}")
         print("cannot generate: name pools, agents, or tournaments failed to load")
         return 1
 
     world = generate_world(
-        data.names, data.agents, seed=args.seed, teams_per_region=data.tournaments.teams_per_region
+        data.names,
+        data.agents,
+        seed=args.seed,
+        teams_per_region=data.tournaments.teams_per_region,
+        prospects=prospect_profile(data.rules),
     )
     outputs = {TEAMS_FILE: render(world.teams), PLAYERS_FILE: render(world.players)}
 
@@ -60,9 +64,11 @@ def main(argv: list[str] | None = None) -> int:
     for name, text in outputs.items():
         (args.data_dir / name).write_text(text, encoding="utf-8", newline="\n")
     contracted = sum(1 for player in world.players if player["contract"] is not None)
+    prospects = sum(1 for player in world.players if player["age"] < 18)
+    free_agents = len(world.players) - contracted - prospects
     print(
         f"seed {args.seed}: {len(world.teams)} teams, {len(world.players)} players "
-        f"({contracted} contracted, {len(world.players) - contracted} free agents)"
+        f"({contracted} contracted, {free_agents} free agents, {prospects} prospects)"
     )
     return 0
 

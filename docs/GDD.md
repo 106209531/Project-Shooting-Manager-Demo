@@ -52,12 +52,12 @@ Week start ─► Inbox (offers, news, events)
 - Tier 1 only: 4 regions with 12 teams each (48 teams with 5 starters and 1 substitute, plus 12 free agents per region: 336 players, all generated with a seed).
 - 12 agents (3 per role; 2 skills + 1 ultimate each), a 7-map pool, and 18 weapons in 6 classes with original names.
 - The full Valorant competitive ruleset in the match engine (`docs/formulas.md`).
-- One full ZPC year with Circuit Points and Sovereign qualification.
+- A **multi-year career**. Each ZPC year has Circuit Points and Sovereign qualification. Between years come contract expiry, retirement, and youth intake (`docs/management.md`).
 - Management: roster, contracts, transfers in windows, scouting with fuzzy ranges, weekly training focus, morale, form, fatigue, and finance.
 - AI teams that sign players, pick compositions, and set tactics.
 - Text UI (Textual), save and load, and a headless balance runner.
 
-**Out of scope for v0.1:** tier 2 and promotion, coaching staff, academy teams, patches that change the meta, modding, localization, a graphical UI, and multi-year team changes beyond contract expiry.
+**Out of scope for v0.1:** tier 2 and promotion (planned for a later version), academy matches, wage and financial rules, coaching staff, patches that change the meta, modding, localization, and a graphical UI. Academies exist, but academy players develop through training only.
 
 ---
 
@@ -85,9 +85,10 @@ These are referenced by other documents and must be settled before the milestone
 
 | Topic | Needed by | Current proposal |
 |---|---|---|
-| Form update between matches | M4 | `form += rate * (performance - expected)`, with `rate` higher for low `mentality`; form decays toward 0 each week |
-| Attribute growth and decline | M4 | Weekly training points by focus; growth slows near `potential`; peak age 22 to 26, slow decline after 27 |
-| Emergency signings outside windows | M4 | Only free agents, only if fewer than 5 healthy players are available |
+| Form update between matches | M4 | **Agreed**, see `management.md` §5.1 |
+| Attribute growth and decline | M4 | **Agreed**, with dynamic potential (`management.md` §5) |
+| Emergency signings outside windows | M4 | **Agreed** (`management.md` §3.3) |
+| Contracts, transfers, retirement, youth intake | M4 | **Agreed** (`management.md` §1-4) |
 | Buy policy (AI and auto-buy) | M2 | **Adopted** (formulas.md §12): thresholds on team average scrip; pistol rounds buy a light shield |
 | Ultimate use policy | M2 | **Adopted**: use on full buys, in overtime, or when 2 or more rounds behind |
 | Board goals and firing | M5 | Goals from reputation tier; fired after 2 failed years or 3 months of deficit |

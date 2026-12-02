@@ -50,7 +50,7 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 | Ruleset | Mirrors Valorant's competitive rules: first to 13, side swap after round 12, overtime at 12-12 until a 2-round lead, 100 s rounds, 45 s Beacon timer |
 | Player ratings | Float 0.00 to 20.00, at most 2 decimals |
 | Agent kit | 2 skills + 1 ultimate |
-| Scope of v0.1 (MVP) | Tier 1 only: 4 regions × 12 teams, 12 agents, 7-map pool, 1 full 52-week year of the ZPC circuit |
+| Scope of v0.1 (MVP) | Tier 1 only: 4 regions × 12 teams, 12 agents, 7-map pool, a multi-year career on the 52-week ZPC circuit |
 | Language (v0.1) | English only |
 | Status | Design and prototype phase |
 
@@ -443,6 +443,7 @@ uv run python tools/validate_data.py     # validate data files
 uv run python tools/generate_world.py    # regenerate teams and players (seeded)
 uv run python tools/sim_match.py --home t_0001 --away t_0013 --breakdown   # simulate a map
 uv run python tools/balance_sim.py      # balance report: 20,000 maps, checks against targets
+uv run python tools/career_sim.py       # 20-season career: checks the world stays stable
 ```
 
 `tools/sim_match.py --count 500` gives a quick aggregate; `tools/balance_sim.py` runs the full balance report (about 20 seconds on a multi-core machine). **First milestone for a new contributor:** run the tests and the data validator, then read `docs/formulas.md`.

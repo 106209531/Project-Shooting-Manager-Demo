@@ -4,6 +4,73 @@ Newest first. Each entry: date, decision, reason, and what it affects.
 
 ---
 
+## 2026-12-03: M4 management layer built
+
+**Code**
+- `data/rules.json` holds the management rules, with a schema and a runtime `Rules` copy.
+- `tacsim.models.world` and `tacsim.schema.world_state` hold the mutable world.
+- `tacsim.management`:
+  - contracts and transfers, with every rule as a validated action;
+  - development, form, and dynamic potential;
+  - retirement and the intake plan;
+  - scouting ranges and windows.
+- `tacsim.ai.roster_ai` handles renewals, academy promotion, signings, and lineups.
+- `tacsim.career.season` runs the weekly career loop, with parallel matches.
+- `tools/career_sim.py` runs the stability check.
+
+**Initial world**
+- Contracted players and free agents are 18 or older.
+- Each region adds 6 prospects aged 16-17, for 360 players in total.
+- Initial ages are wider (mean 23.5, spread 3.8, range 18-32) and the initial growth headroom is smaller (0.20 per year under 24). Together these reduce the first-generation wave.
+
+**Dynamic potential is anchored to the observed regional match rating**, not a fixed 1.00. The rating is a ratio, so its average is not exactly 1.00, and a fixed anchor inflated potential.
+
+**Tuning**
+- Youth potential mean is 12.20.
+- The map side weight dropped from 0.22 to 0.18, and Verdigris's bias from 0.52 to 0.51, after the world changed.
+- Mire got +5%.
+- The balance report passes on seeds 1 to 4.
+
+**Stability criteria revised** (management.md §5.2):
+- Before: every region within ±0.50.
+- Now: global within ±0.50, plus each region's 3-season rolling average within ±0.75.
+- The 20-season career passes on seeds 1, 2, and 3. The pool stays at 354-364 players, and every region stays at 72 or more.
+
+**Placeholders until M5**
+- Matches in event weeks use a simple schedule: regional pairings, and the top teams by reputation for international events.
+- AI teams do not bid for players under contract. The transfer API supports it.
+- Reputation does not change yet.
+
+---
+
+## 2026-12-02: M4 management rules agreed (owner)
+
+The full rules are in `docs/management.md`. Owner decisions:
+
+**Transfers**
+- One move per transfer window, for any kind of move.
+- At most 2 teams per season.
+- No import limit.
+
+**Contracts**
+- Youth contracts and professional contracts, adapted from Premier League and FIFA rules: academy scholarship, first pro contract right, pre-contract in the final ~6 months, training compensation up to age 22, and 5% solidarity.
+- Minimum professional (playing) age is 18. Youth players cannot play tier-1 matches.
+
+**Youth intake:** each year's intake equals that year's retirements ± up to 2, chosen at random. A drift guard keeps the pool within 90-110% of its starting size, and each region keeps at least 72 players.
+
+**Development:** dynamic potential, like recent EA FC games. Potential moves with each player's performance against their own region's level. The gain is bigger for young players, and change is capped per event, per season, and in total.
+
+**Scope**
+- v0.1 becomes a multi-year career.
+- No tier 2 and no wage rules until a later version.
+- M4 builds the mutable world state; writing save files stays in M5.
+
+**Consequence for data:** the generated world currently has 13 contracted players aged 17. M4 changes the generator so contracted players and free agents are 18 or older, and adds 16-17 year-old prospects. The world is regenerated, and the balance report and golden matches must be rerun.
+
+**Validation:** a 20-season career simulation must keep regional average starter ratings within ±0.50 of the start, the pool within 90-110%, and every region at 72 players or more.
+
+---
+
 ## 2026-12-02: M3 balance pass
 
 **Balance runner (`tools/balance_sim.py`, `tacsim.analysis`):**

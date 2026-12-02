@@ -22,6 +22,7 @@ ALLOWED: dict[str, set[str]] = {
     "ui": {"management", "competition", "sim", "models", "core", "save", "schema"},
     "worldgen": {"schema", "models", "core"},
     "analysis": {"ai", "sim", "models", "core"},
+    "career": {"ai", "management", "sim", "worldgen", "schema", "models", "core"},
 }
 
 # Layers that must stay free of Pydantic (runtime state uses plain dataclasses).

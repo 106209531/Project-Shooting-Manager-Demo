@@ -98,7 +98,7 @@
     ],
     "post_plant_base_edge": 0.45,
     "defender_hold_duel_edge": 0.1,
-    "bias_duel_weight": 0.22
+    "bias_duel_weight": 0.18
   },
   "tactics": {
     "attack": {
