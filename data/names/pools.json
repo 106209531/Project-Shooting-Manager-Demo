@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "regions": {
+    "NR": {
+      "nationalities": { "SE": 3, "NO": 2, "FI": 3, "DK": 2, "PL": 2, "DE": 2, "EE": 1, "IS": 1 },
+      "given": {
+        "starts": ["ar", "bjo", "ei", "fre", "hal", "in", "kar", "li", "mag", "ol", "ra", "sig", "tor", "ul", "ves", "an", "ste", "joh"],
+        "middles": ["la", "ne", "ri", "va", "ke", "lo", "di", "mi"],
+        "ends": ["n", "rik", "a", "je", "ld", "ve", "ma", "nus", "lin", "ke", "dur"]
+      },
+      "family": {
+        "starts": ["berg", "lund", "holm", "nord", "strand", "dahl", "vik", "kall", "sten", "aas", "kro", "hed"],
+        "middles": ["er", "en", "a", "o", "i"],
+        "ends": ["sen", "son", "berg", "strom", "vall", "lin", "gren", "dal", "nen", "ski"]
+      }
+    },
+    "EA": {
+      "nationalities": { "VN": 3, "KR": 3, "JP": 3, "PH": 2, "ID": 2, "TH": 2, "SG": 1, "MY": 1 },
+      "given": {
+        "starts": ["min", "hyo", "tae", "ken", "hai", "lan", "sor", "ari", "jun", "rei", "kai", "dan", "mai", "tuan", "yuu", "sei"],
+        "middles": ["a", "o", "i", "u", "ji", "ha", "ri"],
+        "ends": ["n", "to", "ki", "ya", "ho", "won", "ra", "na", "sun", "rin", "nh"]
+      },
+      "family": {
+        "starts": ["ka", "na", "ta", "ho", "pa", "su", "lu", "wa", "ma", "ra", "se", "ki"],
+        "middles": ["ra", "mi", "to", "na", "yo", "ha"],
+        "ends": ["moto", "da", "no", "rin", "yang", "sari", "pong", "wan", "lim", "chai"]
+      }
+    },
+    "SS": {
+      "nationalities": { "BR": 4, "AR": 3, "CL": 2, "CO": 2, "PE": 1, "UY": 1, "MX": 2 },
+      "given": {
+        "starts": ["ma", "lu", "ra", "tia", "fe", "gui", "jo", "bru", "ca", "vi", "ro", "de", "ni", "pa"],
+        "middles": ["li", "ra", "ce", "ni", "ta", "go", "dri"],
+        "ends": ["o", "a", "el", "an", "inho", "ito", "es", "ana", "ro", "zo"]
+      },
+      "family": {
+        "starts": ["al", "ver", "cas", "mon", "sal", "ri", "fon", "bar", "cor", "val", "es", "mar"],
+        "middles": ["a", "e", "i", "o"],
+        "ends": ["eira", "ez", "tano", "dosa", "illa", "anda", "ares", "ino", "uz", "ena"]
+      }
+    },
+    "WF": {
+      "nationalities": { "US": 4, "CA": 2, "GB": 2, "FR": 2, "ES": 2, "IE": 1, "PT": 1 },
+      "given": {
+        "starts": ["ca", "dal", "el", "ja", "ma", "no", "ow", "ri", "sa", "the", "wy", "bre", "co", "la"],
+        "middles": ["la", "ri", "ver", "me", "do", "ne"],
+        "ends": ["n", "ton", "lie", "a", "en", "ett", "ley", "ric", "son", "ix"]
+      },
+      "family": {
+        "starts": ["ash", "brook", "cart", "dun", "fair", "hart", "kell", "mer", "pres", "whit", "row", "stan"],
+        "middles": ["er", "en", "a", "i", "o"],
+        "ends": ["ford", "wright", "well", "ton", "by", "more", "ley", "field", "worth", "cott"]
+      }
+    }
+  },
+  "handles": {
+    "starts": ["kr", "vo", "zy", "ma", "ne", "qu", "ra", "sk", "th", "xa", "lu", "bri", "fe", "gl", "ha", "jo", "ka", "mo", "pi", "sa", "tu", "ve", "wi", "ze", "dro", "ny", "ost", "pry"],
+    "middles": ["a", "e", "i", "o", "u", "ae", "io", "ar", "el", "yn"],
+    "ends": ["x", "n", "k", "ss", "z", "ro", "ly", "ve", "th", "to", "ka", "ri", "q", "mo", "dz"]
+  },
+  "team_names": {
+    "prefixes": [
+      "Nightfall", "Ironwood", "Hollow", "Copper", "Glacier", "Saltwind", "Driftwood", "Obsidian",
+      "Amberline", "Thornwood", "Moonlit", "Granite", "Cobalt", "Scarlet", "Northbound", "Lowtide",
+      "Highland", "Brightwater", "Stonegate", "Silverpine", "Duskward", "Fairwind", "Blackreed", "Redcliff"
+    ],
+    "suffixes": [
+      "Collective", "Syndicate", "Union", "Society", "Assembly", "Guild", "Company", "Circle",
+      "Works", "Pact", "Order", "Foundry", "Outfit", "House"
+    ]
+  },
+  "blocked_handles": [
+    "tenz", "shroud", "simple", "s1mple", "zywoo", "aspas", "derke", "chronicle", "boaster", "yay",
+    "demon1", "something", "forsaken", "f0rsaken", "jinggg", "mindfreak", "sacy", "less", "cned",
+    "scream", "nats", "asuna", "cryocells", "leo", "alfajer", "mako", "buzz", "stax", "rb", "zekken",
+    "johnqt", "zellsis", "ethan", "boostio", "crashies", "victor", "marved", "sick", "subroza",
+    "hiko", "wardell", "fns", "kangkang", "primmie", "benjyfishy", "keloqz", "sayf", "saadhak",
+    "cauanzin", "tuyz", "pancada", "kiles", "kaajak", "dephh", "ange1", "sheydos", "nivera",
+    "jamppi", "mistic", "invy", "zest", "laz", "meteor", "monyet", "karon", "xccurate", "d4v41",
+    "bang", "trent", "texture", "free1ng", "patmen", "suygetsu", "miniboo", "kamyk", "brawk"
+  ],
+  "blocked_words": [
+    "sentinel", "sentinels", "heretic", "heretics", "vitality", "liquid", "wolves", "titan", "dragon",
+    "dragons", "nova", "talon", "secret", "zeta", "rex", "thieves", "genius", "geniuses", "gentle",
+    "mates", "leviathan", "kru", "bleed", "trace", "global", "paper", "cloud", "loud", "fnatic",
+    "karmine", "navi", "giants", "furia", "mibr", "gaming", "esports", "edward", "ranger", "rangers",
+    "champions", "masters", "kickoff", "stage", "valorant", "riot", "vct", "falcons", "guard",
+    "version", "apeks", "bilibili", "drx", "prx", "natus", "vincere", "sharks", "nrg", "evil",
+    "optic", "faze", "envy", "rogue", "immortals", "radiant", "ascendant", "apex", "phoenix", "jett",
+    "sage", "sova", "viper", "cypher", "reyna", "killjoy", "breach", "omen", "raze", "skye", "yoru",
+    "astra", "chamber", "neon", "fade", "harbor", "gekko", "deadlock", "iso", "clove", "vyse",
+    "tejo", "waylay", "brimstone", "ascent", "bind", "haven", "split", "icebox", "breeze",
+    "fracture", "pearl", "lotus", "sunset", "abyss", "corrode", "spike", "credits"
+  ]
+}

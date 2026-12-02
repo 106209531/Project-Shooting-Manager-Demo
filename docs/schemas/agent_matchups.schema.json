@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "MatchupPairSchema": {
+      "additionalProperties": false,
+      "description": "``agent`` gets ``value`` (logit) in duels against ``opponent``.",
+      "properties": {
+        "agent": {
+          "pattern": "^a_[a-z0-9][a-z0-9_]*$",
+          "title": "Agent",
+          "type": "string"
+        },
+        "opponent": {
+          "pattern": "^a_[a-z0-9][a-z0-9_]*$",
+          "title": "Opponent",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 2.0,
+          "minimum": -2.0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "agent",
+        "opponent",
+        "value",
+        "reason"
+      ],
+      "title": "MatchupPairSchema",
+      "type": "object"
+    },
+    "Stat": {
+      "enum": [
+        "duel_edge",
+        "first_contact_edge",
+        "trade_edge",
+        "post_plant_edge",
+        "retake_edge",
+        "info",
+        "execute_edge",
+        "hold_edge",
+        "disarm_edge",
+        "trade_chance",
+        "time_delay",
+        "ability_cost",
+        "ult_gain"
+      ],
+      "title": "Stat",
+      "type": "string"
+    },
+    "SynergySchema": {
+      "additionalProperties": false,
+      "description": "A bonus to a team stat when all listed agents are in the same composition.",
+      "properties": {
+        "agents": {
+          "items": {
+            "pattern": "^a_[a-z0-9][a-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 2,
+          "title": "Agents",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "stat": {
+          "$ref": "#/$defs/Stat"
+        },
+        "value": {
+          "maximum": 2.0,
+          "minimum": -2.0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "agents",
+        "stat",
+        "value",
+        "reason"
+      ],
+      "title": "SynergySchema",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "pairs": {
+      "items": {
+        "$ref": "#/$defs/MatchupPairSchema"
+      },
+      "title": "Pairs",
+      "type": "array"
+    },
+    "synergies": {
+      "items": {
+        "$ref": "#/$defs/SynergySchema"
+      },
+      "title": "Synergies",
+      "type": "array"
+    }
+  },
+  "required": [
+    "pairs",
+    "synergies"
+  ],
+  "title": "AgentMatchupsSchema",
+  "type": "object"
+}

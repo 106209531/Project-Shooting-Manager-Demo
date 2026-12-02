@@ -92,6 +92,9 @@ uv run pyright
 # validate data files against schemas
 uv run python tools/validate_data.py
 
+# regenerate teams.json and players.json (seeded); --check verifies them
+uv run python tools/generate_world.py
+
 # export JSON Schemas to docs/schemas/
 uv run python tools/export_schemas.py
 
@@ -120,7 +123,8 @@ src/tacsim/events/       Random event engine
 src/tacsim/ui/           Textual interface: screens, tables, commentary rendering
 src/tacsim/save/         Serialization, versioning, migrations
 tests/                   unit/, integration/, regression/
-tools/                   validate_data, export_schemas, generate_players, balance_sim
+src/tacsim/worldgen/     Seeded generation of teams and players (integer math only)
+tools/                   validate_data, export_schemas, generate_world, balance_sim
 docs/                    GDD, formulas, competition, decisions, schemas/
 ```
 
@@ -130,6 +134,7 @@ docs/                    GDD, formulas, competition, decisions, schemas/
 ui -> management, competition, sim, models, core, save, schema
 save -> schema, models, core
 schema -> models, core
+worldgen -> schema, models, core
 ai -> management, sim, models, core
 events -> management, models, core
 competition -> sim, models, core
@@ -334,7 +339,6 @@ Report results as a table in your summary whenever a balance-affecting change is
 Keep this list current; remove items when resolved.
 
 **Open design questions**
-- Exact number of agents for MVP (current target: about 10); the map pool is 7 because the veto format needs it
 - Whether agent compositions may contain duplicate roles or duplicate agents
 - Difficulty model for AI teams
 - Final project name (the working title should be changed before public release)
@@ -352,8 +356,9 @@ Keep this list current; remove items when resolved.
 - [x] Choose the tech stack; update sections 3 and 4
 - [x] Write `docs/GDD.md` v0.1 (core loop, MVP scope, systems overview)
 - [x] Define and validate schemas for player, agent, map, team, tuning (validator rejects unknown stats)
-- [ ] Schemas for tournaments, weapons, shields, sponsors, events (M1)
-- [ ] Build `tools/generate_players` (about 300 to 350 fictional players for 48 teams, seeded)
+- [x] Schemas for tournaments, weapons, shields, matchups, sponsors, events, name pools (M1)
+- [x] Build `tools/generate_world` (48 teams, 336 players incl. 48 free agents, seeded) (M1)
+- [x] Author 12 agents, 7 maps, 18 weapons, 4 shields, the ZPC circuit, sponsors, events (M1)
 - [ ] Prototype a single-round simulation, then a full match with overtime
 - [ ] Build `tools/balance_sim` and set up the first win-rate report
 - [ ] Add save/load with versioning
@@ -377,5 +382,6 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-02 | M1: 12 agents, 7 maps, generated world (seed 20270101), roster 5 + 1 bench | Full M1 content; see docs/decisions.md |
 | 2026-12-02 | Python 3.12+ / Pydantic v2 (boundary only) / Textual / pytest+Hypothesis / uv+ruff+pyright / GitHub Actions | One language for engine, tools, and tests; fast formula iteration |
 | 2026-12-02 | Tier-1 ZPC circuit: 4 regions × 12 teams; Opening → Premiere I → Shot 1 → Premiere II → Shot 2 → Sovereign over 52 weeks | Owner's request; recognizable 3-letter brand without "VCT" |

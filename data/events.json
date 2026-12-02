@@ -1,0 +1,80 @@
+[
+  {
+    "id": "ev_wrist_strain",
+    "name": "Wrist strain",
+    "scope": "player",
+    "weight": 40,
+    "text_key": "event_wrist_strain",
+    "conditions": [{ "field": "fatigue", "comparison": "ge", "value": 70 }],
+    "effects": [{ "field": "available", "change": -1, "duration_weeks": 2 }]
+  },
+  {
+    "id": "ev_visa_delay",
+    "name": "Visa delay",
+    "scope": "player",
+    "weight": 15,
+    "text_key": "event_visa_delay",
+    "effects": [{ "field": "available", "change": -1, "duration_weeks": 1 }]
+  },
+  {
+    "id": "ev_burnout",
+    "name": "Burnout",
+    "scope": "player",
+    "weight": 25,
+    "text_key": "event_burnout",
+    "conditions": [{ "field": "fatigue", "comparison": "ge", "value": 85 }],
+    "effects": [
+      { "field": "morale", "change": -20, "duration_weeks": 4 },
+      { "field": "form", "change": -0.3, "duration_weeks": 3 }
+    ]
+  },
+  {
+    "id": "ev_locker_room_conflict",
+    "name": "Locker-room conflict",
+    "scope": "team",
+    "weight": 20,
+    "text_key": "event_locker_room_conflict",
+    "conditions": [{ "field": "morale", "comparison": "le", "value": 35 }],
+    "effects": [{ "field": "chemistry", "change": -10, "duration_weeks": 0 }]
+  },
+  {
+    "id": "ev_viral_clip",
+    "name": "Viral clip",
+    "scope": "player",
+    "weight": 30,
+    "text_key": "event_viral_clip",
+    "effects": [
+      { "field": "reputation", "change": 3, "duration_weeks": 0 },
+      { "field": "morale", "change": 10, "duration_weeks": 2 }
+    ]
+  },
+  {
+    "id": "ev_surprise_sponsor_offer",
+    "name": "Surprise sponsor offer",
+    "scope": "team",
+    "weight": 12,
+    "text_key": "event_surprise_sponsor_offer",
+    "conditions": [{ "field": "reputation", "comparison": "ge", "value": 60 }],
+    "effects": [{ "field": "funds", "change": 50000, "duration_weeks": 0 }]
+  },
+  {
+    "id": "ev_rival_poaching_attempt",
+    "name": "Rival poaching attempt",
+    "scope": "player",
+    "weight": 18,
+    "text_key": "event_rival_poaching_attempt",
+    "conditions": [{ "field": "morale", "comparison": "lt", "value": 50 }],
+    "effects": [{ "field": "morale", "change": -8, "duration_weeks": 3 }]
+  },
+  {
+    "id": "ev_team_retreat",
+    "name": "Team retreat",
+    "scope": "team",
+    "weight": 10,
+    "text_key": "event_team_retreat",
+    "effects": [
+      { "field": "chemistry", "change": 6, "duration_weeks": 0 },
+      { "field": "fatigue", "change": -15, "duration_weeks": 0 }
+    ]
+  }
+]

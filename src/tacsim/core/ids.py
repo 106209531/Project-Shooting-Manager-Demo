@@ -15,6 +15,7 @@ class IdPrefix(StrEnum):
     SPONSOR = "sp_"
     EVENT = "ev_"
     WEAPON = "w_"
+    SHIELD = "sh_"
 
 
 _BODY_PATTERN = r"[a-z0-9][a-z0-9_]*"

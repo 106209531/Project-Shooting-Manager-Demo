@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "Comparison": {
+      "enum": [
+        "lt",
+        "le",
+        "ge",
+        "gt",
+        "eq"
+      ],
+      "title": "Comparison",
+      "type": "string"
+    },
+    "EventConditionSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison": {
+          "$ref": "#/$defs/Comparison"
+        },
+        "field": {
+          "$ref": "#/$defs/EventField"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "field",
+        "comparison",
+        "value"
+      ],
+      "title": "EventConditionSchema",
+      "type": "object"
+    },
+    "EventEffectSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "change": {
+          "title": "Change",
+          "type": "number"
+        },
+        "duration_weeks": {
+          "default": 0,
+          "maximum": 52,
+          "minimum": 0,
+          "title": "Duration Weeks",
+          "type": "integer"
+        },
+        "field": {
+          "$ref": "#/$defs/EventField"
+        }
+      },
+      "required": [
+        "field",
+        "change"
+      ],
+      "title": "EventEffectSchema",
+      "type": "object"
+    },
+    "EventField": {
+      "description": "State values that random events may read or change (milestone M7).",
+      "enum": [
+        "morale",
+        "fatigue",
+        "form",
+        "funds",
+        "reputation",
+        "chemistry",
+        "available"
+      ],
+      "title": "EventField",
+      "type": "string"
+    },
+    "EventScope": {
+      "enum": [
+        "player",
+        "team"
+      ],
+      "title": "EventScope",
+      "type": "string"
+    },
+    "RandomEventSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "conditions": {
+          "items": {
+            "$ref": "#/$defs/EventConditionSchema"
+          },
+          "title": "Conditions",
+          "type": "array"
+        },
+        "effects": {
+          "items": {
+            "$ref": "#/$defs/EventEffectSchema"
+          },
+          "minItems": 1,
+          "title": "Effects",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^ev_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/EventScope"
+        },
+        "text_key": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Text Key",
+          "type": "string"
+        },
+        "weight": {
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Weight",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "scope",
+        "weight",
+        "text_key",
+        "effects"
+      ],
+      "title": "RandomEventSchema",
+      "type": "object"
+    }
+  },
+  "items": {
+    "$ref": "#/$defs/RandomEventSchema"
+  },
+  "type": "array"
+}

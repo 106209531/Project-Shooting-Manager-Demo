@@ -1,0 +1,6 @@
+[
+  { "id": "sh_none", "name": "No Shield", "cost": 0, "protection": 0, "value": 0.0 },
+  { "id": "sh_light", "name": "Light Shield", "cost": 400, "protection": 25, "value": 0.15 },
+  { "id": "sh_regen", "name": "Regen Shield", "cost": 650, "protection": 25, "value": 0.18, "regenerates": true },
+  { "id": "sh_heavy", "name": "Heavy Shield", "cost": 1000, "protection": 50, "value": 0.3 }
+]

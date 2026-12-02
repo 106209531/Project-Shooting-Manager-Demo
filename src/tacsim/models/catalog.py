@@ -99,3 +99,57 @@ class MapTag(StrEnum):
     OPEN = "open"
     VERTICAL = "vertical"
     LONG_RANGE = "long_range"
+
+
+class Trait(StrEnum):
+    """Player personality and playstyle tags."""
+
+    ENTRY_FRAGGER = "entry_fragger"
+    CLUTCH_MASTER = "clutch_master"
+    TILT_PRONE = "tilt_prone"
+    LEADER = "leader"
+    LURKER = "lurker"
+    SUPPORT_PLAYER = "support_player"
+    BIG_GAME = "big_game"
+    STREAKY = "streaky"
+    MENTOR = "mentor"
+    FLEX = "flex"
+
+
+class WeaponClass(StrEnum):
+    SIDEARM = "sidearm"
+    SMG = "smg"
+    SHOTGUN = "shotgun"
+    RIFLE = "rifle"
+    SNIPER = "sniper"
+    MACHINE_GUN = "machine_gun"
+
+
+class RangeProfile(StrEnum):
+    CLOSE = "close"
+    MID = "mid"
+    LONG = "long"
+
+
+class EventKind(StrEnum):
+    """Tournament tiers in the ZPC circuit (docs/competition.md)."""
+
+    REGIONAL = "regional"
+    INTERNATIONAL = "international"
+    WORLD = "world"
+
+
+class StageFormat(StrEnum):
+    DOUBLE_ELIMINATION = "double_elimination"
+    ROUND_ROBIN_GROUPS = "round_robin_groups"
+    SWISS = "swiss"
+    GSL_GROUPS = "gsl_groups"
+
+
+class CalendarPhase(StrEnum):
+    PRESEASON = "preseason"
+    EVENT = "event"
+    TRAVEL = "travel"
+    TRANSFER_WINDOW = "transfer_window"
+    SEASON_CLOSE = "season_close"
+    OFFSEASON = "offseason"

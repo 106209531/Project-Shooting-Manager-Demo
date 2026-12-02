@@ -1,0 +1,419 @@
+{
+  "$defs": {
+    "CalendarEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "event": {
+          "anyOf": [
+            {
+              "pattern": "^tr_[a-z0-9][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Event"
+        },
+        "label": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "phase": {
+          "$ref": "#/$defs/CalendarPhase"
+        },
+        "weeks": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 52,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "maximum": 52,
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "title": "Weeks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "weeks",
+        "phase",
+        "label"
+      ],
+      "title": "CalendarEntry",
+      "type": "object"
+    },
+    "CalendarPhase": {
+      "enum": [
+        "preseason",
+        "event",
+        "travel",
+        "transfer_window",
+        "season_close",
+        "offseason"
+      ],
+      "title": "CalendarPhase",
+      "type": "string"
+    },
+    "CircuitInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "name"
+      ],
+      "title": "CircuitInfo",
+      "type": "object"
+    },
+    "EventKind": {
+      "description": "Tournament tiers in the ZPC circuit (docs/competition.md).",
+      "enum": [
+        "regional",
+        "international",
+        "world"
+      ],
+      "title": "EventKind",
+      "type": "string"
+    },
+    "EventSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "attended_points": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attended Points",
+          "type": "integer"
+        },
+        "circuit_points": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Circuit Points",
+          "type": "object"
+        },
+        "id": {
+          "pattern": "^tr_[a-z0-9][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EventKind"
+        },
+        "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "prize": {
+          "$ref": "#/$defs/PrizeSchema"
+        },
+        "qualification": {
+          "items": {
+            "$ref": "#/$defs/QualificationRule"
+          },
+          "title": "Qualification",
+          "type": "array"
+        },
+        "stages": {
+          "items": {
+            "$ref": "#/$defs/StageSchema"
+          },
+          "minItems": 1,
+          "title": "Stages",
+          "type": "array"
+        },
+        "teams": {
+          "maximum": 48,
+          "minimum": 2,
+          "title": "Teams",
+          "type": "integer"
+        },
+        "weeks": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 52,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "maximum": 52,
+              "minimum": 1,
+              "type": "integer"
+            }
+          ],
+          "title": "Weeks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "weeks",
+        "teams",
+        "stages",
+        "circuit_points",
+        "prize"
+      ],
+      "title": "EventSchema",
+      "type": "object"
+    },
+    "PrizeSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "pool": {
+          "minimum": 0,
+          "title": "Pool",
+          "type": "integer"
+        },
+        "split_percent": {
+          "items": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Split Percent",
+          "type": "array"
+        }
+      },
+      "required": [
+        "pool",
+        "split_percent"
+      ],
+      "title": "PrizeSchema",
+      "type": "object"
+    },
+    "QualificationRule": {
+      "additionalProperties": false,
+      "description": "Where an event's teams come from, per region.\n\n``source`` is an earlier event id, or ``\"circuit_points\"`` for the best remaining\nteams by Circuit Points. ``places`` lists the qualifying placements in ``source``.",
+      "properties": {
+        "places": {
+          "items": {
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Places",
+          "type": "array"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "pattern": "^tr_[a-z0-9][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "const": "circuit_points",
+              "type": "string"
+            }
+          ],
+          "title": "Source"
+        }
+      },
+      "required": [
+        "source",
+        "places"
+      ],
+      "title": "QualificationRule",
+      "type": "object"
+    },
+    "StageFormat": {
+      "enum": [
+        "double_elimination",
+        "round_robin_groups",
+        "swiss",
+        "gsl_groups"
+      ],
+      "title": "StageFormat",
+      "type": "string"
+    },
+    "StageSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "advance": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Advance"
+        },
+        "best_of": {
+          "enum": [
+            1,
+            3,
+            5
+          ],
+          "title": "Best Of",
+          "type": "integer"
+        },
+        "byes": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Byes",
+          "type": "integer"
+        },
+        "finals_best_of": {
+          "anyOf": [
+            {
+              "enum": [
+                1,
+                3,
+                5
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finals Best Of"
+        },
+        "format": {
+          "$ref": "#/$defs/StageFormat"
+        },
+        "groups": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Groups"
+        },
+        "name": {
+          "maxLength": 48,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "teams": {
+          "maximum": 48,
+          "minimum": 2,
+          "title": "Teams",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "format",
+        "teams",
+        "best_of"
+      ],
+      "title": "StageSchema",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "calendar": {
+      "items": {
+        "$ref": "#/$defs/CalendarEntry"
+      },
+      "minItems": 1,
+      "title": "Calendar",
+      "type": "array"
+    },
+    "circuit": {
+      "$ref": "#/$defs/CircuitInfo"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/EventSchema"
+      },
+      "minItems": 1,
+      "title": "Events",
+      "type": "array"
+    },
+    "roster_locks": {
+      "items": {
+        "maximum": 52,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "title": "Roster Locks",
+      "type": "array"
+    },
+    "teams_per_region": {
+      "maximum": 16,
+      "minimum": 2,
+      "title": "Teams Per Region",
+      "type": "integer"
+    },
+    "transfer_windows": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "maximum": 52,
+            "minimum": 1,
+            "type": "integer"
+          },
+          {
+            "maximum": 52,
+            "minimum": 1,
+            "type": "integer"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Transfer Windows",
+      "type": "array"
+    },
+    "version": {
+      "minimum": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "version",
+    "circuit",
+    "teams_per_region",
+    "calendar",
+    "roster_locks",
+    "transfer_windows",
+    "events"
+  ],
+  "title": "TournamentsSchema",
+  "type": "object"
+}

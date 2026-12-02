@@ -267,7 +267,7 @@ logit(A beats B) = k * (skill(A) - skill(B))
                  + (info(A) - info(B))
                  + (loadout(A) - loadout(B))
                  + (map(A) - map(B))
-                 + matchup(agent(A), agent(B))
+                 + matchup(agent(A), agent(B))   pair(A vs B) - pair(B vs A)
                  + (cond(A) - cond(B))
 P(A beats B) = clamp(sigmoid(logit))
 ```

@@ -27,9 +27,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: {error}")
 
     data = report.data
+    events = len(data.tournaments.events) if data.tournaments else 0
     print(
-        f"checked: tuning={'yes' if data.tuning else 'no'} agents={len(data.agents)} "
-        f"maps={len(data.maps)} players={len(data.players)} teams={len(data.teams)}"
+        f"checked: agents={len(data.agents)} maps={len(data.maps)} weapons={len(data.weapons)} "
+        f"shields={len(data.shields)} teams={len(data.teams)} players={len(data.players)} "
+        f"circuit_events={events} sponsors={len(data.sponsors)} random_events={len(data.events)}"
     )
     print("OK" if report.ok else f"FAILED ({len(report.errors)} errors)")
     return 0 if report.ok else 1

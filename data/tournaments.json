@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "circuit": { "code": "ZPC", "name": "Zenith Pro Circuit" },
+  "teams_per_region": 12,
+  "calendar": [
+    { "weeks": [1, 2], "phase": "preseason", "label": "Pre-season" },
+    { "weeks": [3, 7], "phase": "event", "label": "ZPC Opening", "event": "tr_opening" },
+    { "weeks": [8, 8], "phase": "travel", "label": "Travel / bootcamp" },
+    { "weeks": [9, 10], "phase": "event", "label": "ZPC Premiere I", "event": "tr_premiere_1" },
+    { "weeks": [11, 11], "phase": "transfer_window", "label": "Mid-season window 1" },
+    { "weeks": [12, 16], "phase": "event", "label": "ZPC Shot 1: group stage", "event": "tr_shot_1" },
+    { "weeks": [17, 19], "phase": "event", "label": "ZPC Shot 1: playoffs", "event": "tr_shot_1" },
+    { "weeks": [20, 21], "phase": "travel", "label": "Travel / bootcamp" },
+    { "weeks": [22, 24], "phase": "event", "label": "ZPC Premiere II", "event": "tr_premiere_2" },
+    { "weeks": [25, 26], "phase": "transfer_window", "label": "Mid-season window 2" },
+    { "weeks": [27, 31], "phase": "event", "label": "ZPC Shot 2: group stage", "event": "tr_shot_2" },
+    { "weeks": [32, 34], "phase": "event", "label": "ZPC Shot 2: playoffs", "event": "tr_shot_2" },
+    { "weeks": [35, 36], "phase": "travel", "label": "Travel / bootcamp" },
+    { "weeks": [37, 40], "phase": "event", "label": "ZPC Sovereign", "event": "tr_sovereign" },
+    { "weeks": [41, 43], "phase": "season_close", "label": "Season close" },
+    { "weeks": [44, 52], "phase": "offseason", "label": "Off-season" }
+  ],
+  "roster_locks": [2, 26],
+  "transfer_windows": [[1, 2], [11, 11], [25, 26], [44, 52]],
+  "events": [
+    {
+      "id": "tr_opening",
+      "name": "ZPC Opening",
+      "kind": "regional",
+      "weeks": [3, 7],
+      "teams": 12,
+      "stages": [
+        { "name": "Main bracket", "format": "double_elimination", "teams": 12, "best_of": 3, "finals_best_of": 5, "byes": 4 }
+      ],
+      "circuit_points": { "1": 3, "2": 2, "3": 1, "4": 1 },
+      "prize": { "pool": 300000, "split_percent": [40, 25, 15, 10, 5, 5] }
+    },
+    {
+      "id": "tr_premiere_1",
+      "name": "ZPC Premiere I",
+      "kind": "international",
+      "weeks": [9, 10],
+      "teams": 8,
+      "qualification": [{ "source": "tr_opening", "places": [1, 2] }],
+      "stages": [
+        { "name": "Playoffs", "format": "double_elimination", "teams": 8, "best_of": 3, "finals_best_of": 5 }
+      ],
+      "circuit_points": { "1": 4, "2": 3, "3": 2, "4": 1 },
+      "attended_points": 1,
+      "prize": { "pool": 1000000, "split_percent": [35, 20, 13, 10, 6, 6, 5, 5] }
+    },
+    {
+      "id": "tr_shot_1",
+      "name": "ZPC Shot 1",
+      "kind": "regional",
+      "weeks": [12, 19],
+      "teams": 12,
+      "stages": [
+        { "name": "Group stage", "format": "round_robin_groups", "teams": 12, "best_of": 3, "groups": 2, "advance": 8 },
+        { "name": "Playoffs", "format": "double_elimination", "teams": 8, "best_of": 3, "finals_best_of": 5 }
+      ],
+      "circuit_points": { "1": 4, "2": 3, "3": 2, "4": 1 },
+      "prize": { "pool": 500000, "split_percent": [35, 22, 15, 10, 6, 6, 3, 3] }
+    },
+    {
+      "id": "tr_premiere_2",
+      "name": "ZPC Premiere II",
+      "kind": "international",
+      "weeks": [22, 24],
+      "teams": 12,
+      "qualification": [{ "source": "tr_shot_1", "places": [1, 2, 3] }],
+      "stages": [
+        { "name": "Swiss stage", "format": "swiss", "teams": 8, "best_of": 3, "advance": 4 },
+        { "name": "Playoffs", "format": "double_elimination", "teams": 8, "best_of": 3, "finals_best_of": 5 }
+      ],
+      "circuit_points": { "1": 4, "2": 3, "3": 2, "4": 1 },
+      "attended_points": 1,
+      "prize": { "pool": 1250000, "split_percent": [30, 18, 12, 9, 6, 6, 4, 4, 3, 3, 3, 2] }
+    },
+    {
+      "id": "tr_shot_2",
+      "name": "ZPC Shot 2",
+      "kind": "regional",
+      "weeks": [27, 34],
+      "teams": 12,
+      "stages": [
+        { "name": "Group stage", "format": "round_robin_groups", "teams": 12, "best_of": 3, "groups": 2, "advance": 8 },
+        { "name": "Playoffs", "format": "double_elimination", "teams": 8, "best_of": 3, "finals_best_of": 5 }
+      ],
+      "circuit_points": { "1": 4, "2": 3, "3": 2, "4": 1 },
+      "prize": { "pool": 500000, "split_percent": [35, 22, 15, 10, 6, 6, 3, 3] }
+    },
+    {
+      "id": "tr_sovereign",
+      "name": "ZPC Sovereign",
+      "kind": "world",
+      "weeks": [37, 40],
+      "teams": 16,
+      "qualification": [
+        { "source": "tr_shot_2", "places": [1, 2] },
+        { "source": "circuit_points", "places": [1, 2] }
+      ],
+      "stages": [
+        { "name": "Group stage", "format": "gsl_groups", "teams": 16, "best_of": 3, "groups": 4, "advance": 8 },
+        { "name": "Playoffs", "format": "double_elimination", "teams": 8, "best_of": 3, "finals_best_of": 5 }
+      ],
+      "circuit_points": { "1": 5, "2": 4, "3": 3, "4": 2 },
+      "attended_points": 1,
+      "prize": { "pool": 2500000, "split_percent": [30, 16, 10, 8, 5, 5, 4, 4, 3, 3, 3, 3, 2, 2, 1, 1] }
+    }
+  ]
+}
