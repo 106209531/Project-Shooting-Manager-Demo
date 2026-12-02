@@ -382,6 +382,7 @@ Target layout. Items marked *(M2+)* do not exist yet.
 .
 ├── README.md
 ├── CLAUDE.md
+├── LICENSE              # MIT
 ├── pyproject.toml / uv.lock
 ├── data/
 │   ├── agents.json
@@ -647,7 +648,7 @@ MVP: Sorrel (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 
 ## License
 
-Not yet chosen. Suggested: MIT for code and CC BY 4.0 for data content. Update when decided.
+This project is licensed under the [MIT License](LICENSE). It covers the code and the data content in this repository.
 
 ---
 

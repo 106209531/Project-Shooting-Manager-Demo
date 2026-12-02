@@ -342,7 +342,6 @@ Keep this list current; remove items when resolved.
 - Whether agent compositions may contain duplicate roles or duplicate agents
 - Difficulty model for AI teams
 - Final project name (the working title should be changed before public release)
-- License choice
 
 - Buy policy and ultimate use policy details (thresholds are placeholders in `docs/formulas.md`)
 - Exact shield and weapon prices for the current Valorant patch (re-check against Riot's patch notes); original names for the weapon roster
