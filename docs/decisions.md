@@ -4,6 +4,41 @@ Newest first. Each entry: date, decision, reason, and what it affects.
 
 ---
 
+## 2026-12-02: M2 match engine
+
+**Scope:** one map, fully simulated. The engine is `tacsim.sim` (engagement, modifiers, economy, round, match). AI decisions live in `tacsim.ai.match_ai`. Text rendering is `tacsim.ui.commentary`, and `tools/sim_match.py` runs it from the command line.
+
+**Architecture**
+- The engine sees only runtime dataclasses (`tacsim.models.runtime`), built from schemas by `tacsim.schema.convert`.
+- Team decisions go through the `TeamController` protocol, so a human manager can replace the AI later.
+- The log is a list of structured events that the UI renders.
+
+**Adopted GDD policies:** the buy policy and the ultimate policy (formulas.md §12).
+
+**Rules added while building** (formulas.md §12):
+- Phase windows for abilities.
+- A retake delay before the first fight after activation.
+- A defenders' hold edge before activation and an attackers' post-plant edge after it.
+- One-time `time_delay` application.
+- A player match rating formula.
+
+**Initial tuning:** chosen to make results plausible, *not* balanced. Balance is M3's job.
+- *Values:* `k` = 0.8, `activation_base` = -1.3, `defender_hold_duel_edge` = 0.15, `post_plant_base_edge` = 0.3, `retake_delay_s` = 8-16, `disarm_base` = -1.5.
+- *Aggregate over 400 random pairings (seed 1):*
+  - attacker round share 0.479
+  - 19.4 rounds per map on average
+  - 5.2% of maps go to overtime
+  - activation in 54% of rounds; attackers win 62% of rounds after activation
+  - round ends: elimination 72.9%, disarm 20.5%, detonation 6.1%, time 0.4%
+- *Close teams* (gap under 0.5 average rating): about 20.3 rounds per map.
+- *Known gaps for M3:*
+  - The disarm share is high and time-outs are rare compared with professional play.
+  - The generated world has a wide strength spread, so mismatches end quickly.
+
+**Deferred to M5:** the map veto and best-of series, which the competition layer needs.
+
+---
+
 ## 2026-12-02: M1 content and world generation
 
 **Agents: all 12 ship in the MVP, 3 per role.** This keeps role choice symmetric and resolves the open question about agent count.

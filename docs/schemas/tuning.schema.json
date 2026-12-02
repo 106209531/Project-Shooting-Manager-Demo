@@ -1,5 +1,119 @@
 {
   "$defs": {
+    "AttackPlan": {
+      "enum": [
+        "rush",
+        "default",
+        "split",
+        "slow",
+        "fake"
+      ],
+      "title": "AttackPlan",
+      "type": "string"
+    },
+    "AttackPlanTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "engagement_time_s": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            }
+          ],
+          "title": "Engagement Time S",
+          "type": "array"
+        },
+        "first_contact_edge": {
+          "title": "First Contact Edge",
+          "type": "number"
+        },
+        "info": {
+          "title": "Info",
+          "type": "number"
+        },
+        "opening_time_s": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            }
+          ],
+          "title": "Opening Time S",
+          "type": "array"
+        },
+        "role_weights": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Role"
+          },
+          "title": "Role Weights",
+          "type": "object"
+        }
+      },
+      "required": [
+        "opening_time_s",
+        "engagement_time_s",
+        "role_weights",
+        "first_contact_edge",
+        "info"
+      ],
+      "title": "AttackPlanTuning",
+      "type": "object"
+    },
+    "BuyTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "eco_budget": {
+          "minimum": 0,
+          "title": "Eco Budget",
+          "type": "integer"
+        },
+        "eco_threshold": {
+          "minimum": 0,
+          "title": "Eco Threshold",
+          "type": "integer"
+        },
+        "full_threshold": {
+          "minimum": 0,
+          "title": "Full Threshold",
+          "type": "integer"
+        },
+        "half_budget": {
+          "minimum": 0,
+          "title": "Half Budget",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "full_threshold",
+        "eco_threshold",
+        "half_budget",
+        "eco_budget"
+      ],
+      "title": "BuyTuning",
+      "type": "object"
+    },
     "CarryOverTuning": {
       "additionalProperties": false,
       "properties": {
@@ -54,6 +168,48 @@
         "sigma_form"
       ],
       "title": "ConditionTuning",
+      "type": "object"
+    },
+    "DefenseSetup": {
+      "enum": [
+        "stack",
+        "balanced",
+        "aggressive",
+        "retake"
+      ],
+      "title": "DefenseSetup",
+      "type": "string"
+    },
+    "DefenseSetupTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "hold_edge": {
+          "title": "Hold Edge",
+          "type": "number"
+        },
+        "info": {
+          "title": "Info",
+          "type": "number"
+        },
+        "role_weights": {
+          "additionalProperties": {
+            "maximum": 1000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Role"
+          },
+          "title": "Role Weights",
+          "type": "object"
+        }
+      },
+      "required": [
+        "role_weights",
+        "hold_edge",
+        "info"
+      ],
+      "title": "DefenseSetupTuning",
       "type": "object"
     },
     "EconomyTuning": {
@@ -174,6 +330,42 @@
       "title": "EngagementTuning",
       "type": "object"
     },
+    "LoadoutTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "map_range_bonus": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/$defs/RangeProfile"
+            },
+            "type": "object"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/MapTag"
+          },
+          "title": "Map Range Bonus",
+          "type": "object"
+        }
+      },
+      "required": [
+        "map_range_bonus"
+      ],
+      "title": "LoadoutTuning",
+      "type": "object"
+    },
+    "MapTag": {
+      "enum": [
+        "tight",
+        "open",
+        "vertical",
+        "long_range"
+      ],
+      "title": "MapTag",
+      "type": "string"
+    },
     "MatchTuning": {
       "additionalProperties": false,
       "properties": {
@@ -240,6 +432,146 @@
         "max_stat_total"
       ],
       "title": "ProbabilityTuning",
+      "type": "object"
+    },
+    "RangeProfile": {
+      "enum": [
+        "close",
+        "mid",
+        "long"
+      ],
+      "title": "RangeProfile",
+      "type": "string"
+    },
+    "Role": {
+      "enum": [
+        "vanguard",
+        "warden",
+        "seeker",
+        "anchor"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "RoundFlowTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "activation_base": {
+          "title": "Activation Base",
+          "type": "number"
+        },
+        "checkpoint_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Checkpoint Chance",
+          "type": "number"
+        },
+        "communication_weight": {
+          "title": "Communication Weight",
+          "type": "number"
+        },
+        "defender_hold_duel_edge": {
+          "title": "Defender Hold Duel Edge",
+          "type": "number"
+        },
+        "disarm_base": {
+          "title": "Disarm Base",
+          "type": "number"
+        },
+        "man_advantage": {
+          "title": "Man Advantage",
+          "type": "number"
+        },
+        "opening_trait_percent": {
+          "additionalProperties": {
+            "maximum": 500,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/Trait"
+          },
+          "title": "Opening Trait Percent",
+          "type": "object"
+        },
+        "post_plant_base_edge": {
+          "title": "Post Plant Base Edge",
+          "type": "number"
+        },
+        "post_plant_time_s": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            }
+          ],
+          "title": "Post Plant Time S",
+          "type": "array"
+        },
+        "retake_delay_s": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            }
+          ],
+          "title": "Retake Delay S",
+          "type": "array"
+        },
+        "trade_base_chance": {
+          "title": "Trade Base Chance",
+          "type": "number"
+        },
+        "trade_time_s": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            }
+          ],
+          "title": "Trade Time S",
+          "type": "array"
+        }
+      },
+      "required": [
+        "activation_base",
+        "man_advantage",
+        "trade_base_chance",
+        "communication_weight",
+        "trade_time_s",
+        "post_plant_time_s",
+        "disarm_base",
+        "checkpoint_chance",
+        "retake_delay_s",
+        "post_plant_base_edge",
+        "defender_hold_duel_edge",
+        "opening_trait_percent"
+      ],
+      "title": "RoundFlowTuning",
       "type": "object"
     },
     "RoundTuning": {
@@ -318,9 +650,100 @@
       "title": "SkillWeights",
       "type": "object"
     },
+    "TacticsTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "attack": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AttackPlanTuning"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/AttackPlan"
+          },
+          "title": "Attack",
+          "type": "object"
+        },
+        "defense": {
+          "additionalProperties": {
+            "$ref": "#/$defs/DefenseSetupTuning"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/DefenseSetup"
+          },
+          "title": "Defense",
+          "type": "object"
+        },
+        "matrix": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "propertyNames": {
+              "$ref": "#/$defs/DefenseSetup"
+            },
+            "type": "object"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/AttackPlan"
+          },
+          "title": "Matrix",
+          "type": "object"
+        }
+      },
+      "required": [
+        "attack",
+        "defense",
+        "matrix"
+      ],
+      "title": "TacticsTuning",
+      "type": "object"
+    },
+    "Trait": {
+      "description": "Player personality and playstyle tags.",
+      "enum": [
+        "entry_fragger",
+        "clutch_master",
+        "tilt_prone",
+        "leader",
+        "lurker",
+        "support_player",
+        "big_game",
+        "streaky",
+        "mentor",
+        "flex"
+      ],
+      "title": "Trait",
+      "type": "string"
+    },
+    "UltimatePolicyTuning": {
+      "additionalProperties": false,
+      "properties": {
+        "use_on_full_buy": {
+          "title": "Use On Full Buy",
+          "type": "boolean"
+        },
+        "use_when_trailing_by": {
+          "exclusiveMinimum": 0,
+          "title": "Use When Trailing By",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "use_on_full_buy",
+        "use_when_trailing_by"
+      ],
+      "title": "UltimatePolicyTuning",
+      "type": "object"
+    },
     "UltimateTuning": {
       "additionalProperties": false,
       "properties": {
+        "orb_capture_chance": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Orb Capture Chance",
+          "type": "number"
+        },
         "orbs_per_map": {
           "minimum": 0,
           "title": "Orbs Per Map",
@@ -358,7 +781,8 @@
         "per_activation",
         "per_disarm",
         "per_orb",
-        "orbs_per_map"
+        "orbs_per_map",
+        "orb_capture_chance"
       ],
       "title": "UltimateTuning",
       "type": "object"
@@ -366,6 +790,9 @@
   },
   "additionalProperties": false,
   "properties": {
+    "buy": {
+      "$ref": "#/$defs/BuyTuning"
+    },
     "carry_over": {
       "$ref": "#/$defs/CarryOverTuning"
     },
@@ -381,6 +808,9 @@
     "engagement": {
       "$ref": "#/$defs/EngagementTuning"
     },
+    "loadout": {
+      "$ref": "#/$defs/LoadoutTuning"
+    },
     "match": {
       "$ref": "#/$defs/MatchTuning"
     },
@@ -390,8 +820,17 @@
     "round": {
       "$ref": "#/$defs/RoundTuning"
     },
+    "round_flow": {
+      "$ref": "#/$defs/RoundFlowTuning"
+    },
+    "tactics": {
+      "$ref": "#/$defs/TacticsTuning"
+    },
     "ultimate": {
       "$ref": "#/$defs/UltimateTuning"
+    },
+    "ultimate_policy": {
+      "$ref": "#/$defs/UltimatePolicyTuning"
     },
     "version": {
       "exclusiveMinimum": 0,
@@ -409,7 +848,12 @@
     "round",
     "match",
     "carry_over",
-    "ultimate"
+    "ultimate",
+    "ultimate_policy",
+    "round_flow",
+    "tactics",
+    "loadout",
+    "buy"
   ],
   "title": "TuningSchema",
   "type": "object"

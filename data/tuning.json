@@ -1,12 +1,12 @@
 {
-  "version": 1,
+  "version": 2,
   "probability": {
     "clamp_min": 0.02,
     "clamp_max": 0.98,
     "max_stat_total": 0.6
   },
   "engagement": {
-    "k": 2.0,
+    "k": 0.8,
     "skill_weights": {
       "aim": 0.35,
       "reflexes": 0.25,
@@ -31,7 +31,11 @@
   "economy": {
     "half_start": 800,
     "round_win": 3000,
-    "loss_streak": [1900, 2400, 2900],
+    "loss_streak": [
+      1900,
+      2400,
+      2900
+    ],
     "kill": 200,
     "beacon_activation": 300,
     "cap": 9000,
@@ -61,6 +65,235 @@
     "per_activation": 1,
     "per_disarm": 1,
     "per_orb": 1,
-    "orbs_per_map": 2
+    "orbs_per_map": 2,
+    "orb_capture_chance": 0.3
+  },
+  "ultimate_policy": {
+    "use_on_full_buy": true,
+    "use_when_trailing_by": 2
+  },
+  "round_flow": {
+    "activation_base": -1.3,
+    "man_advantage": 0.35,
+    "trade_base_chance": -0.3,
+    "communication_weight": 0.6,
+    "trade_time_s": [
+      1.0,
+      3.0
+    ],
+    "post_plant_time_s": [
+      3.0,
+      8.0
+    ],
+    "disarm_base": -1.5,
+    "checkpoint_chance": 0.5,
+    "opening_trait_percent": {
+      "entry_fragger": 150,
+      "lurker": 70
+    },
+    "retake_delay_s": [
+      8.0,
+      16.0
+    ],
+    "post_plant_base_edge": 0.3,
+    "defender_hold_duel_edge": 0.15
+  },
+  "tactics": {
+    "attack": {
+      "rush": {
+        "opening_time_s": [
+          6.0,
+          14.0
+        ],
+        "engagement_time_s": [
+          3.0,
+          7.0
+        ],
+        "role_weights": {
+          "vanguard": 160,
+          "warden": 100,
+          "seeker": 100,
+          "anchor": 70
+        },
+        "first_contact_edge": 0.15,
+        "info": -0.1
+      },
+      "default": {
+        "opening_time_s": [
+          15.0,
+          30.0
+        ],
+        "engagement_time_s": [
+          5.0,
+          12.0
+        ],
+        "role_weights": {
+          "vanguard": 120,
+          "warden": 100,
+          "seeker": 100,
+          "anchor": 100
+        },
+        "first_contact_edge": 0.0,
+        "info": 0.05
+      },
+      "split": {
+        "opening_time_s": [
+          18.0,
+          32.0
+        ],
+        "engagement_time_s": [
+          4.0,
+          9.0
+        ],
+        "role_weights": {
+          "vanguard": 120,
+          "warden": 110,
+          "seeker": 110,
+          "anchor": 80
+        },
+        "first_contact_edge": 0.05,
+        "info": 0.0
+      },
+      "slow": {
+        "opening_time_s": [
+          30.0,
+          50.0
+        ],
+        "engagement_time_s": [
+          6.0,
+          14.0
+        ],
+        "role_weights": {
+          "vanguard": 90,
+          "warden": 100,
+          "seeker": 120,
+          "anchor": 110
+        },
+        "first_contact_edge": -0.05,
+        "info": 0.1
+      },
+      "fake": {
+        "opening_time_s": [
+          20.0,
+          35.0
+        ],
+        "engagement_time_s": [
+          4.0,
+          10.0
+        ],
+        "role_weights": {
+          "vanguard": 100,
+          "warden": 110,
+          "seeker": 100,
+          "anchor": 100
+        },
+        "first_contact_edge": 0.0,
+        "info": -0.05
+      }
+    },
+    "defense": {
+      "stack": {
+        "role_weights": {
+          "vanguard": 80,
+          "warden": 110,
+          "seeker": 90,
+          "anchor": 130
+        },
+        "hold_edge": 0.15,
+        "info": -0.1
+      },
+      "balanced": {
+        "role_weights": {
+          "vanguard": 100,
+          "warden": 100,
+          "seeker": 100,
+          "anchor": 100
+        },
+        "hold_edge": 0.05,
+        "info": 0.05
+      },
+      "aggressive": {
+        "role_weights": {
+          "vanguard": 130,
+          "warden": 90,
+          "seeker": 110,
+          "anchor": 80
+        },
+        "hold_edge": -0.1,
+        "info": 0.1
+      },
+      "retake": {
+        "role_weights": {
+          "vanguard": 100,
+          "warden": 100,
+          "seeker": 110,
+          "anchor": 90
+        },
+        "hold_edge": -0.2,
+        "info": 0.0
+      }
+    },
+    "matrix": {
+      "rush": {
+        "stack": -0.25,
+        "balanced": 0.05,
+        "aggressive": 0.15,
+        "retake": 0.2
+      },
+      "default": {
+        "stack": 0.0,
+        "balanced": 0.0,
+        "aggressive": -0.05,
+        "retake": 0.1
+      },
+      "split": {
+        "stack": 0.2,
+        "balanced": 0.0,
+        "aggressive": -0.1,
+        "retake": 0.05
+      },
+      "slow": {
+        "stack": 0.1,
+        "balanced": -0.05,
+        "aggressive": -0.15,
+        "retake": 0.15
+      },
+      "fake": {
+        "stack": 0.25,
+        "balanced": 0.05,
+        "aggressive": -0.05,
+        "retake": -0.1
+      }
+    }
+  },
+  "loadout": {
+    "map_range_bonus": {
+      "tight": {
+        "close": 0.1,
+        "mid": 0.0,
+        "long": -0.1
+      },
+      "open": {
+        "close": -0.05,
+        "mid": 0.0,
+        "long": 0.08
+      },
+      "vertical": {
+        "close": 0.0,
+        "mid": 0.05,
+        "long": -0.03
+      },
+      "long_range": {
+        "close": -0.08,
+        "mid": 0.0,
+        "long": 0.1
+      }
+    }
+  },
+  "buy": {
+    "full_threshold": 3900,
+    "eco_threshold": 2000,
+    "half_budget": 2400,
+    "eco_budget": 400
   }
 }

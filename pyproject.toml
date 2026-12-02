@@ -49,6 +49,9 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "TID", "PL", "N"]
 ignore = [
     "PLR0913", # data constructors legitimately take many arguments
     "PLR2004", # magic numbers are fine in tests and schema bounds
+    "PLR0911", # the round/match state machines read best as one loop with early returns
+    "PLR0912",
+    "PLR0915",
 ]
 
 [tool.ruff.lint.flake8-tidy-imports.banned-api]

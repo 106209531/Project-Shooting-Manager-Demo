@@ -11,9 +11,31 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, Field, model_validator
 
+from tacsim.models.catalog import (
+    AttackPlan,
+    DefenseSetup,
+    MapTag,
+    RangeProfile,
+    Role,
+    Trait,
+)
 from tacsim.schema.types import STRICT_CONFIG, NonNegativeInt, PositiveFloat, Probability
 
 PositiveInt = Annotated[int, Field(gt=0)]
+Seconds = Annotated[float, Field(ge=0.0, le=100.0)]
+SecondsRange = tuple[Seconds, Seconds]
+RoleWeights = dict[Role, Annotated[int, Field(ge=1, le=1000)]]
+
+
+def _check_seconds(name: str, value: SecondsRange) -> None:
+    if value[0] > value[1]:
+        raise ValueError(f"{name}: range {list(value)} starts after it ends")
+
+
+def _check_roles(name: str, weights: RoleWeights) -> None:
+    missing = [role.value for role in Role if role not in weights]
+    if missing:
+        raise ValueError(f"{name}: role_weights is missing {missing}")
 
 
 class ProbabilityTuning(BaseModel):
@@ -141,6 +163,110 @@ class UltimateTuning(BaseModel):
     per_disarm: NonNegativeInt
     per_orb: NonNegativeInt
     orbs_per_map: NonNegativeInt
+    orb_capture_chance: Probability
+
+
+class AttackPlanTuning(BaseModel):
+    model_config = STRICT_CONFIG
+
+    opening_time_s: SecondsRange
+    engagement_time_s: SecondsRange
+    role_weights: RoleWeights
+    first_contact_edge: float
+    info: float
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        _check_seconds("opening_time_s", self.opening_time_s)
+        _check_seconds("engagement_time_s", self.engagement_time_s)
+        _check_roles("attack plan", self.role_weights)
+        return self
+
+
+class DefenseSetupTuning(BaseModel):
+    model_config = STRICT_CONFIG
+
+    role_weights: RoleWeights
+    hold_edge: float
+    info: float
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        _check_roles("defense setup", self.role_weights)
+        return self
+
+
+class TacticsTuning(BaseModel):
+    model_config = STRICT_CONFIG
+
+    attack: dict[AttackPlan, AttackPlanTuning]
+    defense: dict[DefenseSetup, DefenseSetupTuning]
+    matrix: dict[AttackPlan, dict[DefenseSetup, float]]
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        for plan in AttackPlan:
+            if plan not in self.attack or plan not in self.matrix:
+                raise ValueError(f"tactics: attack plan '{plan}' is not fully defined")
+            missing = [setup.value for setup in DefenseSetup if setup not in self.matrix[plan]]
+            if missing:
+                raise ValueError(f"tactics.matrix.{plan}: missing setups {missing}")
+        for setup in DefenseSetup:
+            if setup not in self.defense:
+                raise ValueError(f"tactics: defense setup '{setup}' is not defined")
+        return self
+
+
+class RoundFlowTuning(BaseModel):
+    model_config = STRICT_CONFIG
+
+    activation_base: float
+    man_advantage: float
+    trade_base_chance: float
+    communication_weight: float
+    trade_time_s: SecondsRange
+    post_plant_time_s: SecondsRange
+    disarm_base: float
+    checkpoint_chance: Probability
+    retake_delay_s: SecondsRange
+    post_plant_base_edge: float
+    defender_hold_duel_edge: float
+    opening_trait_percent: dict[Trait, Annotated[int, Field(ge=1, le=500)]]
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        _check_seconds("trade_time_s", self.trade_time_s)
+        _check_seconds("post_plant_time_s", self.post_plant_time_s)
+        _check_seconds("retake_delay_s", self.retake_delay_s)
+        return self
+
+
+class LoadoutTuning(BaseModel):
+    model_config = STRICT_CONFIG
+
+    map_range_bonus: dict[MapTag, dict[RangeProfile, float]]
+
+
+class BuyTuning(BaseModel):
+    model_config = STRICT_CONFIG
+
+    full_threshold: NonNegativeInt
+    eco_threshold: NonNegativeInt
+    half_budget: NonNegativeInt
+    eco_budget: NonNegativeInt
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not self.eco_threshold < self.full_threshold:
+            raise ValueError("buy.eco_threshold must be below buy.full_threshold")
+        return self
+
+
+class UltimatePolicyTuning(BaseModel):
+    model_config = STRICT_CONFIG
+
+    use_on_full_buy: bool
+    use_when_trailing_by: PositiveInt
 
 
 class TuningSchema(BaseModel):
@@ -156,3 +282,8 @@ class TuningSchema(BaseModel):
     match: MatchTuning
     carry_over: CarryOverTuning
     ultimate: UltimateTuning
+    ultimate_policy: UltimatePolicyTuning
+    round_flow: RoundFlowTuning
+    tactics: TacticsTuning
+    loadout: LoadoutTuning
+    buy: BuyTuning
