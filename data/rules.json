@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "ages": {
+    "youth_min": 16,
+    "youth_max": 17,
+    "pro_min": 18
+  },
+  "contracts": {
+    "pro_min_seasons": 1,
+    "pro_max_seasons": 3,
+    "youth_max_seasons": 2,
+    "youth_stipend": [
+      1000,
+      1300,
+      1600
+    ],
+    "pre_contract_week": 15,
+    "termination_min_percent": 50,
+    "release_clause_months": 30
+  },
+  "roster": {
+    "starters": 5,
+    "max_substitutes": 2,
+    "academy_max": 6
+  },
+  "transfers": {
+    "max_teams_per_season": 2,
+    "training_compensation_per_season": 20000,
+    "training_compensation_cap": 100000,
+    "training_compensation_max_age": 22,
+    "solidarity_percent": 5,
+    "solidarity_age_min": 16,
+    "solidarity_age_max": 21
+  },
+  "retirement": {
+    "age_bands": [
+      [
+        26,
+        0
+      ],
+      [
+        28,
+        3
+      ],
+      [
+        30,
+        10
+      ],
+      [
+        32,
+        30
+      ],
+      [
+        99,
+        60
+      ]
+    ],
+    "free_agent_bonus": 15,
+    "prospect_bonus": 25,
+    "low_rating_threshold": 800,
+    "low_rating_bonus": 10,
+    "high_ambition_threshold": 1500,
+    "high_ambition_bonus": -5
+  },
+  "youth_intake": {
+    "delta_min": -2,
+    "delta_max": 2,
+    "guard_low_percent": 90,
+    "guard_high_percent": 110,
+    "region_min_players": 72,
+    "initial_prospects_per_region": 6,
+    "rating_mean": 800,
+    "rating_spread": 120,
+    "potential_mean": 1220,
+    "potential_spread": 150,
+    "wonderkid_percent": 5,
+    "wonderkid_min_potential": 1700
+  },
+  "development": {
+    "weekly_growth_tenths": [
+      [
+        20,
+        30
+      ],
+      [
+        23,
+        15
+      ],
+      [
+        25,
+        5
+      ],
+      [
+        28,
+        -5
+      ],
+      [
+        99,
+        -15
+      ]
+    ],
+    "headroom_full": 300,
+    "decline_heavy": [
+      "aim",
+      "reflexes"
+    ],
+    "decline_light": [
+      "game_sense",
+      "communication"
+    ],
+    "focus_bonus_percent": 50,
+    "rest_growth_percent": 30,
+    "mastery_per_map": 2
+  },
+  "potential": {
+    "min_maps": 6,
+    "expectation_slope": 0.25,
+    "gain_by_age": [
+      [
+        20,
+        4.0
+      ],
+      [
+        23,
+        2.5
+      ],
+      [
+        26,
+        1.2
+      ],
+      [
+        99,
+        0.0
+      ]
+    ],
+    "per_period_cap": 60,
+    "per_season_cap": 150,
+    "lifetime_cap": 300,
+    "freeze_age": 27,
+    "training_drift_cap": 10
+  },
+  "condition": {
+    "form_rate": 0.15,
+    "form_weekly_decay_percent": 20,
+    "morale_win": 2,
+    "morale_loss": -2,
+    "morale_min": 20,
+    "morale_max": 90,
+    "morale_rest_point": 60,
+    "fatigue_per_map": 6,
+    "fatigue_weekly_recovery": 10,
+    "fatigue_rest_recovery": 25
+  }
+}

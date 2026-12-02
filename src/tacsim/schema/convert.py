@@ -4,8 +4,22 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 
+from pydantic import BaseModel
+
 from tacsim.core.ratings import parse_rating
 from tacsim.models.catalog import AbilityType, AttackPlan, DefenseSetup, MapTag, RangeProfile, Trait
+from tacsim.models.rules import (
+    AgeRules,
+    ConditionRules,
+    ContractRules,
+    DevelopmentRules,
+    PotentialRules,
+    RetirementRules,
+    RosterRules,
+    Rules,
+    TransferRules,
+    YouthIntakeRules,
+)
 from tacsim.models.runtime import (
     Ability,
     Agent,
@@ -26,6 +40,7 @@ from tacsim.models.runtime import (
 from tacsim.schema.content import AbilitySchema, AgentSchema, MapSchema, PlayerSchema, TeamSchema
 from tacsim.schema.equipment import AgentMatchupsSchema, ShieldSchema, WeaponSchema
 from tacsim.schema.loader import DataSet
+from tacsim.schema.rules import RulesSchema
 from tacsim.schema.tuning import TuningSchema
 
 
@@ -243,3 +258,29 @@ def build_content(data: DataSet) -> GameContent:
 def build_teams(data: DataSet) -> dict[str, TeamProfile]:
     players = {player.id: player for player in data.players}
     return {team.id: build_team(team, players) for team in data.teams}
+
+
+def build_rules(schema: RulesSchema) -> Rules:
+    """Convert rules.json into the runtime ``Rules`` (tuples instead of lists)."""
+
+    def tupled(value: object) -> object:
+        if isinstance(value, list | tuple):
+            items: list[object] = list(value)  # pyright: ignore[reportUnknownArgumentType]
+            return tuple(tupled(item) for item in items)
+        return value
+
+    def section[T](cls: type[T], model: BaseModel) -> T:
+        values = {key: tupled(value) for key, value in model.model_dump().items()}
+        return cls(**values)
+
+    return Rules(
+        ages=section(AgeRules, schema.ages),
+        contracts=section(ContractRules, schema.contracts),
+        roster=section(RosterRules, schema.roster),
+        transfers=section(TransferRules, schema.transfers),
+        retirement=section(RetirementRules, schema.retirement),
+        youth_intake=section(YouthIntakeRules, schema.youth_intake),
+        development=section(DevelopmentRules, schema.development),
+        potential=section(PotentialRules, schema.potential),
+        condition=section(ConditionRules, schema.condition),
+    )

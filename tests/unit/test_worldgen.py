@@ -7,7 +7,7 @@ import pytest
 
 from tacsim.core.rng import Rng
 from tacsim.schema.loader import DataSet, validate_data_dir
-from tacsim.worldgen.generator import DEFAULT_SEED, generate_world, int_normal
+from tacsim.worldgen.generator import DEFAULT_SEED, generate_world, int_normal, prospect_profile
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
@@ -42,16 +42,27 @@ def test_different_seed_different_world(inputs: DataSet) -> None:
 def test_committed_world_is_up_to_date(inputs: DataSet) -> None:
     # Also proves generation is identical on every CI platform.
     assert inputs.names is not None
-    world = generate_world(inputs.names, inputs.agents, seed=DEFAULT_SEED)
+    assert inputs.rules is not None
+    world = generate_world(
+        inputs.names, inputs.agents, seed=DEFAULT_SEED, prospects=prospect_profile(inputs.rules)
+    )
     assert (DATA_DIR / "teams.json").read_text(encoding="utf-8") == render(world.teams)
     assert (DATA_DIR / "players.json").read_text(encoding="utf-8") == render(world.players)
 
 
 def test_world_shape(inputs: DataSet) -> None:
     assert inputs.names is not None
-    world = generate_world(inputs.names, inputs.agents, seed=7)
+    assert inputs.rules is not None
+    world = generate_world(
+        inputs.names, inputs.agents, seed=7, prospects=prospect_profile(inputs.rules)
+    )
     assert len(world.teams) == 48
-    assert len(world.players) == 48 * 6 + 4 * 12
+    assert len(world.players) == 48 * 6 + 4 * 12 + 4 * 6
+    for player in world.players:
+        if player["contract"] is not None or player["age"] >= 18:
+            assert player["age"] >= 18
+        else:
+            assert 16 <= player["age"] <= 17
     assert len({team["tag"] for team in world.teams}) == 48
     assert len({team["name"] for team in world.teams}) == 48
 

@@ -14,6 +14,7 @@ It draws on the management genre (Football Manager, Esport Manager, Teamfight Ma
 - Detailed design: `docs/GDD.md` (create it if missing)
 - Formulas and math: `docs/formulas.md`
 - Competition circuit, calendar, and formats: `docs/competition.md`
+- Contracts, transfers, retirement, youth intake, development: `docs/management.md`
 - Decision history: `docs/decisions.md`
 
 **Language policy (v0.1):** everything is in English: code, comments, docs, commit messages, and in-game text. Keep all player-facing strings in one place (see section 9) so localization can be added later.
@@ -106,6 +107,9 @@ uv run python tools/sim_match.py --count 500
 
 # headless balance simulation: 10,000 AI maps + 10,000 random-agent maps, report in reports/
 uv run python tools/balance_sim.py              # add --seed N, --strict (exit 1 on any FAIL)
+
+# multi-season career stability check (20 seasons, about 2 minutes on many cores)
+uv run python tools/career_sim.py --seasons 20 --seed 1
 ```
 
 Before declaring a task done, run: tests, lint/format, and data validation (if data changed). If any command is not yet available, say so in your report.
@@ -131,6 +135,7 @@ src/tacsim/save/         Serialization, versioning, migrations
 tests/                   unit/, integration/, regression/
 src/tacsim/worldgen/     Seeded generation of teams and players (integer math only)
 src/tacsim/analysis/     Balance metrics and the parallel balance runner
+src/tacsim/career/       Multi-season career loop (weeks, events, season close, intake)
 tools/                   validate_data, export_schemas, generate_world, balance_sim
 docs/                    GDD, formulas, competition, decisions, schemas/
 ```
@@ -143,6 +148,7 @@ save -> schema, models, core
 schema -> models, core
 worldgen -> schema, models, core
 analysis -> ai, sim, models, core
+career -> ai, management, sim, worldgen, schema, models, core
 ai -> management, sim, models, core
 events -> management, models, core
 competition -> sim, models, core
@@ -354,8 +360,8 @@ Keep this list current; remove items when resolved.
 - Exact shield and weapon prices for the current Valorant patch (re-check against Riot's patch notes); original names for the weapon roster
 - Tactical timeout count per map (check the current official pro rulebook)
 - Prize pool sizes, league stipend, and Circuit Point values (placeholders in `docs/competition.md`)
-- Team movement between years (tier 2, promotion/relegation) is out of scope for v0.1
-- Form update rule between matches (how `mentality` moves form)
+- Tier 2, promotion/relegation, and academy matches: planned for a later version
+- Wage and financial rules (squad cost limits): planned for a later version
 
 **Next steps**
 - [x] Define the simulation math: logit units, stat catalog, engagement loop, RNG streams (`docs/formulas.md`)
@@ -368,6 +374,11 @@ Keep this list current; remove items when resolved.
 - [x] Match engine: engagement, round clock, economy, buys, tactics, ultimates, overtime (M2)
 - [x] AI match decisions (lineup, buys, tactics, ultimates), commentary, `tools/sim_match.py` (M2)
 - [ ] Map veto and best-of series (needed by the competition layer, M5)
+- [x] Management rules: contracts, transfers, compensation, retirement, youth intake (M4)
+- [x] Development, form, morale, fatigue, dynamic potential, scouting ranges (M4)
+- [x] Career loop with AI rosters; 20-season stability check passes on seeds 1 to 3 (M4)
+- [ ] Real ZPC schedule, standings, and Circuit Points replace the M4 placeholder schedule (M5)
+- [ ] AI fee transfers between teams (M5)
 - [x] Build `tools/balance_sim` and set up the first win-rate report (M3)
 - [x] First balance pass: all targets met on seeds 1 to 5 (M3)
 - [ ] Add save/load with versioning
@@ -391,6 +402,8 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-03 | M4 built: management layer, career loop, career_sim; youth potential 12.20; stability criteria revised | See docs/decisions.md |
+| 2026-12-02 | M4 rules agreed: youth and pro contracts, one move per window, minimum pro age 18, dynamic potential, youth intake = retirements ± 2 | See docs/management.md §6 |
 | 2026-12-02 | M3: balance runner with controlled random-agent maps; first tuning pass passes all targets | See docs/decisions.md |
 | 2026-12-02 | M2: engine per formulas.md §12; GDD buy and ultimate policies adopted | First playable map simulation |
 | 2026-12-02 | M1: 12 agents, 7 maps, generated world (seed 20270101), roster 5 + 1 bench | Full M1 content; see docs/decisions.md |

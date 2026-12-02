@@ -26,7 +26,7 @@ def test_golden_match_glassmere(world: World) -> None:
     )
     assert (result.home_score, result.away_score, result.overtime_rounds) == (10, 13, 0)
     assert winners(result.rounds, result.home_team) == "HHAAHHAAAHHHAHHHAAAAAAA"
-    assert result.mvp == "p_0085"
+    assert result.mvp == "p_0091"
     assert sum(line.kills for line in result.players) == 163
 
 

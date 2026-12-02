@@ -15,6 +15,7 @@ from tacsim.core.rng import Rng
 from tacsim.core.seeds import rng_for
 from tacsim.models.catalog import Region, Role, Trait
 from tacsim.schema.content import AgentSchema
+from tacsim.schema.rules import RulesSchema
 from tacsim.schema.world import NamePoolsSchema, SyllablePoolSchema
 
 DEFAULT_SEED = 20270101
@@ -53,6 +54,26 @@ ATTRIBUTE_FLOOR = 300
 ATTRIBUTE_CEILING = 1950
 
 
+MIN_PRO_AGE = 18
+#: Rating points (hundredths) of room to grow per year below age 24 in the initial world.
+INITIAL_HEADROOM_PER_YEAR = 20
+
+
+@dataclass(frozen=True, slots=True)
+class ProspectProfile:
+    """How unsigned 16-17 year-old prospects are generated (rules.json youth_intake)."""
+
+    count: int = 0
+    youth_min_age: int = 16
+    youth_max_age: int = 17
+    rating_mean: int = 800
+    rating_spread: int = 120
+    potential_mean: int = 1350
+    potential_spread: int = 150
+    wonderkid_percent: int = 5
+    wonderkid_min_potential: int = 1700
+
+
 @dataclass(slots=True)
 class GeneratedWorld:
     teams: list[dict[str, Any]]
@@ -81,8 +102,22 @@ def _weighted_key(rng: Rng, weights: dict[str, int]) -> str:
     return keys[rng.weighted_index([weights[key] for key in keys])]
 
 
-class _Generator:
-    def __init__(self, seed: int, pools: NamePoolsSchema, agents: Sequence[AgentSchema]) -> None:
+class PlayerFactory:
+    """Creates teams, players, and prospects with unique IDs, handles, and team names.
+
+    Used for the initial world and, with ``used_handles``/``next_player``, for yearly
+    youth intake in a running career.
+    """
+
+    def __init__(
+        self,
+        seed: int,
+        pools: NamePoolsSchema,
+        agents: Sequence[AgentSchema],
+        *,
+        used_handles: Sequence[str] = (),
+        next_player: int = 1,
+    ) -> None:
         self.seed = seed
         self.pools = pools
         self.agents_by_role: dict[Role, list[str]] = {
@@ -92,9 +127,10 @@ class _Generator:
         if missing:
             raise ValueError(f"no agents for roles: {missing}")
         self.used_handles: set[str] = set(pools.blocked_handles)
+        self.used_handles.update(handle.lower() for handle in used_handles)
         self.used_team_names: set[str] = set()
         self.used_tags: set[str] = set()
-        self.next_player = 1
+        self.next_player = next_player
         self.next_team = 1
 
     # ----------------------------------------------------------------- teams
@@ -209,12 +245,15 @@ class _Generator:
         *,
         flex: bool = False,
         team_id: str | None = None,
+        age: int | None = None,
+        potential: int | None = None,
     ) -> dict[str, Any]:
         names = self.pools.regions[region]
         player_id = f"p_{self.next_player:04d}"
         self.next_player += 1
 
-        age = clamp(int_normal(rng, 2300, 280) // 100, 17, 31)
+        drawn_age = clamp(int_normal(rng, 2350, 380) // 100, MIN_PRO_AGE, 32)
+        age = drawn_age if age is None else age
         others = [role for role in Role if role is not primary]
         secondary: Role | None = others[rng.randbelow(len(others))]
         if not flex and rng.chance(0.2):
@@ -222,9 +261,11 @@ class _Generator:
 
         attrs = self.attributes(rng, mean + int_normal(rng, 0, 100), primary)
         average = sum(attrs.values()) // len(attrs)
-        headroom = max(0, 24 - age) * 45 + int_normal(rng, 0, 60)
+        headroom = max(0, 24 - age) * INITIAL_HEADROOM_PER_YEAR + int_normal(rng, 0, 60)
+        if potential is None:
+            potential = average + max(0, headroom)
         hidden = {
-            "potential": clamp(average + max(0, headroom), average, RATING_MAX),
+            "potential": clamp(potential, average, RATING_MAX),
             "injury_proneness": 200 + rng.randbelow(1201),
             "professionalism": clamp(int_normal(rng, 1200, 250), RATING_MIN, RATING_MAX),
             "ambition": clamp(int_normal(rng, 1200, 300), RATING_MIN, RATING_MAX),
@@ -262,9 +303,32 @@ class _Generator:
             }
         return player
 
+    def make_prospect(self, rng: Rng, region: Region, profile: ProspectProfile) -> dict[str, Any]:
+        """A 16-17 year-old without a contract (docs/management.md section 4.2)."""
+        role = list(Role)[rng.randbelow(len(Role))]
+        age = profile.youth_min_age + rng.randbelow(
+            profile.youth_max_age - profile.youth_min_age + 1
+        )
+        if rng.randbelow(100) < profile.wonderkid_percent:
+            potential = profile.wonderkid_min_potential + rng.randbelow(
+                RATING_MAX - profile.wonderkid_min_potential + 1
+            )
+        else:
+            potential = int_normal(rng, profile.potential_mean, profile.potential_spread)
+        return self.make_player(
+            rng,
+            region,
+            profile.rating_mean + int_normal(rng, 0, profile.rating_spread),
+            role,
+            age=age,
+            potential=clamp(potential, RATING_MIN, RATING_MAX),
+        )
+
     # ----------------------------------------------------------------- world
 
-    def region(self, region: Region, teams_per_region: int) -> GeneratedWorld:
+    def region(
+        self, region: Region, teams_per_region: int, prospects: ProspectProfile
+    ) -> GeneratedWorld:
         rng = rng_for(self.seed, "worldgen", region.value)
         reputations = [
             clamp(base + rng.randint(-3, 3), 0, 100)
@@ -292,6 +356,8 @@ class _Generator:
         for _ in range(FREE_AGENTS_PER_REGION):
             role = list(Role)[rng.randbelow(len(Role))]
             players.append(self.make_player(rng, region, FREE_AGENT_MEAN, role))
+        for _ in range(prospects.count):
+            players.append(self.make_prospect(rng, region, prospects))
         return GeneratedWorld(teams=teams, players=players)
 
 
@@ -301,14 +367,32 @@ def generate_world(
     *,
     seed: int = DEFAULT_SEED,
     teams_per_region: int = 12,
+    prospects: ProspectProfile | None = None,
 ) -> GeneratedWorld:
     """Return every tier-1 team and player for a new save, fully determined by ``seed``."""
     if teams_per_region > len(REPUTATION_LADDER):
         raise ValueError(f"at most {len(REPUTATION_LADDER)} teams per region are supported")
-    generator = _Generator(seed, pools, agents)
+    generator = PlayerFactory(seed, pools, agents)
+    profile = prospects or ProspectProfile()
     world = GeneratedWorld(teams=[], players=[])
     for region in Region:
-        part = generator.region(region, teams_per_region)
+        part = generator.region(region, teams_per_region, profile)
         world.teams.extend(part.teams)
         world.players.extend(part.players)
     return world
+
+
+def prospect_profile(rules: RulesSchema) -> ProspectProfile:
+    """Prospect settings for the initial world, from rules.json."""
+    intake = rules.youth_intake
+    return ProspectProfile(
+        count=intake.initial_prospects_per_region,
+        youth_min_age=rules.ages.youth_min,
+        youth_max_age=rules.ages.youth_max,
+        rating_mean=intake.rating_mean,
+        rating_spread=intake.rating_spread,
+        potential_mean=intake.potential_mean,
+        potential_spread=intake.potential_spread,
+        wonderkid_percent=intake.wonderkid_percent,
+        wonderkid_min_potential=intake.wonderkid_min_potential,
+    )

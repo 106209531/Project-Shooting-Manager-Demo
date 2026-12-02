@@ -162,8 +162,8 @@
   },
   {
     "id": "t_0008",
-    "name": "Thornwood Circle",
-    "tag": "TCH",
+    "name": "Duskward Syndicate",
+    "tag": "DSU",
     "region": "NR",
     "reputation": 56,
     "budget": 972000,
@@ -178,15 +178,15 @@
       "p_0048"
     ],
     "playstyle": {
-      "aggression": 0.67,
-      "tempo": 0.49,
-      "utility_reliance": 0.25
+      "aggression": 0.44,
+      "tempo": 0.79,
+      "utility_reliance": 0.45
     }
   },
   {
     "id": "t_0009",
-    "name": "Redcliff Company",
-    "tag": "RCE",
+    "name": "Ironwood Company",
+    "tag": "ICR",
     "region": "NR",
     "reputation": 54,
     "budget": 948000,
@@ -201,15 +201,15 @@
       "p_0054"
     ],
     "playstyle": {
-      "aggression": 0.54,
-      "tempo": 0.59,
-      "utility_reliance": 0.43
+      "aggression": 0.58,
+      "tempo": 0.79,
+      "utility_reliance": 0.73
     }
   },
   {
     "id": "t_0010",
-    "name": "Scarlet Union",
-    "tag": "SUC",
+    "name": "Granite Circle",
+    "tag": "GCR",
     "region": "NR",
     "reputation": 46,
     "budget": 852000,
@@ -224,15 +224,15 @@
       "p_0060"
     ],
     "playstyle": {
-      "aggression": 0.33,
-      "tempo": 0.44,
-      "utility_reliance": 0.37
+      "aggression": 0.6,
+      "tempo": 0.38,
+      "utility_reliance": 0.46
     }
   },
   {
     "id": "t_0011",
-    "name": "Driftwood Guild",
-    "tag": "DGR",
+    "name": "Fairwind House",
+    "tag": "FHA",
     "region": "NR",
     "reputation": 43,
     "budget": 816000,
@@ -247,15 +247,15 @@
       "p_0066"
     ],
     "playstyle": {
-      "aggression": 0.77,
-      "tempo": 0.57,
-      "utility_reliance": 0.6
+      "aggression": 0.62,
+      "tempo": 0.65,
+      "utility_reliance": 0.23
     }
   },
   {
     "id": "t_0012",
-    "name": "Saltwind House",
-    "tag": "SHA",
+    "name": "Saltwind Foundry",
+    "tag": "SFA",
     "region": "NR",
     "reputation": 40,
     "budget": 780000,
@@ -270,9 +270,9 @@
       "p_0072"
     ],
     "playstyle": {
-      "aggression": 0.62,
-      "tempo": 0.41,
-      "utility_reliance": 0.76
+      "aggression": 0.32,
+      "tempo": 0.79,
+      "utility_reliance": 0.26
     }
   },
   {
@@ -283,14 +283,14 @@
     "reputation": 84,
     "budget": 1308000,
     "roster": [
-      "p_0085",
-      "p_0086",
-      "p_0087",
-      "p_0088",
-      "p_0089"
+      "p_0091",
+      "p_0092",
+      "p_0093",
+      "p_0094",
+      "p_0095"
     ],
     "bench": [
-      "p_0090"
+      "p_0096"
     ],
     "playstyle": {
       "aggression": 0.52,
@@ -306,14 +306,14 @@
     "reputation": 77,
     "budget": 1224000,
     "roster": [
-      "p_0091",
-      "p_0092",
-      "p_0093",
-      "p_0094",
-      "p_0095"
+      "p_0097",
+      "p_0098",
+      "p_0099",
+      "p_0100",
+      "p_0101"
     ],
     "bench": [
-      "p_0096"
+      "p_0102"
     ],
     "playstyle": {
       "aggression": 0.46,
@@ -329,29 +329,6 @@
     "reputation": 79,
     "budget": 1248000,
     "roster": [
-      "p_0097",
-      "p_0098",
-      "p_0099",
-      "p_0100",
-      "p_0101"
-    ],
-    "bench": [
-      "p_0102"
-    ],
-    "playstyle": {
-      "aggression": 0.68,
-      "tempo": 0.74,
-      "utility_reliance": 0.47
-    }
-  },
-  {
-    "id": "t_0016",
-    "name": "Nightfall Collective",
-    "tag": "NIC",
-    "region": "EA",
-    "reputation": 70,
-    "budget": 1140000,
-    "roster": [
       "p_0103",
       "p_0104",
       "p_0105",
@@ -362,18 +339,18 @@
       "p_0108"
     ],
     "playstyle": {
-      "aggression": 0.56,
-      "tempo": 0.66,
-      "utility_reliance": 0.53
+      "aggression": 0.68,
+      "tempo": 0.74,
+      "utility_reliance": 0.47
     }
   },
   {
-    "id": "t_0017",
-    "name": "Scarlet House",
-    "tag": "SHC",
+    "id": "t_0016",
+    "name": "Copper Assembly",
+    "tag": "CAO",
     "region": "EA",
-    "reputation": 69,
-    "budget": 1128000,
+    "reputation": 70,
+    "budget": 1140000,
     "roster": [
       "p_0109",
       "p_0110",
@@ -385,18 +362,18 @@
       "p_0114"
     ],
     "playstyle": {
-      "aggression": 0.54,
-      "tempo": 0.63,
-      "utility_reliance": 0.59
+      "aggression": 0.23,
+      "tempo": 0.52,
+      "utility_reliance": 0.29
     }
   },
   {
-    "id": "t_0018",
-    "name": "Hollow Order",
-    "tag": "HOO",
+    "id": "t_0017",
+    "name": "Silverpine House",
+    "tag": "SHI",
     "region": "EA",
-    "reputation": 61,
-    "budget": 1032000,
+    "reputation": 69,
+    "budget": 1128000,
     "roster": [
       "p_0115",
       "p_0116",
@@ -408,18 +385,18 @@
       "p_0120"
     ],
     "playstyle": {
-      "aggression": 0.6,
-      "tempo": 0.41,
-      "utility_reliance": 0.56
+      "aggression": 0.75,
+      "tempo": 0.42,
+      "utility_reliance": 0.74
     }
   },
   {
-    "id": "t_0019",
-    "name": "Stonegate Syndicate",
-    "tag": "SST",
+    "id": "t_0018",
+    "name": "Silverpine Works",
+    "tag": "SWI",
     "region": "EA",
-    "reputation": 63,
-    "budget": 1056000,
+    "reputation": 61,
+    "budget": 1032000,
     "roster": [
       "p_0121",
       "p_0122",
@@ -431,18 +408,18 @@
       "p_0126"
     ],
     "playstyle": {
-      "aggression": 0.63,
-      "tempo": 0.25,
-      "utility_reliance": 0.33
+      "aggression": 0.49,
+      "tempo": 0.61,
+      "utility_reliance": 0.52
     }
   },
   {
-    "id": "t_0020",
-    "name": "Silverpine Works",
-    "tag": "SWI",
+    "id": "t_0019",
+    "name": "Ironwood Collective",
+    "tag": "IRC",
     "region": "EA",
-    "reputation": 54,
-    "budget": 948000,
+    "reputation": 63,
+    "budget": 1056000,
     "roster": [
       "p_0127",
       "p_0128",
@@ -454,18 +431,18 @@
       "p_0132"
     ],
     "playstyle": {
-      "aggression": 0.67,
-      "tempo": 0.67,
-      "utility_reliance": 0.23
+      "aggression": 0.3,
+      "tempo": 0.38,
+      "utility_reliance": 0.8
     }
   },
   {
-    "id": "t_0021",
-    "name": "Amberline Union",
-    "tag": "AUM",
+    "id": "t_0020",
+    "name": "Nightfall Union",
+    "tag": "NUI",
     "region": "EA",
-    "reputation": 51,
-    "budget": 912000,
+    "reputation": 54,
+    "budget": 948000,
     "roster": [
       "p_0133",
       "p_0134",
@@ -477,18 +454,18 @@
       "p_0138"
     ],
     "playstyle": {
-      "aggression": 0.79,
-      "tempo": 0.75,
-      "utility_reliance": 0.7
+      "aggression": 0.24,
+      "tempo": 0.39,
+      "utility_reliance": 0.74
     }
   },
   {
-    "id": "t_0022",
-    "name": "Stonegate Order",
-    "tag": "SOT",
+    "id": "t_0021",
+    "name": "Duskward Company",
+    "tag": "DUC",
     "region": "EA",
-    "reputation": 50,
-    "budget": 900000,
+    "reputation": 51,
+    "budget": 912000,
     "roster": [
       "p_0139",
       "p_0140",
@@ -500,18 +477,18 @@
       "p_0144"
     ],
     "playstyle": {
-      "aggression": 0.2,
-      "tempo": 0.31,
-      "utility_reliance": 0.3
+      "aggression": 0.61,
+      "tempo": 0.49,
+      "utility_reliance": 0.43
     }
   },
   {
-    "id": "t_0023",
-    "name": "Nightfall Company",
-    "tag": "NCO",
+    "id": "t_0022",
+    "name": "Amberline Order",
+    "tag": "AOM",
     "region": "EA",
-    "reputation": 44,
-    "budget": 828000,
+    "reputation": 50,
+    "budget": 900000,
     "roster": [
       "p_0145",
       "p_0146",
@@ -523,18 +500,18 @@
       "p_0150"
     ],
     "playstyle": {
-      "aggression": 0.54,
-      "tempo": 0.61,
-      "utility_reliance": 0.48
+      "aggression": 0.28,
+      "tempo": 0.32,
+      "utility_reliance": 0.6
     }
   },
   {
-    "id": "t_0024",
-    "name": "Copper Syndicate",
-    "tag": "CSO",
+    "id": "t_0023",
+    "name": "Moonlit Union",
+    "tag": "MUO",
     "region": "EA",
-    "reputation": 40,
-    "budget": 780000,
+    "reputation": 44,
+    "budget": 828000,
     "roster": [
       "p_0151",
       "p_0152",
@@ -546,9 +523,32 @@
       "p_0156"
     ],
     "playstyle": {
-      "aggression": 0.45,
-      "tempo": 0.6,
-      "utility_reliance": 0.51
+      "aggression": 0.77,
+      "tempo": 0.7,
+      "utility_reliance": 0.25
+    }
+  },
+  {
+    "id": "t_0024",
+    "name": "Silverpine Society",
+    "tag": "SSI",
+    "region": "EA",
+    "reputation": 40,
+    "budget": 780000,
+    "roster": [
+      "p_0157",
+      "p_0158",
+      "p_0159",
+      "p_0160",
+      "p_0161"
+    ],
+    "bench": [
+      "p_0162"
+    ],
+    "playstyle": {
+      "aggression": 0.25,
+      "tempo": 0.33,
+      "utility_reliance": 0.72
     }
   },
   {
@@ -558,52 +558,6 @@
     "region": "SS",
     "reputation": 83,
     "budget": 1296000,
-    "roster": [
-      "p_0169",
-      "p_0170",
-      "p_0171",
-      "p_0172",
-      "p_0173"
-    ],
-    "bench": [
-      "p_0174"
-    ],
-    "playstyle": {
-      "aggression": 0.26,
-      "tempo": 0.46,
-      "utility_reliance": 0.39
-    }
-  },
-  {
-    "id": "t_0026",
-    "name": "Nightfall House",
-    "tag": "NHI",
-    "region": "SS",
-    "reputation": 82,
-    "budget": 1284000,
-    "roster": [
-      "p_0175",
-      "p_0176",
-      "p_0177",
-      "p_0178",
-      "p_0179"
-    ],
-    "bench": [
-      "p_0180"
-    ],
-    "playstyle": {
-      "aggression": 0.52,
-      "tempo": 0.22,
-      "utility_reliance": 0.66
-    }
-  },
-  {
-    "id": "t_0027",
-    "name": "Granite Order",
-    "tag": "GOR",
-    "region": "SS",
-    "reputation": 76,
-    "budget": 1212000,
     "roster": [
       "p_0181",
       "p_0182",
@@ -615,18 +569,18 @@
       "p_0186"
     ],
     "playstyle": {
-      "aggression": 0.27,
-      "tempo": 0.37,
-      "utility_reliance": 0.3
+      "aggression": 0.26,
+      "tempo": 0.46,
+      "utility_reliance": 0.39
     }
   },
   {
-    "id": "t_0028",
-    "name": "Duskward Outfit",
-    "tag": "DOU",
+    "id": "t_0026",
+    "name": "Duskward Pact",
+    "tag": "DPU",
     "region": "SS",
-    "reputation": 72,
-    "budget": 1164000,
+    "reputation": 82,
+    "budget": 1284000,
     "roster": [
       "p_0187",
       "p_0188",
@@ -638,18 +592,18 @@
       "p_0192"
     ],
     "playstyle": {
-      "aggression": 0.45,
-      "tempo": 0.56,
-      "utility_reliance": 0.41
+      "aggression": 0.59,
+      "tempo": 0.73,
+      "utility_reliance": 0.78
     }
   },
   {
-    "id": "t_0029",
-    "name": "Blackreed Union",
-    "tag": "BUL",
+    "id": "t_0027",
+    "name": "Nightfall Syndicate",
+    "tag": "NSI",
     "region": "SS",
-    "reputation": 68,
-    "budget": 1116000,
+    "reputation": 76,
+    "budget": 1212000,
     "roster": [
       "p_0193",
       "p_0194",
@@ -661,18 +615,18 @@
       "p_0198"
     ],
     "playstyle": {
-      "aggression": 0.39,
-      "tempo": 0.75,
-      "utility_reliance": 0.61
+      "aggression": 0.5,
+      "tempo": 0.54,
+      "utility_reliance": 0.51
     }
   },
   {
-    "id": "t_0030",
-    "name": "Lowtide Company",
-    "tag": "LCO",
+    "id": "t_0028",
+    "name": "Highland Guild",
+    "tag": "HGI",
     "region": "SS",
-    "reputation": 62,
-    "budget": 1044000,
+    "reputation": 72,
+    "budget": 1164000,
     "roster": [
       "p_0199",
       "p_0200",
@@ -684,18 +638,18 @@
       "p_0204"
     ],
     "playstyle": {
-      "aggression": 0.52,
-      "tempo": 0.75,
-      "utility_reliance": 0.27
+      "aggression": 0.78,
+      "tempo": 0.4,
+      "utility_reliance": 0.58
     }
   },
   {
-    "id": "t_0031",
-    "name": "Duskward Assembly",
-    "tag": "DAU",
+    "id": "t_0029",
+    "name": "Northbound Union",
+    "tag": "NUO",
     "region": "SS",
-    "reputation": 62,
-    "budget": 1044000,
+    "reputation": 68,
+    "budget": 1116000,
     "roster": [
       "p_0205",
       "p_0206",
@@ -707,18 +661,18 @@
       "p_0210"
     ],
     "playstyle": {
-      "aggression": 0.49,
-      "tempo": 0.67,
-      "utility_reliance": 0.68
+      "aggression": 0.73,
+      "tempo": 0.72,
+      "utility_reliance": 0.69
     }
   },
   {
-    "id": "t_0032",
-    "name": "Nightfall Society",
-    "tag": "NSI",
+    "id": "t_0030",
+    "name": "Hollow Assembly",
+    "tag": "HAO",
     "region": "SS",
-    "reputation": 59,
-    "budget": 1008000,
+    "reputation": 62,
+    "budget": 1044000,
     "roster": [
       "p_0211",
       "p_0212",
@@ -730,18 +684,18 @@
       "p_0216"
     ],
     "playstyle": {
-      "aggression": 0.39,
-      "tempo": 0.38,
-      "utility_reliance": 0.65
+      "aggression": 0.41,
+      "tempo": 0.78,
+      "utility_reliance": 0.38
     }
   },
   {
-    "id": "t_0033",
-    "name": "Stonegate Company",
-    "tag": "SCT",
+    "id": "t_0031",
+    "name": "Nightfall House",
+    "tag": "NHI",
     "region": "SS",
-    "reputation": 55,
-    "budget": 960000,
+    "reputation": 62,
+    "budget": 1044000,
     "roster": [
       "p_0217",
       "p_0218",
@@ -753,18 +707,18 @@
       "p_0222"
     ],
     "playstyle": {
-      "aggression": 0.66,
-      "tempo": 0.61,
-      "utility_reliance": 0.39
+      "aggression": 0.65,
+      "tempo": 0.5,
+      "utility_reliance": 0.49
     }
   },
   {
-    "id": "t_0034",
-    "name": "Lowtide House",
-    "tag": "LHO",
+    "id": "t_0032",
+    "name": "Amberline Guild",
+    "tag": "AGM",
     "region": "SS",
-    "reputation": 47,
-    "budget": 864000,
+    "reputation": 59,
+    "budget": 1008000,
     "roster": [
       "p_0223",
       "p_0224",
@@ -776,18 +730,18 @@
       "p_0228"
     ],
     "playstyle": {
-      "aggression": 0.33,
-      "tempo": 0.34,
-      "utility_reliance": 0.77
+      "aggression": 0.69,
+      "tempo": 0.38,
+      "utility_reliance": 0.31
     }
   },
   {
-    "id": "t_0035",
-    "name": "Driftwood Foundry",
-    "tag": "DFR",
+    "id": "t_0033",
+    "name": "Fairwind Pact",
+    "tag": "FPA",
     "region": "SS",
-    "reputation": 44,
-    "budget": 828000,
+    "reputation": 55,
+    "budget": 960000,
     "roster": [
       "p_0229",
       "p_0230",
@@ -799,18 +753,18 @@
       "p_0234"
     ],
     "playstyle": {
-      "aggression": 0.49,
-      "tempo": 0.3,
-      "utility_reliance": 0.78
+      "aggression": 0.38,
+      "tempo": 0.36,
+      "utility_reliance": 0.34
     }
   },
   {
-    "id": "t_0036",
-    "name": "Scarlet Works",
-    "tag": "SWC",
+    "id": "t_0034",
+    "name": "Hollow Outfit",
+    "tag": "HOO",
     "region": "SS",
-    "reputation": 43,
-    "budget": 816000,
+    "reputation": 47,
+    "budget": 864000,
     "roster": [
       "p_0235",
       "p_0236",
@@ -822,9 +776,55 @@
       "p_0240"
     ],
     "playstyle": {
-      "aggression": 0.53,
-      "tempo": 0.44,
-      "utility_reliance": 0.78
+      "aggression": 0.41,
+      "tempo": 0.43,
+      "utility_reliance": 0.62
+    }
+  },
+  {
+    "id": "t_0035",
+    "name": "Driftwood House",
+    "tag": "DHR",
+    "region": "SS",
+    "reputation": 44,
+    "budget": 828000,
+    "roster": [
+      "p_0241",
+      "p_0242",
+      "p_0243",
+      "p_0244",
+      "p_0245"
+    ],
+    "bench": [
+      "p_0246"
+    ],
+    "playstyle": {
+      "aggression": 0.77,
+      "tempo": 0.26,
+      "utility_reliance": 0.7
+    }
+  },
+  {
+    "id": "t_0036",
+    "name": "Ironwood Guild",
+    "tag": "IGR",
+    "region": "SS",
+    "reputation": 43,
+    "budget": 816000,
+    "roster": [
+      "p_0247",
+      "p_0248",
+      "p_0249",
+      "p_0250",
+      "p_0251"
+    ],
+    "bench": [
+      "p_0252"
+    ],
+    "playstyle": {
+      "aggression": 0.39,
+      "tempo": 0.48,
+      "utility_reliance": 0.44
     }
   },
   {
@@ -834,75 +834,6 @@
     "region": "WF",
     "reputation": 82,
     "budget": 1284000,
-    "roster": [
-      "p_0253",
-      "p_0254",
-      "p_0255",
-      "p_0256",
-      "p_0257"
-    ],
-    "bench": [
-      "p_0258"
-    ],
-    "playstyle": {
-      "aggression": 0.63,
-      "tempo": 0.39,
-      "utility_reliance": 0.35
-    }
-  },
-  {
-    "id": "t_0038",
-    "name": "Thornwood Company",
-    "tag": "THC",
-    "region": "WF",
-    "reputation": 82,
-    "budget": 1284000,
-    "roster": [
-      "p_0259",
-      "p_0260",
-      "p_0261",
-      "p_0262",
-      "p_0263"
-    ],
-    "bench": [
-      "p_0264"
-    ],
-    "playstyle": {
-      "aggression": 0.27,
-      "tempo": 0.41,
-      "utility_reliance": 0.24
-    }
-  },
-  {
-    "id": "t_0039",
-    "name": "Thornwood House",
-    "tag": "THH",
-    "region": "WF",
-    "reputation": 79,
-    "budget": 1248000,
-    "roster": [
-      "p_0265",
-      "p_0266",
-      "p_0267",
-      "p_0268",
-      "p_0269"
-    ],
-    "bench": [
-      "p_0270"
-    ],
-    "playstyle": {
-      "aggression": 0.3,
-      "tempo": 0.38,
-      "utility_reliance": 0.65
-    }
-  },
-  {
-    "id": "t_0040",
-    "name": "Amberline Outfit",
-    "tag": "AOM",
-    "region": "WF",
-    "reputation": 75,
-    "budget": 1200000,
     "roster": [
       "p_0271",
       "p_0272",
@@ -914,18 +845,18 @@
       "p_0276"
     ],
     "playstyle": {
-      "aggression": 0.58,
+      "aggression": 0.63,
       "tempo": 0.39,
-      "utility_reliance": 0.59
+      "utility_reliance": 0.35
     }
   },
   {
-    "id": "t_0041",
-    "name": "Scarlet Society",
-    "tag": "SSC",
+    "id": "t_0038",
+    "name": "Thornwood Company",
+    "tag": "TCH",
     "region": "WF",
-    "reputation": 70,
-    "budget": 1140000,
+    "reputation": 82,
+    "budget": 1284000,
     "roster": [
       "p_0277",
       "p_0278",
@@ -937,18 +868,18 @@
       "p_0282"
     ],
     "playstyle": {
-      "aggression": 0.8,
-      "tempo": 0.25,
-      "utility_reliance": 0.76
+      "aggression": 0.27,
+      "tempo": 0.41,
+      "utility_reliance": 0.24
     }
   },
   {
-    "id": "t_0042",
-    "name": "Obsidian Works",
-    "tag": "OWB",
+    "id": "t_0039",
+    "name": "Scarlet Order",
+    "tag": "SOC",
     "region": "WF",
-    "reputation": 63,
-    "budget": 1056000,
+    "reputation": 79,
+    "budget": 1248000,
     "roster": [
       "p_0283",
       "p_0284",
@@ -960,18 +891,18 @@
       "p_0288"
     ],
     "playstyle": {
-      "aggression": 0.3,
-      "tempo": 0.32,
-      "utility_reliance": 0.47
+      "aggression": 0.62,
+      "tempo": 0.23,
+      "utility_reliance": 0.57
     }
   },
   {
-    "id": "t_0043",
-    "name": "Lowtide Outfit",
-    "tag": "LOO",
+    "id": "t_0040",
+    "name": "Granite Society",
+    "tag": "GSR",
     "region": "WF",
-    "reputation": 58,
-    "budget": 996000,
+    "reputation": 75,
+    "budget": 1200000,
     "roster": [
       "p_0289",
       "p_0290",
@@ -983,18 +914,18 @@
       "p_0294"
     ],
     "playstyle": {
-      "aggression": 0.49,
-      "tempo": 0.51,
-      "utility_reliance": 0.75
+      "aggression": 0.44,
+      "tempo": 0.72,
+      "utility_reliance": 0.73
     }
   },
   {
-    "id": "t_0044",
-    "name": "Obsidian Order",
-    "tag": "OOB",
+    "id": "t_0041",
+    "name": "Copper Circle",
+    "tag": "CCO",
     "region": "WF",
-    "reputation": 59,
-    "budget": 1008000,
+    "reputation": 70,
+    "budget": 1140000,
     "roster": [
       "p_0295",
       "p_0296",
@@ -1006,18 +937,18 @@
       "p_0300"
     ],
     "playstyle": {
-      "aggression": 0.66,
-      "tempo": 0.4,
-      "utility_reliance": 0.7
+      "aggression": 0.44,
+      "tempo": 0.3,
+      "utility_reliance": 0.61
     }
   },
   {
-    "id": "t_0045",
-    "name": "Granite House",
-    "tag": "GHR",
+    "id": "t_0042",
+    "name": "Copper Union",
+    "tag": "CUO",
     "region": "WF",
-    "reputation": 53,
-    "budget": 936000,
+    "reputation": 63,
+    "budget": 1056000,
     "roster": [
       "p_0301",
       "p_0302",
@@ -1029,18 +960,18 @@
       "p_0306"
     ],
     "playstyle": {
-      "aggression": 0.33,
-      "tempo": 0.23,
-      "utility_reliance": 0.34
+      "aggression": 0.45,
+      "tempo": 0.27,
+      "utility_reliance": 0.36
     }
   },
   {
-    "id": "t_0046",
-    "name": "Amberline Works",
-    "tag": "AWM",
+    "id": "t_0043",
+    "name": "Obsidian Assembly",
+    "tag": "OAB",
     "region": "WF",
-    "reputation": 46,
-    "budget": 852000,
+    "reputation": 58,
+    "budget": 996000,
     "roster": [
       "p_0307",
       "p_0308",
@@ -1052,18 +983,18 @@
       "p_0312"
     ],
     "playstyle": {
-      "aggression": 0.45,
-      "tempo": 0.75,
-      "utility_reliance": 0.72
+      "aggression": 0.66,
+      "tempo": 0.52,
+      "utility_reliance": 0.4
     }
   },
   {
-    "id": "t_0047",
-    "name": "Redcliff Circle",
-    "tag": "REC",
+    "id": "t_0044",
+    "name": "Moonlit Guild",
+    "tag": "MGO",
     "region": "WF",
-    "reputation": 47,
-    "budget": 864000,
+    "reputation": 59,
+    "budget": 1008000,
     "roster": [
       "p_0313",
       "p_0314",
@@ -1075,18 +1006,18 @@
       "p_0318"
     ],
     "playstyle": {
-      "aggression": 0.22,
-      "tempo": 0.74,
-      "utility_reliance": 0.42
+      "aggression": 0.75,
+      "tempo": 0.53,
+      "utility_reliance": 0.33
     }
   },
   {
-    "id": "t_0048",
-    "name": "Driftwood Works",
-    "tag": "DWR",
+    "id": "t_0045",
+    "name": "Lowtide Syndicate",
+    "tag": "LSO",
     "region": "WF",
-    "reputation": 41,
-    "budget": 792000,
+    "reputation": 53,
+    "budget": 936000,
     "roster": [
       "p_0319",
       "p_0320",
@@ -1098,9 +1029,78 @@
       "p_0324"
     ],
     "playstyle": {
+      "aggression": 0.54,
+      "tempo": 0.29,
+      "utility_reliance": 0.7
+    }
+  },
+  {
+    "id": "t_0046",
+    "name": "Copper Company",
+    "tag": "COC",
+    "region": "WF",
+    "reputation": 46,
+    "budget": 852000,
+    "roster": [
+      "p_0325",
+      "p_0326",
+      "p_0327",
+      "p_0328",
+      "p_0329"
+    ],
+    "bench": [
+      "p_0330"
+    ],
+    "playstyle": {
+      "aggression": 0.78,
+      "tempo": 0.43,
+      "utility_reliance": 0.45
+    }
+  },
+  {
+    "id": "t_0047",
+    "name": "Brightwater Pact",
+    "tag": "BPR",
+    "region": "WF",
+    "reputation": 47,
+    "budget": 864000,
+    "roster": [
+      "p_0331",
+      "p_0332",
+      "p_0333",
+      "p_0334",
+      "p_0335"
+    ],
+    "bench": [
+      "p_0336"
+    ],
+    "playstyle": {
+      "aggression": 0.34,
+      "tempo": 0.76,
+      "utility_reliance": 0.36
+    }
+  },
+  {
+    "id": "t_0048",
+    "name": "Blackreed Circle",
+    "tag": "BCL",
+    "region": "WF",
+    "reputation": 41,
+    "budget": 792000,
+    "roster": [
+      "p_0337",
+      "p_0338",
+      "p_0339",
+      "p_0340",
+      "p_0341"
+    ],
+    "bench": [
+      "p_0342"
+    ],
+    "playstyle": {
       "aggression": 0.62,
-      "tempo": 0.33,
-      "utility_reliance": 0.2
+      "tempo": 0.72,
+      "utility_reliance": 0.72
     }
   }
 ]
