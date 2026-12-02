@@ -442,9 +442,10 @@ uv run ruff check . && uv run pyright    # lint and type check
 uv run python tools/validate_data.py     # validate data files
 uv run python tools/generate_world.py    # regenerate teams and players (seeded)
 uv run python tools/sim_match.py --home t_0001 --away t_0013 --breakdown   # simulate a map
+uv run python tools/balance_sim.py      # balance report: 20,000 maps, checks against targets
 ```
 
-`tools/sim_match.py --count 500` gives a quick aggregate (attacker share, round length, end reasons); the full balance simulation arrives in M3. **First milestone for a new contributor:** run the tests and the data validator, then read `docs/formulas.md`.
+`tools/sim_match.py --count 500` gives a quick aggregate; `tools/balance_sim.py` runs the full balance report (about 20 seconds on a multi-core machine). **First milestone for a new contributor:** run the tests and the data validator, then read `docs/formulas.md`.
 
 ---
 

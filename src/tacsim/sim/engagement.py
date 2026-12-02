@@ -84,7 +84,8 @@ def _edges(
 ) -> float:
     player, side = fighter.player, fighter.side
     total = book.player(player, side, Stat.DUEL_EDGE, activated=activated)
-    total += book.player(player, side, Stat.INFO, activated=activated)
+    # Information helps every fight a little; full weight applies in the activation check.
+    total += config.info_duel_weight * book.player(player, side, Stat.INFO, activated=activated)
     if kind is EngagementKind.OPENING:
         total += book.player(player, side, Stat.FIRST_CONTACT_EDGE, activated=activated)
     elif kind is EngagementKind.TRADE and fighter.trading:

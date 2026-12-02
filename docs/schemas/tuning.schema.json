@@ -308,6 +308,11 @@
           "title": "Clutch Weight",
           "type": "number"
         },
+        "info_duel_weight": {
+          "minimum": 0.0,
+          "title": "Info Duel Weight",
+          "type": "number"
+        },
         "k": {
           "exclusiveMinimum": 0.0,
           "title": "K",
@@ -325,7 +330,8 @@
         "k",
         "skill_weights",
         "clutch_weight",
-        "trade_base"
+        "trade_base",
+        "info_duel_weight"
       ],
       "title": "EngagementTuning",
       "type": "object"
@@ -460,6 +466,11 @@
           "title": "Activation Base",
           "type": "number"
         },
+        "bias_duel_weight": {
+          "minimum": 0.0,
+          "title": "Bias Duel Weight",
+          "type": "number"
+        },
         "checkpoint_chance": {
           "maximum": 1.0,
           "minimum": 0.0,
@@ -569,6 +580,7 @@
         "retake_delay_s",
         "post_plant_base_edge",
         "defender_hold_duel_edge",
+        "bias_duel_weight",
         "opening_trait_percent"
       ],
       "title": "RoundFlowTuning",

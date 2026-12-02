@@ -4,6 +4,53 @@ Newest first. Each entry: date, decision, reason, and what it affects.
 
 ---
 
+## 2026-12-02: M3 balance pass
+
+**Balance runner (`tools/balance_sim.py`, `tacsim.analysis`):**
+- Each run plays 10,000 maps with AI-chosen agents plus 10,000 controlled maps with random agents.
+- 80% of pairings are within a region. Results are identical for any worker count.
+- Speed: about 116 maps/s on one core and 1,150 to 1,375 maps/s on 24 workers, so a full report takes about 15 to 18 s. No engine optimization was needed.
+
+**Why controlled maps:** with AI picks, agent win rates mostly measured which teams pick an agent. Regenerating the world swung one agent's rate from 62% to 42%. Random assignment removes that bias.
+
+**Target change:** the pick-rate band is now 15% to 70%. With 12 agents and 5 per team, the average pick rate is 41.7%, so the original 3-25% band (written for a larger pool) was impossible.
+
+**Engine and rules changes** (formulas.md §7 and §13):
+- `info` is weighted 0.35 in duels.
+- A map side edge comes from `attacker_bias`.
+- Fixed round modifiers no longer count toward the ability stacking cap. Mire's ultimate had been silently capped away.
+- Eco threshold raised to 2,400.
+- Retuned retakes and attack timings.
+
+**World:** the generated team strength slope is reduced from 14 to 6 hundredths per reputation point, and the world is regenerated (same seed).
+
+**Agents:**
+- Ability values were tuned iteratively toward a 50% controlled win rate.
+- Redoubt's `earthwork` and Ironclad's `brace` became self `duel_edge` skills, so they help on both sides.
+- `lanternreach` attacker bias changed from 0.53 to 0.52 and `quarry_nine` from 0.47 to 0.48. Biases on the edge of the 47-53% band failed on noise alone.
+
+**Result (seed 1, 10,000 + 10,000 maps): all checks PASS. Seeds 2 to 5 also PASS.**
+
+| Metric | Value |
+|---|---|
+| Attacker round share | 50.6% (every map within 1 point of its bias) |
+| Higher-rated team wins | 69.6% (54.9% at a gap under 0.5 rating points, 83.5% at 1.5 or more) |
+| Rounds per map | 21.1 on average, median 21; 61.7% of maps have 20 to 26 |
+| Maps reaching overtime | 11.1% |
+| Pistol conversion (round 2) | 71.6% |
+| Round ends | elimination 70.0%, disarm 16.0%, detonation 8.6%, time 5.4% |
+| Agent win rates (controlled) | 48.5% to 51.3% |
+| Agent pick rates | 28.3% to 53.0% |
+
+**Golden matches updated:** the tuning, data, and world all changed. The Tidewater golden now goes to overtime, so the overtime rules are pinned too.
+
+**Known limits:**
+- AI lineups always pick by mastery, so pick rates reflect the generated pools rather than a meta.
+- Tactics and the ultimate policy are fixed heuristics.
+- Balance is checked for AI-versus-AI play only.
+
+---
+
 ## 2026-12-02: M2 match engine
 
 **Scope:** one map, fully simulated. The engine is `tacsim.sim` (engagement, modifiers, economy, round, match). AI decisions live in `tacsim.ai.match_ai`. Text rendering is `tacsim.ui.commentary`, and `tools/sim_match.py` runs it from the command line.

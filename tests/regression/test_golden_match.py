@@ -24,10 +24,10 @@ def test_golden_match_glassmere(world: World) -> None:
         seed=20270101,
         match_id="golden",
     )
-    assert (result.home_score, result.away_score, result.overtime_rounds) == (13, 6, 0)
-    assert winners(result.rounds, result.home_team) == "HAAAAHHHHHHAHAHHHHH"
-    assert result.mvp == "p_0002"
-    assert sum(line.kills for line in result.players) == 135
+    assert (result.home_score, result.away_score, result.overtime_rounds) == (10, 13, 0)
+    assert winners(result.rounds, result.home_team) == "HHAAHHAAAHHHAHHHAAAAAAA"
+    assert result.mvp == "p_0085"
+    assert sum(line.kills for line in result.players) == 163
 
 
 def test_golden_match_tidewater(world: World) -> None:
@@ -39,5 +39,6 @@ def test_golden_match_tidewater(world: World) -> None:
         seed=4,
         match_id="golden2",
     )
-    assert (result.home_score, result.away_score) == (13, 11)
-    assert winners(result.rounds, result.home_team) == "AHHHHAHHHHAAHAHAAHHAAAAH"
+    # This one goes to overtime, so the overtime rules are pinned too.
+    assert (result.home_score, result.away_score, result.overtime_rounds) == (12, 14, 2)
+    assert winners(result.rounds, result.home_team) == "AAAHAAHHHAHAHHAAHAAHAHHHAA"

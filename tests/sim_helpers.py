@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from tacsim.ai.match_ai import AiController, choose_lineup
+from tacsim.ai.quick_match import play_ai_match
 from tacsim.core.seeds import rng_for
 from tacsim.models.catalog import Role, Side
 from tacsim.models.runtime import GameContent, PlayerProfile, TeamProfile
-from tacsim.sim.match import MatchResult, MatchSetup, simulate_match
+from tacsim.sim.match import MatchResult
 from tacsim.sim.state import PlayerState
 
 
@@ -19,17 +19,14 @@ def run_match(
     seed: int = 1,
     match_id: str = "test",
 ) -> MatchResult:
-    game_map = content.maps[map_id]
-    setup = MatchSetup(
-        content=content,
+    return play_ai_match(
+        content,
+        home,
+        away,
         map_id=map_id,
-        home=choose_lineup(home, content.agents, game_map),
-        away=choose_lineup(away, content.agents, game_map),
-        home_controller=AiController(home, content.config),
-        away_controller=AiController(away, content.config),
+        rng=rng_for(seed, "match", match_id),
         home_starts_on=Side.ATTACK,
     )
-    return simulate_match(setup, rng_for(seed, "match", match_id))
 
 
 def flat_profile(player_id: str, rating: int = 1000) -> PlayerProfile:
