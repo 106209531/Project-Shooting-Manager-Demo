@@ -1,8 +1,8 @@
 """Build a ready-to-run ZPC Manager folder with PyInstaller and zip it.
 
     uv sync --group release
-    uv run python tools/build_release.py            # build, self-test, and zip
-    uv run python tools/build_release.py --no-zip   # leave the folder only
+    uv run --group release python tools/build_release.py            # build, test, zip
+    uv run --group release python tools/build_release.py --no-zip   # folder only
 
 The zip lands in ``dist/`` as ``zpc-manager-<version>-<platform>.zip`` and holds the
 program folder plus README, LICENSE, and THIRD_PARTY_NOTICES. The build runs the
