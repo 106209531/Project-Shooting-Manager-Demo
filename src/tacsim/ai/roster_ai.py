@@ -7,6 +7,7 @@ Fee transfers between teams exist in the rules API; AI bidding arrives in M5.
 from __future__ import annotations
 
 import contextlib
+from typing import Protocol
 
 from tacsim.core.rng import Rng
 from tacsim.management.contracts import (
@@ -29,6 +30,19 @@ PROMOTE_AVERAGE = 900
 RENEW_MAX_AGE = 29
 
 
+class Budgets(Protocol):
+    """The club budgets the roster AI must respect (``tacsim.management.finance``)."""
+
+    def allows(self, team_id: str, *, wage: int, fee: int = 0, youth: bool = False) -> bool: ...
+
+    def spend(self, team_id: str, fee: int) -> None: ...
+
+
+def youth_wage(player: PlayerRecord, rules: Rules) -> int:
+    stipend = rules.contracts.youth_stipend
+    return stipend[min(max(0, player.age - rules.ages.youth_min), len(stipend) - 1)]
+
+
 def market_wage(player: PlayerRecord) -> int:
     """Monthly wage an AI team offers (same scale as the initial world)."""
     return max(1500, (player.average - 600) * 6) // 50 * 50
@@ -48,9 +62,21 @@ def set_lineup(world: WorldState, team: TeamRecord, rules: Rules) -> None:
     team.bench = senior[rules.roster.starters :]
 
 
-def contract_decisions(world: WorldState, rng: Rng, rules: Rules) -> None:
-    """Week 40: renew valued pros, promote good academy players, let the rest expire."""
+def contract_decisions(
+    world: WorldState,
+    rng: Rng,
+    rules: Rules,
+    *,
+    skip: frozenset[str] = frozenset(),
+    budgets: Budgets | None = None,
+) -> None:
+    """Week 40: renew valued pros, promote good academy players, let the rest expire.
+
+    With ``budgets``, a renewal that raises the wage bill beyond the budget is dropped.
+    """
     for team_id in sorted(world.teams):
+        if team_id in skip:
+            continue
         team = world.teams[team_id]
         starters = set(team.roster)
         for player_id in sorted([*team.senior, *team.academy]):
@@ -70,7 +96,13 @@ def contract_decisions(world: WorldState, rng: Rng, rules: Rules) -> None:
                             rules=rules,
                         )
                 continue
-            if player.age <= RENEW_MAX_AGE and (player_id in starters or rng.randbelow(100) < 40):
+            wants = player.age <= RENEW_MAX_AGE and (
+                player_id in starters or rng.randbelow(100) < 40
+            )
+            raise_ = market_wage(player) - contract.wage
+            if wants and budgets is not None and raise_ > 0:
+                wants = budgets.allows(team_id, wage=raise_)
+            if wants:
                 renew(
                     world,
                     player_id,
@@ -104,9 +136,18 @@ def _prospects(world: WorldState, rules: Rules) -> list[PlayerRecord]:
 
 
 def fill_rosters(
-    world: WorldState, calendar: WindowCalendar, rng: Rng, rules: Rules, *, academy: bool
+    world: WorldState,
+    calendar: WindowCalendar,
+    rng: Rng,
+    rules: Rules,
+    *,
+    academy: bool,
+    skip: frozenset[str] = frozenset(),
+    budgets: Budgets | None = None,
 ) -> int:
     """Sign free agents (same region first) until every team has a full senior roster.
+
+    With ``budgets``, signings beyond the five starters must fit the wage budget.
 
     Teams pick in a seeded random order so no team always gets first choice.
     Returns the number of signings.
@@ -115,13 +156,24 @@ def fill_rosters(
     rng.shuffle(order)
     signings = 0
     for team_id in order:
+        if team_id in skip:
+            continue
         team = world.teams[team_id]
         while len(team.senior) < SENIOR_TARGET:
             pool = _free_agents(world, rules)
             local = [player for player in pool if player.region is team.region]
-            choices = local or pool
+            choices = (local or pool)[:10]
+            if budgets is not None:  # affordable players first (a club in debt goes cheap)
+                check = budgets
+                choices.sort(key=lambda p: not check.allows(team_id, wage=market_wage(p)))
             signed = False
-            for player in choices[:10]:
+            for player in choices:
+                if (
+                    budgets is not None
+                    and len(team.senior) >= rules.roster.starters
+                    and not budgets.allows(team_id, wage=market_wage(player))
+                ):
+                    continue
                 try:
                     sign_pro(
                         world,
@@ -144,6 +196,10 @@ def fill_rosters(
                 local = [p for p in _prospects(world, rules) if p.region is team.region]
                 signed = False
                 for player in local[:5]:
+                    if budgets is not None and not budgets.allows(
+                        team_id, wage=youth_wage(player, rules), youth=True
+                    ):
+                        continue
                     try:
                         sign_youth(
                             world, player.id, team_id, seasons=1, calendar=calendar, rules=rules
@@ -206,7 +262,15 @@ def valuation(player: PlayerRecord) -> int:
     return contract.wage * BID_VALUE_MONTHS
 
 
-def fee_bids(world: WorldState, calendar: WindowCalendar, rng: Rng, rules: Rules) -> int:
+def fee_bids(
+    world: WorldState,
+    calendar: WindowCalendar,
+    rng: Rng,
+    rules: Rules,
+    *,
+    skip: frozenset[str] = frozenset(),
+    budgets: Budgets | None = None,
+) -> int:
     """Each team may buy one clear upgrade from a rival in its own region per window.
 
     Sellers keep their two best starters; the fee is the release clause or valuation.
@@ -216,6 +280,8 @@ def fee_bids(world: WorldState, calendar: WindowCalendar, rng: Rng, rules: Rules
     rng.shuffle(order)
     done = 0
     for team_id in order:
+        if team_id in skip:
+            continue
         team = world.teams[team_id]
         if not team.roster:
             continue
@@ -223,7 +289,7 @@ def fee_bids(world: WorldState, calendar: WindowCalendar, rng: Rng, rules: Rules
         floor = world.players[weakest].average + BID_MIN_UPGRADE
         candidates: list[PlayerRecord] = []
         for seller in sorted(world.teams.values(), key=lambda t: t.id):
-            if seller.id == team_id or seller.region is not team.region:
+            if seller.id == team_id or seller.id in skip or seller.region is not team.region:
                 continue
             protected = set(sorted(seller.roster, key=lambda pid: -world.players[pid].average)[:2])
             for pid in seller.senior:
@@ -239,6 +305,8 @@ def fee_bids(world: WorldState, calendar: WindowCalendar, rng: Rng, rules: Rules
             fee = valuation(player)
             wage = market_wage(player)
             if team.funds < fee + wage * BID_WAGE_RESERVE_MONTHS:
+                continue
+            if budgets is not None and not budgets.allows(team_id, wage=wage, fee=fee):
                 continue
             if len(team.senior) >= rules.roster.senior_max:
                 break  # no roster room; the team keeps its squad this window
@@ -256,6 +324,8 @@ def fee_bids(world: WorldState, calendar: WindowCalendar, rng: Rng, rules: Rules
             except RuleViolationError:
                 continue
             done += 1
+            if budgets is not None:
+                budgets.spend(team_id, fee)
             set_lineup(world, team, rules)
             seller_id = player.history[-2].team_id if len(player.history) > 1 else None
             if seller_id in world.teams:

@@ -222,6 +222,11 @@ class SimConfig:
     half_length: int
     overtime_lead: int
     overtime_guard: int
+    tactical_timeouts: int  # per team per map in regulation
+    overtime_timeouts: int  # extra per team once overtime starts
+    timeout_form_per_loss: float  # match-form boost per round of the current losing streak
+    timeout_max_losses: int  # losing streak that gives the full boost
+    timeout_rounds: int  # rounds the boost lasts
     # carry-over
     shield_keep_chance: float
     pickup_chance: float
@@ -248,6 +253,7 @@ class SimConfig:
     post_plant_base_edge: float
     defender_hold_duel_edge: float
     bias_duel_weight: float
+    tactic_duel_weight: float
     opening_trait_percent: Mapping[Trait, int]
     # tactics
     attack_plans: Mapping[AttackPlan, AttackPlanConfig]

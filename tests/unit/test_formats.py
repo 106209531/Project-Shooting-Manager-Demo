@@ -15,6 +15,7 @@ from tacsim.competition.formats import (
     snake_groups,
     swiss,
 )
+from tacsim.competition.progress import SeriesLine, pool_of, stage_of, standings
 
 
 def seed_wins(pairs: list[Pairing]) -> list[Outcome]:
@@ -102,3 +103,22 @@ def test_gsl_groups() -> None:
 
 def test_snake_groups() -> None:
     assert snake_groups(teams(8), 2) == [["t01", "t04", "t05", "t08"], ["t02", "t03", "t06", "t07"]]
+
+
+def test_pools_and_standings() -> None:
+    assert pool_of("Group stage: Group A") == "Group stage: Group A"
+    assert pool_of("Group stage: Group B winners") == "Group stage: Group B"
+    assert pool_of("Playoffs: LB final") == "Playoffs"
+    assert pool_of("Upper") == ""
+    assert stage_of("Swiss stage: Swiss 1-0") == "Swiss stage"
+    lines = [
+        SeriesLine("Group A", "x", "y", "x", 2, 0),
+        SeriesLine("Group A", "y", "z", "z", 2, 1),
+        SeriesLine("Group A", "x", "z"),
+    ]
+    rows = standings(lines)
+    assert [(r.team, r.wins, r.losses, r.map_diff) for r in rows] == [
+        ("x", 1, 0, 2),
+        ("z", 1, 0, 1),
+        ("y", 0, 2, -3),
+    ]

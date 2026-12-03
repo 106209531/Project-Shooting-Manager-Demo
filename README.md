@@ -69,7 +69,7 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 **Team management**
 - Build a roster of 5 starters, substitutes, and (post-MVP) coaching staff
 - Set a team strategy: playstyle, preferred maps, default agent compositions
-- Manage training focus per week
+- Set each player's weekly training plan (attributes, practice / rest / stream)
 - Handle player morale, form, and personalities
 
 **Players and agents**
@@ -306,8 +306,12 @@ Weapons (6 classes priced like Valorant, original names) live in `data/weapons.j
 
 ### Team Finance
 
-**Income**: league payouts, prize money, sponsors (base plus performance clauses), merchandise, transfer fees.
-**Expenses**: player wages, staff wages, facilities, travel, transfer fees, buyouts.
+**Income**: the regional league's yearly subsidy (scaled by league reputation), monthly support for small clubs, half the ticket takings of every regional series, player streams, prize money for the top places, a bonus for qualifying for an international event, sponsors (35 brands in tiers D to S, up to 5 at once; brands make offers and the manager can ask them), advertising shoots, merchandise from fans, international event collections, transfer fees.
+**Expenses**: player wages, academy stipends, operations, travel to international events, transfer fees, buyouts.
+
+**Budgets**: the board gives a season pool split into wages, transfers, and academy; the manager re-splits it by dragging the budget bar on the Finances page. AI clubs obey the same budgets. Details: `docs/management.md` section 7.
+
+**Controls**: Space continues day by day until something needs you (N: one day, M: to your next match), Q/E or 1-9 and 0 switch pages (the first ten), [ and ] switch lists, Esc goes back, ? shows every shortcut. On match day Space plays the next round or half, and D hands the match to your head coach (or takes it back).
 
 Rules:
 - Budget is reviewed monthly; running a deficit lowers board confidence.
@@ -323,7 +327,7 @@ Rules:
 
 ### Training, Form, and Morale
 
-- **Training focus** (weekly): mechanics, tactics, agent mastery, map practice, teamwork, rest.
+- **Training plan** (per player, weekly): up to three attributes to work on, and a practice / rest / stream split that adds up to 100, set by dragging a bar. Practice drives growth, rest clears fatigue, streaming earns money and fans.
 - **Form** moves with recent results and individual performance.
 - **Morale** responds to playing time, wages, team results, and team chemistry.
 - **Chemistry** grows with time together and shared practice, and affects communication-based bonuses.
@@ -449,6 +453,30 @@ uv run python tools/career_sim.py       # 20-season career: checks the world sta
 `tools/sim_match.py --count 500` gives a quick aggregate; `tools/balance_sim.py` runs the full balance report (about 20 seconds on a multi-core machine). **First milestone for a new contributor:** run the tests and the data validator, then read `docs/formulas.md`.
 
 ---
+
+## How to Play
+
+```bash
+uv run tacsim
+```
+
+1. **Start:** pick a team from the table, set a world seed, and press *Start career*. You can also load `saves/career.json`.
+2. **Hub (weekly):** press `n` to play the next week and `s` to save. The tabs are:
+   - **Home:** this week at a glance: next match, recent results, regional standings, a to-do list, club money, squad condition, the next two weeks, and the latest news.
+   - **Inbox:** messages from your staff, the board, and the league, in a mail-client layout: folders, message list, reading pane.
+   - **Schedule:** a month calendar with every day: events, match days and results, transfer windows, wage days, and season dates. A season is a calendar year (week 1 starts on 1 January); [ and ] change the month.
+   - **Club:** the best of any club (standing, trophies, best players, staff, sponsors, playstyle, recent series) and its squad. Pick a club in the selector, or press Enter on a team in Competitions.
+   - **Squad:** choose your five starters (*Start / bench*) and promote academy players.
+   - **Training:** each player's plan: attributes to work on and the practice / rest / stream bar; presets for the whole squad.
+   - **Development:** your coaches' monthly report: every player's change in control, judgment, and mental attributes since last month, with each coach's notes.
+   - **Staff:** your head coach, coaches, analyst, and scouts (ten skills each, 0 to 100); change roles, release, or hire from the staff market.
+   - **Market:** free agents, prospects, and players at other teams. Ratings of players you have not scouted are ranges 10 points wide (±5); *Send scout* narrows them. You can sign, sign to the academy, or bid, yourself or with *Scout negotiates* (a good negotiator gets a lower price, a weak one pays more or the talks collapse).
+   - **Contracts:** renew or release your players.
+   - **Circuit:** your region's Circuit Points table and recent results.
+3. **Matches:** when your team has a series, the match screen opens. First comes your analyst's report on the opponent (none without an analyst), then the veto, then the side choice when it is yours. Press *Delegate to head coach* (D) at any time to let your head coach make every choice; their picks are shown one by one. Each map can be played in two ways, and you can switch between them before any round:
+   - **Per round:** before every round, choose the buy, the attack plan or defense setup, and whether to use ultimates. Buys and ultimates left on *Standard* follow the standard economy rules; nothing is decided by the AI.
+   - **Per half:** set a half plan (plan, setup, buy policy, ultimate policy), then press *Play half*.
+   - *Simulate to the end of the map* finishes the map with the current half plan.
 
 ## Data Schemas
 

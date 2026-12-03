@@ -151,7 +151,7 @@ Potential then changes over time (§5.2).
 
 ### 5.1 Growth, decline, form
 
-- **Growth:** each week a player gets training points by the team's focus. Growth slows as the average core rating nears **current potential** (§5.2) and stops at it.
+- **Growth:** each week a player gets training points by their training plan (§5.4). Growth slows as the average core rating nears **current potential** (§5.2) and stops at it.
 - **Age curve (esports):**
   - grows fastest from 16 to 20;
   - peaks from 21 to 25;
@@ -159,6 +159,18 @@ Potential then changes over time (§5.2).
   - declines faster from 29.
 - **Form:** after each map, `form += rate × (performance − expected)`, where `rate` is higher when `mentality` is low. Form drifts 20% toward 0 each week.
 - **Rating changes:** rounded to hundredths, ties to even (formulas.md §1).
+
+### 5.4 Training plans (owner, M6)
+
+Every player (senior or academy) has a weekly plan, set on the Training page. Players without a plan, including every AI player, follow the default (`rules.training`: 75 practice, 25 rest, 0 stream), which gives exactly the normal growth and recovery.
+
+- **Attributes to work on:** up to `max_focus_attributes` (3). Chosen attributes grow `focus_bonus_percent` (50%) faster; while any are chosen, the others grow at `unfocused_growth_percent` (80%). None chosen = balanced.
+- **Practice, rest, stream:** three shares that always add up to 100, set by dragging two handles on a bar (or with the arrow keys, in steps of 5).
+  - Practice scales all growth: practice / 75 (100 practice = 133%, 30 practice = 40%). Practice above 75 adds `practice_fatigue_per_10` fatigue per 10 points each week.
+  - Rest scales weekly fatigue recovery: 10 × rest / 25 (0 rest = no recovery). Rest of `rest_morale_threshold` (50) or more adds +1 morale a week.
+  - Stream pays the club (300 + 2 per 1,000 club fans) × stream% a week per player and brings stream × 2 fans a week (ledger line "Player streams").
+- **Presets:** balanced, mechanics, tactics, teamwork, recovery (30/70/0), content creator (55/20/25), in `rules.training.presets`. A preset loads into the editor; *Save plan* keeps it for one player, *Save for whole squad* for everyone.
+- Plans stay with the team: a player who leaves loses their plan. Saves from version 2 turn the old team-wide focus into the same plan for every player of that team.
 
 ### 5.2 Dynamic potential (owner)
 
@@ -222,3 +234,101 @@ The first version required every region to stay within ±0.50 every season. That
 | 2026-12-02 | No wage or financial rules in v0.1 |
 | 2026-12-02 | M4 builds the mutable world state; writing save files stays in M5 |
 | 2026-12-02 | The academy cap of 6 also prevents AI or player hoarding of prospects |
+
+## 7. Club finances (M6, owner-approved)
+
+Inspired by the finance systems of current esports management games and adapted to the ZPC. All numbers are in `data/rules.json` (`finance`). A month is one 4-week wage period.
+
+**Income**
+- **League subsidy (week 1):** each regional league pays every one of its teams `league_subsidy_per_team` × (50 + league reputation)% at the start of the year.
+- **Small-club support:** monthly, by club reputation (30 or less, 50 or less, 70 or less).
+- **Ticket sales:** at every regional series the announced attendance is `attendance_base` + `attendance_per_thousand_fans` per 1,000 fans of both teams, varied by up to ±`attendance_noise_percent` (seeded) and capped at `arena_capacity`. The ticket price is (`ticket_price_base_hundredths` + average reputation of both teams × `ticket_price_per_reputation_hundredths`) / 100. The takings (attendance × price) are split equally between the two teams after the series, and the manager's inbox shows the attendance, price, and share.
+- **Player streams:** from the training plans (§5.4).
+- **Prize money:** every event pays at least its top five places (`prize.split_percent` in `data/tournaments.json`; shown in the Competitions final standings).
+- **Qualification bonus:** reaching any international event pays `qualification_bonus` for that event at once (plus travel costs and the event collection).
+- **Sponsors:** 35 brands in five tiers, D (smallest) to S (biggest), seven per tier (`data/sponsors.json`). Up to `sponsor_slots` (5) at once. A brand pays its base × `sponsor_value_percent` × (50 + club reputation)%. Placement clauses pay a bonus for finishing at or above the threshold; reputation clauses pay monthly while the club's reputation stays at the threshold.
+- **Asking for a sponsorship:** the manager can ask any brand on the Finances page (Sponsors tab). The chance is `request_base_percent` + (club reputation - brand minimum) × `request_per_reputation_point` - tier steps above D × `request_tier_step_percent`, kept between 5% and 90%. A yes starts the contract at once; a no blocks that brand for `request_cooldown_weeks`. At most `requests_per_month` asks a month.
+- **Sponsor offers:** brands still approach clubs with a free slot. AI clubs accept at once; the manager answers within `sponsor_offer_weeks`.
+- **Advertising shoots:** each month, each sponsor may ask for a starter. A one-day shoot pays 40% of one month of that sponsor and costs 8 fatigue. A campaign pays one month, costs 20 fatigue, and brings 6,000 fans. AI clubs take the one-day shoot unless the player's fatigue is over 50.
+- **Merchandise:** fans / 1,000 × `merch_per_thousand_fans` per month.
+- **Event collections:** a club at an international event sells its collection for 12 months: base + fans-based royalty per month.
+
+**League reputation:** each regional league has a reputation (start values in `league_reputation_start`). After every international event, each region scores points for its teams' places (`league_reputation_by_place`); regions above the average gain the difference and regions below lose it (kept between 10 and 100). Each new season, every league drifts 10% back toward 50. A better league pays a bigger subsidy to all of its teams.
+
+**Expenses:** wages and stipends (as before), operations (base + per reputation point; cut to 60% while the club is in debt), and travel to each international event.
+
+**Fans:** start at reputation × 2,000. +500 per series won, -150 per series lost, plus placement gains (doubled at international events). 1.2% leave every month.
+
+**Ledger:** every line is recorded per month and per season. Anything else that moves funds (transfer fees, compensation, payouts) is booked as "Transfers and other" when the month closes, so the ledger always adds up to the change in funds.
+
+**Budgets (set by the board at season start)**
+- The board gives a season pool, split into wages per month, transfers for the season, and academy per month. Wages and academy count 13 times in the pool (one per month).
+- Starting split: wages = the largest of a floor, 75% of recurring income, and current pro wages + 25% headroom (no headroom while in debt); transfers = 60% of funds; academy = a fixed amount (at least the current stipends).
+- The manager re-splits the pool by dragging two handles on the budget bar (or with the arrow keys). The total never changes; no budget can go below what it already pays (current wages and stipends, fees already spent).
+- Signings, promotions, raises in renewals, and fees must fit the budgets. AI clubs follow the same budgets: beyond five starters, signings must fit the wage budget; renewals that break it are dropped; clubs short of money sign cheaper players first.
+
+**Finance director notes** (Finances page and inbox): wages over 80% of recurring income, cash under 3 months of costs, or the club in debt.
+
+**Estimates:** club value = squad value + fans × 2 + funds. Runway = funds / monthly recurring deficit; one-off items are left out.
+
+Board confidence and firing remain an M7 item.
+
+## 8. Staff (M6, owner request)
+
+All numbers are in `data/rules.json` (`staff`). Every staff member has the same ten skills, from 0 to 100, and works in one role; the role decides which skills count. A member can be moved to another role at any time if that role has a free slot.
+
+| Role | Slots | Skills used |
+|---|---|---|
+| Head coach | 1 | Veto/Pick, Tactics, Feedback |
+| Coach | 3 | Control Coaching, Judgment Coaching, Mental Coaching |
+| Analyst | 1 | Power Analysis |
+| Scout | 2 | Negotiation, Ability Analysis, Potential Analysis |
+
+**Clubs and the market.** Every club starts with a head coach, two coaches, an analyst, and a scout, better at bigger clubs (role skills around 20 + reputation / 2). 40 staff start without a club and 12 new ones arrive every season; staff retire at 65. The wage is 300 + 10 per point of role rating a month, rounded to 50 (ledger line "Staff wages"); staff wages sit outside the board's budgets, but funds must cover three months of a new wage. Releasing a member pays three months of wages. AI clubs fill empty roles (up to the starting numbers) with the best free staff they can afford at week 1.
+
+### 8.1 Coaches and the three kinds of attribute
+
+Player attributes are split into three groups, one per coaching skill:
+- **Control:** aim, reflexes, clutch (Control Coaching)
+- **Judgment:** game sense, positioning, utility (Judgment Coaching)
+- **Mental:** communication, mentality, consistency (Mental Coaching)
+
+In each group the best coach adds skill × 30 / 100 percent to weekly growth, and every other coach adds 25% of their own bonus, capped at 45%. Coaches never slow age decline. The coaches also write the **Development hub** report: at every month close (wage day) each player's change by group, average, and potential since the month before, plus each coach's notes on the players who moved most in their own group. A club with no coach gets no report.
+
+### 8.2 Head coach: delegated match decisions
+
+The manager can hand the match to the head coach at any point of a series (`d`). The plain AI no longer decides anything for the manager: without a head coach every choice is the manager's. The head coach's picks are shown one by one on the screen (fast-forwarded, not skipped).
+- **Veto/Pick:** map veto noise is 60 + (100 - skill) × 30 added to each map preference; agent picks get up to (100 - skill) × 6 mastery points of noise.
+- **Tactics:** each plan or setup is scored against the coach's belief about the opponent with the tactic matrix; weights are the team's habits × (1 + Tactics × 1000 × score / 10^6), so a coach at 0 follows the habits and a coach at 100 nearly always picks the best counter.
+- **Feedback:** the belief mixes the analyst's report with what the opponent did in the last 6 rounds of the map, trusted Feedback%. A delegated coach calls a timeout after 5 - Feedback / 25 rounds lost in a row.
+- **Belief before the map** comes from the analyst: the opponent's real habits with up to ±25 × (100 - Power Analysis) / 100 percent error each. Without an analyst the coach assumes every option is equally likely.
+
+AI clubs use their own head coach and analyst the same way; a club without a head coach plays as if every skill were 0. On equal teams a head coach at 100 with a perfect analyst beats a club with no coach about 59% of the time (Bo1).
+
+### 8.3 Analyst: the opponent report
+
+Without an analyst the manager knows nothing about the next opponent (no report, no expected agents). With one, the report shows the opponent's starters with rating ranges at knowledge Power Analysis × 80%, their agents, their current form, morale, and fatigue (each off by up to 30 × (100 - Power) / 100), their tactical habits (with the same error the head coach gets), map edges, recent series, placements, and the manager's own starters' condition. The Home page shows the next opponent from the same report.
+
+### 8.4 Scouts: hidden ratings, reports, negotiation
+
+**Hidden ratings.** The manager sees their own players exactly. Every other player's attributes, average, and potential are a range 10.00 wide (±5) that always contains the true value; the true value's position inside the range is fixed per player, so looking twice does not help.
+
+**Scouting a player** (Transfers page, *Send scout*) takes 2 weeks. The scout comes back with ability knowledge ≈ Ability Analysis and potential knowledge ≈ Potential Analysis (±10, kept at or below 99; a scout at 100 always gets the exact numbers). The range width shrinks to 10.00 × (100 - knowledge)%. Knowledge only goes up.
+
+**Negotiation** (Transfers page, *Scout negotiates*): the club's best negotiator talks for the manager. The price is the asking wage or fee × (1 + (50 - Negotiation) × 0.3% ± 5%): a scout at 100 saves about 15%, a scout at 0 pays about 15% more. Below Negotiation 60 the talks can collapse ((60 - skill) × 0.6% chance), and the player will not talk again for 4 weeks. The deal goes through only at or below the manager's limit. Without a scout, a free agent accepts any wage at or above what they ask, but the manager only sees an estimate of that from the scouted range.
+
+## 9. Days, Continue, and the inbox (M6, owner request)
+
+**Days.** The career still simulates a week at a time, but the manager plays it day by day. Each week has seven days (week 1 starts on 1 January):
+- **Day 1** opens the week: AI transfers and roster fills, the league subsidy in week 1, and the start of an event.
+- **Day 6 (match day)** plays the week's series; the manager's open on the match screen.
+- **Day 7** closes the week: training and condition, scouting reports, streams, wages and the month close every 4 weeks, contract decisions, season close, youth intake, and the move to the next week.
+
+Playing seven days gives exactly the same world as playing the week in one go (tested).
+
+**Continue** (Space) plays day after day and stops when a new inbox message arrives, when it is match day (before the match), after a match, or when Space is pressed again; it never plays more than 400 days at once. N plays one day; M plays until the next match. The top bar shows the date and the number of unread messages.
+
+**Inbox.** Every piece of news is a message with a sender, subject, body, folder, and date, laid out like a desktop mail client: folders with unread counts (Inbox, Unread, Matches, Competitions, Transfers, Scouting, Finances, Staff, Development, Club), the message list (unread in bold), and a reading pane. Opening a message marks it read; messages can be marked unread or deleted. Scouting reports come from the scout, the monthly development report from a coach, match results list the maps. A result the manager just watched does not stop Continue. The inbox keeps the latest 400 messages and is saved with the career.
+
+**Screen size.** Pages are laid out for a terminal at least 150 columns wide: no table scrolls sideways (wide tables cut their widest columns, and long pages are split into sub-pages: Finances, Staff, Competitions).
+

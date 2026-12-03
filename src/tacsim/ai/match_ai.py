@@ -51,11 +51,51 @@ def choose_lineup(team: TeamProfile, agents: Mapping[str, Agent], game_map: Game
         assigned[player.id] = choice
         taken.add(choice)
 
+    return lineup_from(team, agents, assigned)
+
+
+def lineup_from(
+    team: TeamProfile, agents: Mapping[str, Agent], assigned: Mapping[str, str]
+) -> Lineup:
+    """A lineup from an explicit player -> agent assignment (the manager's picks).
+
+    Every starter needs a known agent and no agent may be used twice.
+    """
+    ids = [player.id for player in team.players]
+    if sorted(assigned) != sorted(ids):
+        raise ValueError("assign exactly one agent to every starter")
+    chosen = [assigned[pid] for pid in ids]
+    unknown = [agent_id for agent_id in chosen if agent_id not in agents]
+    if unknown:
+        raise ValueError(f"unknown agent {unknown[0]}")
+    if len(set(chosen)) != len(chosen):
+        raise ValueError("each agent can only be picked once")
     snipers = [
         player for player in team.players if agents[assigned[player.id]].role in SNIPER_ROLES
     ]
     sniper = max(snipers, key=lambda item: (item.ratings["aim"], item.id), default=None)
-    return Lineup(team=team, agents=assigned, sniper_id=sniper.id if sniper else None)
+    return Lineup(team=team, agents=dict(assigned), sniper_id=sniper.id if sniper else None)
+
+
+def attack_plan_weights(team: TeamProfile) -> dict[AttackPlan, int]:
+    """How often the AI picks each attack plan (relative weights)."""
+    return {
+        AttackPlan.RUSH: 10 + round(team.aggression * 40 + team.tempo * 30),
+        AttackPlan.DEFAULT: 50,
+        AttackPlan.SPLIT: 30,
+        AttackPlan.SLOW: 10 + round((1 - team.tempo) * 50),
+        AttackPlan.FAKE: 10 + round(team.utility_reliance * 30),
+    }
+
+
+def defense_setup_weights(team: TeamProfile) -> dict[DefenseSetup, int]:
+    """How often the AI picks each defense setup (relative weights)."""
+    return {
+        DefenseSetup.STACK: 15 + round((1 - team.aggression) * 30),
+        DefenseSetup.BALANCED: 50,
+        DefenseSetup.AGGRESSIVE: 10 + round(team.aggression * 50),
+        DefenseSetup.RETAKE: 10 + round(team.utility_reliance * 30),
+    }
 
 
 def random_lineup(team: TeamProfile, agents: Mapping[str, Agent], rng: Rng) -> Lineup:
@@ -89,25 +129,12 @@ class AiController:
         return BuyStrategy.HALF
 
     def attack_plan(self, view: RoundView, rng: Rng) -> AttackPlan:
-        team = self.team
-        weights = {
-            AttackPlan.RUSH: 10 + round(team.aggression * 40 + team.tempo * 30),
-            AttackPlan.DEFAULT: 50,
-            AttackPlan.SPLIT: 30,
-            AttackPlan.SLOW: 10 + round((1 - team.tempo) * 50),
-            AttackPlan.FAKE: 10 + round(team.utility_reliance * 30),
-        }
+        weights = attack_plan_weights(self.team)
         plans = list(AttackPlan)
         return plans[rng.weighted_index([weights[plan] for plan in plans])]
 
     def defense_setup(self, view: RoundView, rng: Rng) -> DefenseSetup:
-        team = self.team
-        weights = {
-            DefenseSetup.STACK: 15 + round((1 - team.aggression) * 30),
-            DefenseSetup.BALANCED: 50,
-            DefenseSetup.AGGRESSIVE: 10 + round(team.aggression * 50),
-            DefenseSetup.RETAKE: 10 + round(team.utility_reliance * 30),
-        }
+        weights = defense_setup_weights(self.team)
         setups = list(DefenseSetup)
         return setups[rng.weighted_index([weights[setup] for setup in setups])]
 

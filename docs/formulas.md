@@ -52,6 +52,8 @@ Values marked *(Valorant)* follow the current competitive ruleset. They were che
 | Draws | Rounds cannot be drawn |
 | Tactical timeouts | 2 per team per map *(tune; check the current official pro rulebook)* |
 
+**Tactical timeouts (M6).** Each team has `tactical_timeouts` = 2 per map, plus `overtime_timeouts` = 1 once overtime starts. A timeout is called before a round. It gives every player of that team `timeout_form_per_loss` × min(losing streak, `timeout_max_losses`) extra match form (0.15 per lost round, up to 0.45) for `timeout_rounds` = 2 rounds, so it only helps when the team is on a losing streak. It draws no random numbers. Only one timeout can be in effect at a time. In v0.1 only the human manager calls timeouts; AI teams never do (so AI-only matches and the golden tests are unchanged).
+
 **Technical safety guard.** Overtime has no game-rule cap, but a hard limit of `max_overtime_rounds_guard` = 60 *(tune)* exists only so that property tests can prove every match terminates. Reaching it is logged as an error.
 
 **Map veto (pro-standard)**
@@ -300,7 +302,7 @@ Default `k` = 2.0 *(tune)*. With this value, a skill gap of 0.2 (about 2 rating 
 **Steps**
 
 1. **BUY_PHASE.** Each team picks a buy strategy. Players buy weapons, shields, and abilities (section 5).
-2. **TACTIC_SELECT.** Attackers pick a plan (`rush`, `default`, `split`, `slow`, `fake`). Defenders pick a setup (`stack`, `balanced`, `aggressive`, `retake`). `tactic_matrix[plan][setup]` gives an `execute_edge` value, and each plan and setup sets role weights for who takes engagements.
+2. **TACTIC_SELECT.** Attackers pick a plan (`rush`, `default`, `split`, `slow`, `fake`). Defenders pick a setup (`stack`, `balanced`, `aggressive`, `retake`). `tactic_matrix[plan][setup]` gives an `execute_edge` value, and each plan and setup sets role weights for who takes engagements. The same matrix value, minus the matrix's mean and times `tactic_duel_weight` (2.0), is added to the attackers' `duel_edge` before activation, so a plan that counters the setup also wins more of the early fights. Centring keeps the attacker round share unchanged on average; only the counter matters.
 3. **OPENING_CONTACT.** One attacker and one defender are drawn by `engage_weight = role_weight * trait_multiplier * tactic_role_weight`. They fight an `opening` engagement, which costs opening time.
 4. **MID_ROUND loop.** After every kill:
    1. **End check.** Apply the win conditions in section 3.

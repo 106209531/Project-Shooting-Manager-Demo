@@ -29,22 +29,17 @@ class ContractType(StrEnum):
     PRO = "pro"
 
 
-class TrainingFocus(StrEnum):
-    BALANCED = "balanced"
-    MECHANICS = "mechanics"
-    TACTICS = "tactics"
-    TEAMWORK = "teamwork"
-    REST = "rest"
+@dataclass(frozen=True, slots=True)
+class TrainingPlan:
+    """A player's weekly schedule: chosen attributes and shares that add up to 100.
 
+    Players without a plan follow the default in ``rules.training``.
+    """
 
-#: Attributes that each training focus improves faster.
-FOCUS_ATTRIBUTES: dict[TrainingFocus, tuple[str, ...]] = {
-    TrainingFocus.BALANCED: (),
-    TrainingFocus.MECHANICS: ("aim", "reflexes", "clutch"),
-    TrainingFocus.TACTICS: ("game_sense", "positioning", "utility"),
-    TrainingFocus.TEAMWORK: ("communication", "mentality", "consistency"),
-    TrainingFocus.REST: (),
-}
+    attributes: tuple[str, ...]
+    practice: int
+    rest: int
+    stream: int
 
 
 @dataclass(slots=True)
@@ -126,7 +121,7 @@ class TeamRecord:
     aggression: float = 0.5
     tempo: float = 0.5
     utility_reliance: float = 0.5
-    training_focus: TrainingFocus = TrainingFocus.BALANCED
+    training: dict[str, TrainingPlan] = field(default_factory=dict[str, TrainingPlan])
 
     @property
     def senior(self) -> list[str]:

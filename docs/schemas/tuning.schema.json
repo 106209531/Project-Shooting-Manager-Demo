@@ -390,6 +390,11 @@
           "title": "Overtime Lead",
           "type": "integer"
         },
+        "overtime_timeouts": {
+          "minimum": 0,
+          "title": "Overtime Timeouts",
+          "type": "integer"
+        },
         "rounds_to_win": {
           "exclusiveMinimum": 0,
           "title": "Rounds To Win",
@@ -399,6 +404,21 @@
           "minimum": 0,
           "title": "Tactical Timeouts",
           "type": "integer"
+        },
+        "timeout_form_per_loss": {
+          "minimum": 0.0,
+          "title": "Timeout Form Per Loss",
+          "type": "number"
+        },
+        "timeout_max_losses": {
+          "exclusiveMinimum": 0,
+          "title": "Timeout Max Losses",
+          "type": "integer"
+        },
+        "timeout_rounds": {
+          "exclusiveMinimum": 0,
+          "title": "Timeout Rounds",
+          "type": "integer"
         }
       },
       "required": [
@@ -406,7 +426,11 @@
         "half_length",
         "overtime_lead",
         "max_overtime_rounds_guard",
-        "tactical_timeouts"
+        "tactical_timeouts",
+        "overtime_timeouts",
+        "timeout_form_per_loss",
+        "timeout_max_losses",
+        "timeout_rounds"
       ],
       "title": "MatchTuning",
       "type": "object"
@@ -545,6 +569,11 @@
           "title": "Retake Delay S",
           "type": "array"
         },
+        "tactic_duel_weight": {
+          "minimum": 0.0,
+          "title": "Tactic Duel Weight",
+          "type": "number"
+        },
         "trade_base_chance": {
           "title": "Trade Base Chance",
           "type": "number"
@@ -581,6 +610,7 @@
         "post_plant_base_edge",
         "defender_hold_duel_edge",
         "bias_duel_weight",
+        "tactic_duel_weight",
         "opening_trait_percent"
       ],
       "title": "RoundFlowTuning",

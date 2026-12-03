@@ -113,8 +113,6 @@ class DevelopmentRules(BaseModel):
     headroom_full: PositiveInt
     decline_heavy: list[AttributeName]
     decline_light: list[AttributeName]
-    focus_bonus_percent: Percent
-    rest_growth_percent: Percent
     mastery_per_map: NonNegativeInt
 
     @model_validator(mode="after")
@@ -151,7 +149,184 @@ class ConditionRules(BaseModel):
     morale_rest_point: Percent
     fatigue_per_map: NonNegativeInt
     fatigue_weekly_recovery: NonNegativeInt
-    fatigue_rest_recovery: NonNegativeInt
+
+
+class FinanceRules(BaseModel):
+    """Club finances (docs/management.md section 9). Money is in funds; months are the
+    4-week wage periods."""
+
+    model_config = STRICT_CONFIG
+    league_subsidy_per_team: NonNegativeInt  # week 1, per team, at league reputation 50
+    league_reputation_start: dict[
+        Annotated[str, Field(pattern=r"^(NR|EA|SS|WF)$")], Annotated[int, Field(ge=0, le=100)]
+    ]
+    league_reputation_by_place: list[tuple[PositiveInt, NonNegativeInt]]
+    league_reputation_reversion_percent: Percent  # yearly pull back toward 50
+    league_reputation_min: Annotated[int, Field(ge=0, le=100)]
+    league_reputation_max: Annotated[int, Field(ge=0, le=100)]
+    stipend_support_bands: list[tuple[Annotated[int, Field(ge=0, le=100)], NonNegativeInt]]
+    operations_base: NonNegativeInt  # per month
+    operations_per_reputation: NonNegativeInt  # per month per reputation point
+    debt_operations_percent: Percent  # operations cost while the club is in debt
+    travel_per_international_event: NonNegativeInt
+    qualification_bonus: dict[Annotated[str, Field(pattern=r"^tr_[a-z0-9_]+$")], NonNegativeInt]
+    attendance_base: NonNegativeInt  # spectators at every regional series
+    attendance_per_thousand_fans: NonNegativeInt  # + per 1,000 fans of both teams
+    arena_capacity: PositiveInt
+    attendance_noise_percent: Percent  # announced crowd varies by up to this much
+    ticket_price_base_hundredths: NonNegativeInt  # 80 means 0.80 funds a ticket
+    ticket_price_per_reputation_hundredths: NonNegativeInt  # x average reputation
+    fans_per_reputation: NonNegativeInt  # starting fans
+    fans_per_series_win: int
+    fans_per_series_loss: int
+    fans_by_place: list[tuple[PositiveInt, NonNegativeInt]]  # (place or better, fans)
+    fans_international_percent: NonNegativeInt
+    fans_monthly_decay_permille: Annotated[int, Field(ge=0, le=1000)]
+    merch_per_thousand_fans: NonNegativeInt  # per month
+    sponsor_slots: PositiveInt
+    sponsor_value_percent: Annotated[int, Field(ge=0, le=500)]
+    sponsor_offer_chance_percent: Percent  # per month, per free slot
+    sponsor_offer_weeks: PositiveInt  # an offer to the manager expires after this
+    request_base_percent: Percent  # chance a brand says yes at its minimum reputation
+    request_per_reputation_point: NonNegativeInt  # + per point above the minimum
+    request_tier_step_percent: NonNegativeInt  # - per tier above D
+    request_min_percent: Percent
+    request_max_percent: Percent
+    request_cooldown_weeks: PositiveInt  # after a refusal, before asking that brand again
+    requests_per_month: PositiveInt
+    shoot_chance_percent: Percent  # per month, per sponsor
+    shoot_day_percent: Annotated[int, Field(ge=0, le=500)]
+    shoot_day_fatigue: NonNegativeInt
+    shoot_campaign_percent: Annotated[int, Field(ge=0, le=500)]
+    shoot_campaign_fatigue: NonNegativeInt
+    shoot_campaign_fans: NonNegativeInt
+    collection_months: PositiveInt
+    collection_base: NonNegativeInt
+    collection_per_thousand_fans: NonNegativeInt
+    wage_budget_percent: Annotated[int, Field(ge=0, le=200)]
+    wage_budget_floor: NonNegativeInt
+    wage_budget_headroom_percent: Annotated[int, Field(ge=0, le=200)]  # over current wages
+    transfer_budget_percent: Percent
+    academy_budget: NonNegativeInt
+    reserve_months_warning: NonNegativeInt
+    wage_income_warning_percent: Annotated[int, Field(ge=0, le=200)]
+    club_value_per_fan: NonNegativeInt
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        _ascending_bands("finance.stipend_support_bands", self.stipend_support_bands)
+        _ascending_bands("finance.fans_by_place", self.fans_by_place)
+        _ascending_bands("finance.league_reputation_by_place", self.league_reputation_by_place)
+        if sorted(self.league_reputation_start) != ["EA", "NR", "SS", "WF"]:
+            raise ValueError("finance.league_reputation_start needs every region")
+        if not self.league_reputation_min <= self.league_reputation_max:
+            raise ValueError("finance: league_reputation_min must not exceed the max")
+        if not self.request_min_percent <= self.request_max_percent:
+            raise ValueError("finance: request_min_percent must not exceed the max")
+        return self
+
+
+class TrainingPreset(BaseModel):
+    model_config = STRICT_CONFIG
+    name: Annotated[str, Field(pattern=r"^[a-z_]+$")]
+    attributes: list[AttributeName]
+    practice: Percent
+    rest: Percent
+    stream: Percent
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if self.practice + self.rest + self.stream != 100:
+            raise ValueError(f"training preset {self.name}: shares must add up to 100")
+        if len(set(self.attributes)) != len(self.attributes):
+            raise ValueError(f"training preset {self.name}: repeated attribute")
+        return self
+
+
+class TrainingRules(BaseModel):
+    model_config = STRICT_CONFIG
+    default_practice: Percent
+    default_rest: Percent
+    default_stream: Percent
+    max_focus_attributes: PositiveInt
+    focus_bonus_percent: Annotated[int, Field(ge=0, le=500)]  # extra growth, chosen attributes
+    unfocused_growth_percent: Percent  # growth of the others while some are chosen
+    practice_fatigue_per_10: NonNegativeInt  # weekly fatigue per 10 practice above default
+    rest_morale_threshold: Percent  # rest share that gives +1 morale a week
+    stream_income_base: NonNegativeInt  # weekly, per player at 100% stream
+    stream_income_per_thousand_fans: NonNegativeInt
+    stream_fans_per_point: NonNegativeInt  # weekly fans per stream point per player
+    presets: list[TrainingPreset]
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if self.default_practice + self.default_rest + self.default_stream != 100:
+            raise ValueError("training: default shares must add up to 100")
+        if self.default_practice == 0 or self.default_rest == 0:
+            raise ValueError("training: default practice and rest must be above 0")
+        names = [preset.name for preset in self.presets]
+        if not names or len(set(names)) != len(names):
+            raise ValueError("training: presets need unique names")
+        for preset in self.presets:
+            if len(preset.attributes) > self.max_focus_attributes:
+                raise ValueError(f"training preset {preset.name}: too many attributes")
+        return self
+
+
+RoleName = Annotated[str, Field(pattern=r"^(head_coach|coach|analyst|scout)$")]
+
+
+class StaffRules(BaseModel):
+    model_config = STRICT_CONFIG
+    slots: dict[RoleName, NonNegativeInt]  # most staff a club may have in each role
+    start_roles: dict[RoleName, NonNegativeInt]  # staff every club starts with
+    free_pool: NonNegativeInt  # staff without a club at the start
+    yearly_newcomers: NonNegativeInt  # new free staff each season
+    age_min: PositiveInt
+    age_max: PositiveInt
+    retire_age: PositiveInt
+    main_skill_base: Percent  # mean of a club's staff in their role, plus...
+    main_skill_per_reputation_percent: Percent  # ...this share of the club's reputation
+    free_main_skill_mean: Percent
+    skill_stddev: NonNegativeInt
+    other_skill_gap: NonNegativeInt  # skills outside the role are this much lower
+    wage_base: NonNegativeInt  # per month
+    wage_per_point: NonNegativeInt  # per month per point of role rating
+    severance_months: NonNegativeInt  # paid when the club releases a staff member
+    hire_reserve_months: NonNegativeInt  # funds must cover this many months of the wage
+    coach_bonus_at_100: Percent  # extra growth in a group from a coach with skill 100
+    assistant_percent: Percent  # each further coach adds this share of their bonus
+    coach_bonus_cap: Percent
+    scout_weeks: PositiveInt  # length of a scouting mission
+    scout_noise: Percent  # knowledge from a mission varies by up to this much
+    base_knowledge: Percent  # knowledge of unscouted players (0 = ±5.00 ranges)
+    unknown_width: PositiveInt  # range width in hundredths at knowledge 0
+    analyst_knowledge_percent: Percent  # opponent knowledge = power analysis x this
+    analyst_habit_noise_at_0: Percent  # error in reported habits at power analysis 0
+    analyst_condition_noise_at_0: Percent  # error in reported form/morale/fatigue
+    negotiation_markup_per_point_hundredths: NonNegativeInt  # (50 - skill) x this
+    negotiation_noise_percent: Percent
+    negotiation_fail_below: Percent  # talks can collapse below this negotiation skill
+    negotiation_fail_per_point_hundredths: NonNegativeInt
+    talks_blocked_weeks: NonNegativeInt
+    veto_noise_per_point: NonNegativeInt  # extra veto noise per missing veto/pick point
+    lineup_noise_per_point: NonNegativeInt  # agent pick noise per missing veto/pick point
+    tactics_sharpness_per_point: NonNegativeInt  # how strongly tactics follow the best plan
+    feedback_memory_rounds: PositiveInt  # rounds of the opponent the head coach reads
+    timeout_after_losses_at_0: PositiveInt  # losses in a row before a delegated timeout
+    timeout_feedback_step: PositiveInt  # one loss fewer per this many feedback points
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        roles = ["analyst", "coach", "head_coach", "scout"]
+        if sorted(self.slots) != roles or sorted(self.start_roles) != roles:
+            raise ValueError("staff: slots and start_roles need every role")
+        for role, count in self.start_roles.items():
+            if count > self.slots[role]:
+                raise ValueError(f"staff: start_roles.{role} exceeds its slots")
+        if not self.age_min <= self.age_max < self.retire_age:
+            raise ValueError("staff: need age_min <= age_max < retire_age")
+        return self
 
 
 class RulesSchema(BaseModel):
@@ -167,3 +342,6 @@ class RulesSchema(BaseModel):
     development: DevelopmentRules
     potential: PotentialRules
     condition: ConditionRules
+    training: TrainingRules
+    finance: FinanceRules
+    staff: StaffRules

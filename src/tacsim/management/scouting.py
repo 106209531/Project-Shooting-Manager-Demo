@@ -4,11 +4,18 @@ from __future__ import annotations
 
 from tacsim.core.seeds import derive
 
-FULL_WIDTH = 400  # range width in hundredths at zero knowledge (4.00 rating points)
+DEFAULT_WIDTH = 1000  # range width in hundredths at zero knowledge (±5.00 rating points)
 
 
 def scouted_range(
-    true_value: int, knowledge: int, *, seed: int, team_id: str, player_id: str, field: str
+    true_value: int,
+    knowledge: int,
+    *,
+    seed: int,
+    team_id: str,
+    player_id: str,
+    field: str,
+    full_width: int = DEFAULT_WIDTH,
 ) -> tuple[int, int]:
     """A range that always contains ``true_value``. ``knowledge`` is 0 to 100.
 
@@ -16,7 +23,7 @@ def scouted_range(
     field, so repeated looks do not average the noise away.
     """
     knowledge = max(0, min(100, knowledge))
-    width = FULL_WIDTH * (100 - knowledge) // 100
+    width = full_width * (100 - knowledge) // 100
     if width == 0:
         return true_value, true_value
     offset = derive(seed, "scout", team_id, player_id, field) % (width + 1)

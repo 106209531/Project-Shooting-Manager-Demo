@@ -19,7 +19,7 @@ ALLOWED: dict[str, set[str]] = {
     "events": {"management", "models", "core"},
     "ai": {"management", "sim", "models", "core"},
     "save": {"schema", "models", "core"},
-    "ui": {"management", "competition", "sim", "models", "core", "save", "schema"},
+    "ui": {"career", "ai", "management", "competition", "sim", "models", "core", "save", "schema"},
     "worldgen": {"schema", "models", "core"},
     "analysis": {"ai", "sim", "models", "core"},
     "career": {

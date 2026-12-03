@@ -143,7 +143,7 @@ docs/                    GDD, formulas, competition, decisions, schemas/
 **Allowed dependency direction** (arrow means "may import"):
 
 ```
-ui -> management, competition, sim, models, core, save, schema
+ui -> career, ai, management, competition, sim, models, core, save, schema
 save -> schema, models, core
 schema -> models, core
 worldgen -> schema, models, core
@@ -192,6 +192,14 @@ Rules:
 | ZPC Premiere I / II | International events after Opening and after Shot 1 |
 | ZPC Sovereign | Year-end world championship (highest event) |
 | Circuit Points (CP) | Placement points used for seeding and the last Sovereign slots |
+| Fans | A team's supporter count; drives merchandise and event collection income |
+| Budgets | Board limits on monthly wages, season transfer fees, and academy stipends (one season pool) |
+| League reputation | A regional league's standing; sets its yearly subsidy to teams |
+| Training plan | A player's weekly plan: up to 3 attributes to work on and a practice / rest / stream split that adds up to 100 |
+| Staff | Head coach, coaches, analyst, scouts; ten skills from 0 to 100 each, the role decides which count |
+| Attribute groups | Control (aim, reflexes, clutch), Judgment (game sense, positioning, utility), Mental (communication, mentality, consistency) |
+| Knowledge | How well the club knows another player (0 = ±5.00 ranges, 100 = exact); raised by scouts |
+| Delegate | Hand the manager's match decisions to the head coach |
 
 Use these terms consistently in code and docs. Do not introduce synonyms.
 
@@ -213,7 +221,7 @@ Use these terms consistently in code and docs. Do not introduce synonyms.
 - Round end follows the win conditions in `docs/formulas.md` section 3 (100 s clock, 45 s Beacon timer, 7 s disarm). Killing all attackers after activation does not win the round without a disarm.
 - Scrip is per player, an integer, never negative, and never above 9,000.
 - Team funds may go negative only if the board-confidence rules allow it; otherwise block the action.
-- IDs are unique and prefixed (`p_`, `t_`, `a_`, `m_`, `tr_`, `sp_`, `ev_`).
+- IDs are unique and prefixed (`p_`, `t_`, `a_`, `m_`, `tr_`, `sp_`, `ev_`, `st_`).
 
 ---
 
@@ -358,7 +366,6 @@ Keep this list current; remove items when resolved.
 - Final project name (the working title should be changed before public release)
 
 - Exact shield and weapon prices for the current Valorant patch (re-check against Riot's patch notes); original names for the weapon roster
-- Tactical timeout count per map (check the current official pro rulebook)
 - Prize pool sizes, league stipend, and Circuit Point values (placeholders in `docs/competition.md`)
 - Tier 2, promotion/relegation, and academy matches: planned for a later version
 - Wage and financial rules (squad cost limits): planned for a later version
@@ -381,7 +388,14 @@ Keep this list current; remove items when resolved.
 - [x] AI fee transfers between teams (M5)
 - [x] Save/load with versioning, including events in progress (M5)
 - [ ] Board goals and firing (deferred from M5 to M7 with sponsors)
-- [ ] Playable text UI for the manager's own team (M6)
+- [x] Playable text UI: start/load, weekly hub, squad, market, contracts, circuit, interactive series (M6)
+- [x] Agent selection by the manager, tactical timeouts, opponent report, event progress, market search and sorting (M6 follow-ups)
+- [x] Keyboard shortcuts and club finances: stipend, sponsors, shoots, merch, collections, budgets (M6)
+- [x] Per-player training plans with practice / rest / stream; shared ticket takings (M6)
+- [x] Staff: head coach (delegation), coaches (training by group), analyst (opponent report), scouts (hidden ratings, negotiation); Development hub (M6)
+- [x] Schedule (month calendar), Club pages for every team, Home summary; sortable tables everywhere (M6)
+- [x] Day-by-day Continue that stops for mail and match days; mail-client inbox; no sideways scrolling at 150 columns (M6)
+- [ ] AI teams calling tactical timeouts; news depth; AI clubs spending surplus cash
 - [x] Build `tools/balance_sim` and set up the first win-rate report (M3)
 - [x] First balance pass: all targets met on seeds 1 to 5 (M3)
 
@@ -404,6 +418,14 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-03 | Day-by-day play, inbox messages, pages fit 150 columns | See docs/decisions.md, docs/management.md §9 |
+| 2026-12-03 | Schedule, Club, and Home pages; every table sorts by header | See docs/decisions.md |
+| 2026-12-03 | Staff (head coach, coaches, analyst, scouts), delegation, hidden ratings, Development hub; tactic counters also in early fights | See docs/decisions.md, docs/management.md §8 |
+| 2026-12-03 | Per-player training plans (drag bar); ticket takings split between both teams by attendance × price | See docs/decisions.md |
+| 2026-12-03 | Finance round 2: sponsor tiers D-S, asking brands, budget bar, league reputation and subsidy, tickets, qualification bonus | See docs/decisions.md |
+| 2026-12-03 | Shortcuts (Space to continue, ? for the list) and club finances with budgets | See docs/decisions.md, docs/management.md §7 |
+| 2026-12-03 | M6 follow-ups: agent picks, tactical timeouts (manager only), opponent report, event progress, market filters and sorting | See docs/decisions.md |
+| 2026-12-03 | M6 built: Textual UI; per-round and per-half match control, switchable between rounds | See docs/decisions.md |
 | 2026-12-03 | M5 built: ZPC formats as round generators, veto and series, circuit rewards, AI fee bids, versioned saves | See docs/decisions.md |
 | 2026-12-03 | M4 built: management layer, career loop, career_sim; youth potential 12.20; stability criteria revised | See docs/decisions.md |
 | 2026-12-02 | M4 rules agreed: youth and pro contracts, one move per window, minimum pro age 18, dynamic potential, youth intake = retirements ± 2 | See docs/management.md §6 |

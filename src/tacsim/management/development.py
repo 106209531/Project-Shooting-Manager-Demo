@@ -4,16 +4,18 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 
 from tacsim.core.rng import Rng
 from tacsim.models.catalog import Region
-from tacsim.models.rules import Rules, band_value
+from tacsim.models.rules import Rules, TrainingRules, band_value
+from tacsim.models.staff import group_of
 from tacsim.models.world import (
     CORE_ATTRIBUTES,
-    FOCUS_ATTRIBUTES,
     ContractType,
     PlayerRecord,
-    TrainingFocus,
+    TeamRecord,
+    TrainingPlan,
     WorldState,
 )
 
@@ -36,23 +38,109 @@ def regional_means(world: WorldState) -> dict[Region, int]:
 # ------------------------------------------------------------------ weekly growth
 
 
-def _focus_of(world: WorldState, player: PlayerRecord) -> TrainingFocus:
+def default_plan(rules: TrainingRules) -> TrainingPlan:
+    return TrainingPlan(
+        attributes=(),
+        practice=rules.default_practice,
+        rest=rules.default_rest,
+        stream=rules.default_stream,
+    )
+
+
+def plan_for(team: TeamRecord, player_id: str, rules: TrainingRules) -> TrainingPlan:
+    return team.training.get(player_id) or default_plan(rules)
+
+
+def _plan_of(world: WorldState, player: PlayerRecord, rules: TrainingRules) -> TrainingPlan:
     contract = player.contract
     if contract is None:
-        return TrainingFocus.BALANCED
-    return world.teams[contract.team_id].training_focus
+        return default_plan(rules)
+    return plan_for(world.teams[contract.team_id], player.id, rules)
+
+
+def check_plan(plan: TrainingPlan, rules: TrainingRules) -> None:
+    """Raise ``ValueError`` when a plan breaks the training rules."""
+    shares = (plan.practice, plan.rest, plan.stream)
+    if any(not 0 <= share <= 100 for share in shares) or sum(shares) != 100:
+        raise ValueError("practice, rest and stream must add up to 100")
+    if len(plan.attributes) > rules.max_focus_attributes:
+        raise ValueError(f"choose at most {rules.max_focus_attributes} attributes")
+    if len(set(plan.attributes)) != len(plan.attributes):
+        raise ValueError("an attribute is chosen twice")
+    for attribute in plan.attributes:
+        if attribute not in CORE_ATTRIBUTES:
+            raise ValueError(f"unknown attribute {attribute}")
+
+
+def stream_income(player_stream: int, fans: int, rules: TrainingRules) -> int:
+    """One player's weekly streaming income at ``player_stream`` percent of their time."""
+    audience = rules.stream_income_base + fans * rules.stream_income_per_thousand_fans // 1000
+    return audience * player_stream // 100
+
+
+@dataclass(frozen=True, slots=True)
+class PlanEffects:
+    """What a plan does each week, for the Training page."""
+
+    focused_growth: int  # percent of normal growth for chosen attributes
+    other_growth: int  # percent for the rest
+    recovery: int  # fatigue recovered
+    strain: int  # fatigue added by extra practice
+    morale_bonus: int
+    stream_income: int  # funds
+    stream_fans: int
+
+
+def plan_effects(plan: TrainingPlan, fans: int, rules: Rules) -> PlanEffects:
+    training = rules.training
+    practice = 100 * plan.practice // training.default_practice
+    focused = other = practice
+    if plan.attributes:
+        focused = practice * (100 + training.focus_bonus_percent) // 100
+        other = practice * training.unfocused_growth_percent // 100
+    return PlanEffects(
+        focused_growth=focused,
+        other_growth=other,
+        recovery=rules.condition.fatigue_weekly_recovery * plan.rest // training.default_rest,
+        strain=max(0, plan.practice - training.default_practice)
+        * training.practice_fatigue_per_10
+        // 10,
+        morale_bonus=1 if plan.rest >= training.rest_morale_threshold else 0,
+        stream_income=stream_income(plan.stream, fans, training),
+        stream_fans=plan.stream * training.stream_fans_per_point,
+    )
+
+
+def prune_plans(world: WorldState) -> None:
+    """Forget plans of players who left the team."""
+    for team in world.teams.values():
+        members = {*team.senior, *team.academy}
+        for player_id in sorted(team.training):
+            if player_id not in members:
+                del team.training[player_id]
 
 
 def _attribute_change(
-    rng: Rng, base_tenths: int, attribute: str, focus: TrainingFocus, rules: Rules
+    rng: Rng,
+    base_tenths: int,
+    attribute: str,
+    plan: TrainingPlan,
+    rules: Rules,
+    *,
+    coaching: Mapping[str, int],
 ) -> int:
-    development = rules.development
+    development, training = rules.development, rules.training
     tenths = base_tenths
     if base_tenths > 0:
-        if attribute in FOCUS_ATTRIBUTES[focus]:
-            tenths = tenths * (100 + development.focus_bonus_percent) // 100
-        if focus is TrainingFocus.REST:
-            tenths = tenths * development.rest_growth_percent // 100
+        if plan.attributes:
+            if attribute in plan.attributes:
+                tenths = tenths * (100 + training.focus_bonus_percent) // 100
+            else:
+                tenths = tenths * training.unfocused_growth_percent // 100
+        tenths = tenths * plan.practice // training.default_practice
+        bonus = coaching.get(group_of(attribute), 0)
+        if bonus:
+            tenths = tenths * (100 + bonus) // 100
     elif base_tenths < 0:
         if attribute in development.decline_heavy:
             tenths = tenths * 3 // 2
@@ -65,8 +153,16 @@ def _attribute_change(
     return sign * whole
 
 
-def weekly_development(world: WorldState, rng: Rng, rules: Rules) -> None:
-    """Apply one week of training growth or age decline to every active player."""
+def weekly_development(
+    world: WorldState,
+    rng: Rng,
+    rules: Rules,
+    coaching: Mapping[str, Mapping[str, int]] | None = None,
+) -> None:
+    """Apply one week of training growth or age decline to every active player.
+
+    ``coaching`` maps a team id to its coaches' extra growth per attribute group.
+    """
     development = rules.development
     for player in world.active_players():
         base = band_value(development.weekly_growth_tenths, player.age)
@@ -78,9 +174,11 @@ def weekly_development(world: WorldState, rng: Rng, rules: Rules) -> None:
                 base = 0
             elif headroom < development.headroom_full:
                 base = base * headroom // development.headroom_full
-        focus = _focus_of(world, player)
+        plan = _plan_of(world, player, rules.training)
+        team_id = player.contract.team_id if player.contract else ""
+        bonuses = (coaching or {}).get(team_id, {})
         for attribute in CORE_ATTRIBUTES:
-            change = _attribute_change(rng, base, attribute, focus, rules)
+            change = _attribute_change(rng, base, attribute, plan, rules, coaching=bonuses)
             if change:
                 player.ratings[attribute] = _clamp(
                     player.ratings[attribute] + change, 0, RATING_MAX
@@ -88,18 +186,28 @@ def weekly_development(world: WorldState, rng: Rng, rules: Rules) -> None:
 
 
 def weekly_condition(world: WorldState, rules: Rules) -> None:
-    """Form drifts toward 0, morale toward its rest point, fatigue recovers."""
-    condition = rules.condition
+    """Form drifts toward 0, morale toward its rest point, fatigue recovers.
+
+    Rest speeds recovery (and lifts morale at a high share); practice above the
+    default share adds fatigue.
+    """
+    condition, training = rules.condition, rules.training
     for player in world.active_players():
+        plan = _plan_of(world, player, training)
         player.form *= (100 - condition.form_weekly_decay_percent) / 100
         if player.morale > condition.morale_rest_point:
             player.morale -= 1
         elif player.morale < condition.morale_rest_point:
             player.morale += 1
-        recovery = condition.fatigue_weekly_recovery
-        if _focus_of(world, player) is TrainingFocus.REST:
-            recovery = condition.fatigue_rest_recovery
-        player.fatigue = max(0, player.fatigue - recovery)
+        if plan.rest >= training.rest_morale_threshold:
+            player.morale = min(condition.morale_max, player.morale + 1)
+        recovery = condition.fatigue_weekly_recovery * plan.rest // training.default_rest
+        strain = (
+            max(0, plan.practice - training.default_practice)
+            * training.practice_fatigue_per_10
+            // 10
+        )
+        player.fatigue = max(0, min(100, player.fatigue - recovery + strain))
 
 
 # ------------------------------------------------------------------ after a map

@@ -34,6 +34,15 @@ class HalfStarted:
 
 
 @dataclass(frozen=True, slots=True)
+class TimeoutCalled:
+    number: int  # the round about to be played
+    team: str
+    form_bonus: float  # added to each player's match form
+    rounds: int  # how many rounds the boost lasts
+    remaining: int  # timeouts the team has left on this map
+
+
+@dataclass(frozen=True, slots=True)
 class OrbCollected:
     elapsed: int
     player: str
@@ -94,6 +103,7 @@ class MatchEnded:
 
 type MatchEvent = (
     HalfStarted
+    | TimeoutCalled
     | RoundStarted
     | OrbCollected
     | UltimateUsed

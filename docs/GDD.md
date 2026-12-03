@@ -35,7 +35,7 @@ The game should never require reading the simulation's numbers to make a good de
 
 ```
 Week start ─► Inbox (offers, news, events)
-          ─► Plan the week (training focus, scouting, transfers in windows)
+          ─► Plan the week (training plans, scouting, transfers in windows)
           ─► Match days (veto ─► agents ─► tactics ─► simulation ─► report)
           ─► Week end (money, morale, form, fatigue, rankings) ─► next week
 ```
@@ -53,7 +53,7 @@ Week start ─► Inbox (offers, news, events)
 - 12 agents (3 per role; 2 skills + 1 ultimate each), a 7-map pool, and 18 weapons in 6 classes with original names.
 - The full Valorant competitive ruleset in the match engine (`docs/formulas.md`).
 - A **multi-year career**. Each ZPC year has Circuit Points and Sovereign qualification. Between years come contract expiry, retirement, and youth intake (`docs/management.md`).
-- Management: roster, contracts, transfers in windows, scouting with fuzzy ranges, weekly training focus, morale, form, fatigue, and finance.
+- Management: roster, contracts, transfers in windows, scouting with fuzzy ranges, weekly training plans per player, morale, form, fatigue, and finance.
 - AI teams that sign players, pick compositions, and set tactics.
 - Text UI (Textual), save and load, and a headless balance runner.
 

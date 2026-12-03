@@ -101,10 +101,13 @@
       "type": "object"
     },
     "SponsorTier": {
+      "description": "Brand size, smallest to biggest (docs/management.md section 7).",
       "enum": [
-        "local",
-        "regional",
-        "global"
+        "D",
+        "C",
+        "B",
+        "A",
+        "S"
       ],
       "title": "SponsorTier",
       "type": "string"

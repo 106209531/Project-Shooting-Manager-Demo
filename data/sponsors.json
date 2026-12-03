@@ -1,8 +1,20 @@
 [
   {
+    "id": "sp_ferrowind_motors",
+    "name": "Ferrowind Motors",
+    "tier": "S",
+    "min_reputation": 80,
+    "base_per_month": 70000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "placement", "event": "tr_sovereign", "threshold": 2, "bonus": 300000 },
+      { "kind": "reputation", "threshold": 85, "bonus": 12000 }
+    ]
+  },
+  {
     "id": "sp_lightwell_energy",
     "name": "Lightwell Energy",
-    "tier": "global",
+    "tier": "S",
     "min_reputation": 75,
     "base_per_month": 60000,
     "duration_months": 24,
@@ -12,64 +24,352 @@
     ]
   },
   {
+    "id": "sp_orrery_aerospace",
+    "name": "Orrery Aerospace",
+    "tier": "S",
+    "min_reputation": 78,
+    "base_per_month": 65000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "placement", "event": "tr_premiere_2", "threshold": 2, "bonus": 200000 }
+    ]
+  },
+  {
+    "id": "sp_highveil_telecom",
+    "name": "Highveil Telecom",
+    "tier": "S",
+    "min_reputation": 74,
+    "base_per_month": 55000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "placement", "event": "tr_premiere_1", "threshold": 2, "bonus": 160000 }
+    ]
+  },
+  {
+    "id": "sp_sablecrest_watches",
+    "name": "Sablecrest Watches",
+    "tier": "S",
+    "min_reputation": 72,
+    "base_per_month": 50000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "reputation", "threshold": 78, "bonus": 8000 }
+    ]
+  },
+  {
+    "id": "sp_corvane_automotive",
+    "name": "Corvane Automotive",
+    "tier": "S",
+    "min_reputation": 76,
+    "base_per_month": 58000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "placement", "event": "tr_sovereign", "threshold": 8, "bonus": 120000 }
+    ]
+  },
+  {
+    "id": "sp_harrowgate_insurance",
+    "name": "Harrowgate Insurance",
+    "tier": "S",
+    "min_reputation": 70,
+    "base_per_month": 45000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "placement", "event": "tr_premiere_1", "threshold": 3, "bonus": 90000 }
+    ]
+  },
+  {
     "id": "sp_quillstone_peripherals",
     "name": "Quillstone Peripherals",
-    "tier": "global",
+    "tier": "A",
     "min_reputation": 65,
     "base_per_month": 40000,
     "duration_months": 24,
-    "clauses": [{ "kind": "placement", "event": "tr_premiere_2", "threshold": 3, "bonus": 120000 }]
+    "clauses": [
+      { "kind": "placement", "event": "tr_premiere_2", "threshold": 3, "bonus": 120000 }
+    ]
   },
   {
-    "id": "sp_northpine_mobile",
-    "name": "Northpine Mobile",
-    "tier": "regional",
-    "min_reputation": 50,
-    "base_per_month": 22000,
-    "duration_months": 12,
-    "clauses": [{ "kind": "placement", "event": "tr_shot_2", "threshold": 2, "bonus": 60000 }]
-  },
-  {
-    "id": "sp_bluecask_beverages",
-    "name": "Bluecask Beverages",
-    "tier": "regional",
-    "min_reputation": 45,
-    "base_per_month": 18000,
-    "duration_months": 12,
-    "clauses": [{ "kind": "reputation", "threshold": 55, "bonus": 4000 }]
+    "id": "sp_ashgrove_bank",
+    "name": "Ashgrove Bank",
+    "tier": "A",
+    "min_reputation": 60,
+    "base_per_month": 28000,
+    "duration_months": 18,
+    "clauses": [
+      { "kind": "placement", "event": "tr_shot_2", "threshold": 3, "bonus": 50000 }
+    ]
   },
   {
     "id": "sp_tessellate_cloud",
     "name": "Tessellate Cloud",
-    "tier": "regional",
+    "tier": "A",
     "min_reputation": 55,
     "base_per_month": 25000,
     "duration_months": 18,
-    "clauses": [{ "kind": "placement", "event": "tr_premiere_1", "threshold": 4, "bonus": 70000 }]
+    "clauses": [
+      { "kind": "placement", "event": "tr_premiere_1", "threshold": 4, "bonus": 70000 }
+    ]
   },
   {
-    "id": "sp_marrow_apparel",
-    "name": "Marrow Apparel",
-    "tier": "local",
-    "min_reputation": 20,
-    "base_per_month": 8000,
-    "duration_months": 12
+    "id": "sp_ironleaf_logistics",
+    "name": "Ironleaf Logistics",
+    "tier": "A",
+    "min_reputation": 62,
+    "base_per_month": 32000,
+    "duration_months": 18,
+    "clauses": [
+      { "kind": "placement", "event": "tr_shot_1", "threshold": 2, "bonus": 60000 }
+    ]
   },
   {
-    "id": "sp_kettlebrook_foods",
-    "name": "Kettlebrook Foods",
-    "tier": "local",
-    "min_reputation": 10,
-    "base_per_month": 5000,
-    "duration_months": 6
+    "id": "sp_duskmere_audio",
+    "name": "Duskmere Audio",
+    "tier": "A",
+    "min_reputation": 58,
+    "base_per_month": 27000,
+    "duration_months": 18,
+    "clauses": [
+      { "kind": "reputation", "threshold": 65, "bonus": 5000 }
+    ]
+  },
+  {
+    "id": "sp_palewind_airlines",
+    "name": "Palewind Airlines",
+    "tier": "A",
+    "min_reputation": 66,
+    "base_per_month": 36000,
+    "duration_months": 24,
+    "clauses": [
+      { "kind": "placement", "event": "tr_premiere_2", "threshold": 4, "bonus": 90000 }
+    ]
+  },
+  {
+    "id": "sp_thornfield_credit",
+    "name": "Thornfield Credit",
+    "tier": "A",
+    "min_reputation": 57,
+    "base_per_month": 26000,
+    "duration_months": 18,
+    "clauses": [
+      { "kind": "placement", "event": "tr_opening", "threshold": 2, "bonus": 45000 }
+    ]
+  },
+  {
+    "id": "sp_northpine_mobile",
+    "name": "Northpine Mobile",
+    "tier": "B",
+    "min_reputation": 50,
+    "base_per_month": 22000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "placement", "event": "tr_shot_2", "threshold": 2, "bonus": 60000 }
+    ]
+  },
+  {
+    "id": "sp_vantor_displays",
+    "name": "Vantor Displays",
+    "tier": "B",
+    "min_reputation": 50,
+    "base_per_month": 20000,
+    "duration_months": 18,
+    "clauses": [
+      { "kind": "placement", "event": "tr_opening", "threshold": 2, "bonus": 40000 }
+    ]
+  },
+  {
+    "id": "sp_bluecask_beverages",
+    "name": "Bluecask Beverages",
+    "tier": "B",
+    "min_reputation": 45,
+    "base_per_month": 18000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "reputation", "threshold": 55, "bonus": 4000 }
+    ]
+  },
+  {
+    "id": "sp_coldharbor_apparel",
+    "name": "Coldharbor Apparel",
+    "tier": "B",
+    "min_reputation": 40,
+    "base_per_month": 15000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "reputation", "threshold": 50, "bonus": 3000 }
+    ]
+  },
+  {
+    "id": "sp_brightmoor_grocers",
+    "name": "Brightmoor Grocers",
+    "tier": "B",
+    "min_reputation": 42,
+    "base_per_month": 16000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "placement", "event": "tr_shot_1", "threshold": 3, "bonus": 35000 }
+    ]
+  },
+  {
+    "id": "sp_cinderpath_shoes",
+    "name": "Cinderpath Shoes",
+    "tier": "B",
+    "min_reputation": 48,
+    "base_per_month": 19000,
+    "duration_months": 18,
+    "clauses": [
+      { "kind": "placement", "event": "tr_shot_2", "threshold": 4, "bonus": 30000 }
+    ]
+  },
+  {
+    "id": "sp_fennick_labs",
+    "name": "Fennick Labs",
+    "tier": "B",
+    "min_reputation": 52,
+    "base_per_month": 23000,
+    "duration_months": 18,
+    "clauses": [
+      { "kind": "reputation", "threshold": 58, "bonus": 4000 }
+    ]
+  },
+  {
+    "id": "sp_brindle_snacks",
+    "name": "Brindle Snacks",
+    "tier": "C",
+    "min_reputation": 35,
+    "base_per_month": 12000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "placement", "event": "tr_shot_1", "threshold": 4, "bonus": 30000 }
+    ]
   },
   {
     "id": "sp_ridgeway_chairs",
     "name": "Ridgeway Chairs",
-    "tier": "local",
+    "tier": "C",
     "min_reputation": 30,
     "base_per_month": 9000,
     "duration_months": 12,
-    "clauses": [{ "kind": "placement", "event": "tr_opening", "threshold": 2, "bonus": 15000 }]
+    "clauses": []
+  },
+  {
+    "id": "sp_glimmerkey_chairs",
+    "name": "Glimmerkey Chairs",
+    "tier": "C",
+    "min_reputation": 25,
+    "base_per_month": 9000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "reputation", "threshold": 40, "bonus": 1500 }
+    ]
+  },
+  {
+    "id": "sp_marrow_apparel",
+    "name": "Marrow Apparel",
+    "tier": "C",
+    "min_reputation": 20,
+    "base_per_month": 8000,
+    "duration_months": 12,
+    "clauses": []
+  },
+  {
+    "id": "sp_quarrybyte_hosting",
+    "name": "Quarrybyte Hosting",
+    "tier": "C",
+    "min_reputation": 20,
+    "base_per_month": 8000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "placement", "event": "tr_opening", "threshold": 4, "bonus": 15000 }
+    ]
+  },
+  {
+    "id": "sp_wrenfield_bakery",
+    "name": "Wrenfield Bakery",
+    "tier": "C",
+    "min_reputation": 28,
+    "base_per_month": 10000,
+    "duration_months": 9,
+    "clauses": [
+      { "kind": "reputation", "threshold": 35, "bonus": 1500 }
+    ]
+  },
+  {
+    "id": "sp_copperline_bikes",
+    "name": "Copperline Bikes",
+    "tier": "C",
+    "min_reputation": 32,
+    "base_per_month": 11000,
+    "duration_months": 12,
+    "clauses": [
+      { "kind": "placement", "event": "tr_shot_2", "threshold": 4, "bonus": 20000 }
+    ]
+  },
+  {
+    "id": "sp_kettlebrook_foods",
+    "name": "Kettlebrook Foods",
+    "tier": "D",
+    "min_reputation": 10,
+    "base_per_month": 5000,
+    "duration_months": 6,
+    "clauses": []
+  },
+  {
+    "id": "sp_pebblecart_delivery",
+    "name": "Pebblecart Delivery",
+    "tier": "D",
+    "min_reputation": 0,
+    "base_per_month": 6000,
+    "duration_months": 6,
+    "clauses": []
+  },
+  {
+    "id": "sp_moss_and_kettle",
+    "name": "Moss & Kettle Tea",
+    "tier": "D",
+    "min_reputation": 0,
+    "base_per_month": 5000,
+    "duration_months": 6,
+    "clauses": [
+      { "kind": "reputation", "threshold": 30, "bonus": 1000 }
+    ]
+  },
+  {
+    "id": "sp_lanternfox_studio",
+    "name": "Lanternfox Studio",
+    "tier": "D",
+    "min_reputation": 10,
+    "base_per_month": 7000,
+    "duration_months": 9,
+    "clauses": []
+  },
+  {
+    "id": "sp_tidewell_water",
+    "name": "Tidewell Water",
+    "tier": "D",
+    "min_reputation": 15,
+    "base_per_month": 6500,
+    "duration_months": 9,
+    "clauses": []
+  },
+  {
+    "id": "sp_pinecorner_cafe",
+    "name": "Pinecorner Cafe",
+    "tier": "D",
+    "min_reputation": 5,
+    "base_per_month": 4500,
+    "duration_months": 6,
+    "clauses": []
+  },
+  {
+    "id": "sp_mudlark_printing",
+    "name": "Mudlark Printing",
+    "tier": "D",
+    "min_reputation": 0,
+    "base_per_month": 4000,
+    "duration_months": 6,
+    "clauses": [
+      { "kind": "reputation", "threshold": 25, "bonus": 800 }
+    ]
   }
 ]

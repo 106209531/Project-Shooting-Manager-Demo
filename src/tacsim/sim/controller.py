@@ -26,6 +26,9 @@ class RoundView:
     is_overtime: bool
     is_last_round_of_half: bool
     rounds_to_win: int
+    #: what the enemy chose in earlier rounds of this map (oldest first)
+    enemy_plans: tuple[AttackPlan, ...] = ()
+    enemy_setups: tuple[DefenseSetup, ...] = ()
 
 
 class TeamController(Protocol):

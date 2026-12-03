@@ -19,15 +19,57 @@ from tacsim.models.world import (
     PlayerRecord,
     Stint,
     TeamRecord,
-    TrainingFocus,
+    TrainingPlan,
     WorldState,
 )
 
-SAVE_VERSION = 1
+SAVE_VERSION = 4
 FORMAT = "tacsim-save"
 
+
+def _add_finance(data: dict[str, Any]) -> dict[str, Any]:
+    """v1 -> v2: club finances. ``None`` means "start them fresh" on load."""
+    return {**data, "finance": None}
+
+
+#: v2 team training focuses, as v3 player plans (the old split was 75/25 or rest).
+_OLD_FOCUS: dict[str, dict[str, Any]] = {
+    "mechanics": {"attributes": ["aim", "reflexes", "clutch"], "practice": 75, "rest": 25},
+    "tactics": {"attributes": ["game_sense", "positioning", "utility"], "practice": 75, "rest": 25},
+    "teamwork": {
+        "attributes": ["communication", "mentality", "consistency"],
+        "practice": 75,
+        "rest": 25,
+    },
+    "rest": {"attributes": [], "practice": 30, "rest": 70},
+}
+
+
+def _player_plans(data: dict[str, Any]) -> dict[str, Any]:
+    """v2 -> v3: a team-wide training focus becomes a plan for each of its players."""
+    world = dict(data["world"])
+    teams: list[dict[str, Any]] = []
+    for old_team in world["teams"]:
+        team = dict(old_team)
+        old = _OLD_FOCUS.get(team.pop("training_focus", "balanced"))
+        members = [*team["roster"], *team["bench"], *team["academy"]]
+        team["training"] = {pid: {**old, "stream": 0} for pid in members} if old else {}
+        teams.append(team)
+    world["teams"] = teams
+    return {**data, "world": world}
+
+
+def _add_staff(data: dict[str, Any]) -> dict[str, Any]:
+    """v3 -> v4: club staff. ``None`` means "generate the starting staff" on load."""
+    return {**data, "staff": None}
+
+
 #: version -> function that upgrades a save dict from that version to version + 1
-MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {}
+MIGRATIONS: dict[int, Callable[[dict[str, Any]], dict[str, Any]]] = {
+    1: _add_finance,
+    2: _player_plans,
+    3: _add_staff,
+}
 
 
 class SaveError(ValueError):
@@ -98,7 +140,15 @@ def _team(data: dict[str, Any]) -> TeamRecord:
         aggression=data["aggression"],
         tempo=data["tempo"],
         utility_reliance=data["utility_reliance"],
-        training_focus=TrainingFocus(data["training_focus"]),
+        training={
+            player_id: TrainingPlan(
+                attributes=tuple(plan["attributes"]),
+                practice=plan["practice"],
+                rest=plan["rest"],
+                stream=plan["stream"],
+            )
+            for player_id, plan in sorted(data["training"].items())
+        },
     )
 
 

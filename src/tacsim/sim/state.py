@@ -65,6 +65,9 @@ class TeamState:
     side: Side
     score: int = 0
     loss_streak: int = 0
+    timeouts_used: int = 0
+    timeout_bonus: float = 0.0  # match-form boost currently applied to every player
+    timeout_rounds_left: int = 0
 
     @property
     def id(self) -> str:
