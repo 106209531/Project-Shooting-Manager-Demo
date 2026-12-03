@@ -120,7 +120,7 @@ uv run python tools/licenses.py
 
 # packaged build: install PyInstaller, then build, self-test, and zip into dist/
 uv sync --group release
-uv run python tools/build_release.py
+uv run --group release python tools/build_release.py   # plain uv run would drop PyInstaller
 ```
 
 Before declaring a task done, run: tests, lint/format, and data validation (if data changed). If any command is not yet available, say so in your report.

@@ -2,14 +2,25 @@ name: Release
 
 # Push a version tag (for example `git tag v0.1.0 && git push origin v0.1.0`) to build
 # ready-to-run zips for Windows, Linux, and macOS and attach them to a GitHub Release.
-# "Run workflow" in the Actions tab builds the zips as artifacts without a release.
+# "Run workflow" in the Actions tab builds the zips as artifacts; give it a tag to attach
+# them to that release as well (for example to fill a release made by hand).
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Attach the zips to this release (for example v0.1.0); empty = artifacts only"
+        required: false
+        default: ""
 
 permissions:
   contents: write
+
+env:
+  # Every uv command uses the same Python and keeps the release tools installed
+  # (a plain `uv run` would sync back to the default groups and remove PyInstaller).
+  UV_PYTHON: "3.14"
 
 jobs:
   build:
@@ -28,15 +39,15 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --locked --python 3.14 --group release
+        run: uv sync --locked --group release
 
       - name: Tests
-        run: uv run pytest -n auto
+        run: uv run --locked --group release pytest -n auto
         env:
           HYPOTHESIS_PROFILE: ci
 
       - name: Build, self-test, and zip
-        run: uv run python tools/build_release.py
+        run: uv run --locked --group release python tools/build_release.py
 
       - name: Keep the zip
         uses: actions/upload-artifact@v4
@@ -48,7 +59,7 @@ jobs:
   release:
     name: Publish the release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,10 +70,14 @@ jobs:
           path: zips
           merge-multiple: true
 
-      - name: Create the release
+      - name: Create the release, or add the zips to one made by hand
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >
-          gh release create "${{ github.ref_name }}" zips/*.zip
-          --title "ZPC Manager ${{ github.ref_name }}"
-          --notes-file CHANGELOG.md
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" zips/*.zip --clobber
+          else
+            gh release create "$TAG" zips/*.zip \
+              --title "ZPC Manager $TAG" --notes-file CHANGELOG.md
+          fi

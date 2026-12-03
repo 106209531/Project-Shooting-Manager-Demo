@@ -461,7 +461,7 @@ uv run python tools/ip_check.py         # no data name matches another game's na
 uv run python tools/licenses.py         # rewrite THIRD_PARTY_NOTICES.md
 
 uv sync --group release                 # PyInstaller, for builds
-uv run python tools/build_release.py    # build, self-test, and zip into dist/
+uv run --group release python tools/build_release.py   # build, self-test, zip into dist/
 ```
 
 Releases: push a tag such as `v0.1.0`; the Release workflow builds and tests the zips on
