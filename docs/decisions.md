@@ -4,6 +4,17 @@ Newest first. Each entry: date, decision, reason, and what it affects.
 
 ---
 
+## 2026-12-03: M8 release preparation (owner's choices)
+
+1. **Name: ZPC Manager** (the name already in the game). The package stays `tacsim`; a `zpc-manager` command is added. Version 0.1.0.
+2. **Packaging: PyInstaller one-folder builds, zipped per platform** (Windows, Linux, macOS) by `.github/workflows/release.yml` when a `v*` tag is pushed, attached to a GitHub Release with CHANGELOG.md as notes. `tools/build_release.py` builds, runs the program's `--check` self-test (data, a career, two weeks, save and load, and every page drawn off screen), and zips with README, LICENSE, and THIRD_PARTY_NOTICES. Textual widgets load lazily, so the build collects all Textual submodules. Windows build: 38 MB folder, 22 MB zip.
+3. **Data and saves outside the repo** (`tacsim.ui.paths`): data from `ZPC_DATA_DIR`, the PyInstaller bundle, `tacsim/_data` in wheels (force-included), or `data/` in a checkout; saves in the user's folder (`ZPC_SAVE_DIR` overrides; an old checkout save is still found).
+4. **Guide: letters, a Guide page, and first-visit tips** (owner's choice). New careers get six letters from the assistant manager (Guide folder, they do not stop Continue). The Guide page lists the topics and the shortcuts and switches tips off.
+5. **Legal review** (docs/legal.md): `tools/ip_check.py` compares data names with a hashed list of names from well-known shooter and hero games (no match); THIRD_PARTY_NOTICES.md lists the 12 shipped libraries (all MIT, BSD-2-Clause, or PSF-2.0). A test sample name that is also a hero name was replaced. Not legal advice; a trademark search is still open.
+6. **Playtests:** `tools/playtest.py` (scripted manager with the player's actions, weekly invariant checks, season save and reload) found no problems in 2-3 seasons for a small, a middle, and the biggest club; a human checklist is in docs/playtest.md.
+
+---
+
 ## 2026-12-03: M7 board, random events, AI spending and timeouts (owner approved the plan)
 
 1. **Board** (management.md §11): season goals from the club's reputation rank (regional place, international event for clubs with reputation 70+, no debt), confidence moved by events, qualification, debt, and the season review in week 41; budget bonus or cut at season start. Dismissal below 20 at the review, below 5 at any time, or funds below -250,000. **Dismissed managers get up to three job offers** (owner's recommended option) and continue the same save at the club they pick; headless runs take the first offer. Manager reputation decides who calls.

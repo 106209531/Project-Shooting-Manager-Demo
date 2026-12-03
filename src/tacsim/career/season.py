@@ -25,6 +25,7 @@ from tacsim.ai.roster_ai import (
     set_lineup,
 )
 from tacsim.ai.series import SeriesResult, play_series
+from tacsim.career.guide import ASSISTANT, LETTERS, TOPICS
 from tacsim.career.inbox import FOLDER_HINTS, SENDERS, classify, subject_of
 from tacsim.career.staffing import coach_setup
 from tacsim.competition.events import (
@@ -295,6 +296,8 @@ class Career:
         self.day = 0  # day of the current week, 0 to 6
         self.inbox: list[InboxMessage] = []
         self.next_message_id = 1
+        self.hints = True  # first-visit page hints and the guide letters
+        self.seen_hints: set[str] = set()
         if manager_team_id is not None and manager_team_id not in self.world.teams:
             raise ValueError(f"unknown team {manager_team_id}")
         self.manager_team_id = manager_team_id
@@ -313,6 +316,7 @@ class Career:
         )
         if manager_team_id is not None:
             crew.take_snapshot(self.staff, self.world, manager_team_id)
+            self._welcome()
         self._profile = prospect_profile(data.rules)
         self._pool: WorkerPool | None = None
         if workers > 1:
@@ -332,6 +336,15 @@ class Career:
     @property
     def budgets(self) -> CareerBudgets:
         return CareerBudgets(self.finance, self.world)
+
+    def _welcome(self) -> None:
+        """The assistant manager's welcome letters for a new career."""
+        topics = {topic: (title, text) for topic, title, text in TOPICS}
+        for topic in LETTERS:
+            title, text = topics[topic]
+            self.news(
+                title, folder=Folder.GUIDE, sender=ASSISTANT, subject=title, body=text, stops=False
+            )
 
     def _random_events(self) -> None:
         """Heal last week's injuries, then roll this week's random events."""

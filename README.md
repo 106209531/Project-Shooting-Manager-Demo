@@ -1,4 +1,4 @@
-# Valosim (working title)
+# ZPC Manager
 
 A **text-based esports management simulation**. You are the manager of a professional team in a fictional 5v5 tactical shooter scene: scout and sign players, balance the books, pick agents and tactics, compete through the ZPC circuit up to the ZPC Sovereign world championship, and build a dynasty.
 
@@ -6,7 +6,7 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 
 > **Disclaimer.** This is an independent fan-inspired project. It is not affiliated with, endorsed by, or sponsored by Riot Games or any other company. All players, teams, agents, abilities, maps, weapons, regions, and lore in this game are original fictional creations. Match rules, timers, and economy numbers deliberately mirror Valorant's competitive ruleset, since game rules are not protected expression. See [IP and Legal](#ip-and-legal).
 
-> **Naming note.** "Valosim" is a placeholder. It echoes a trademarked name, so rename the project before any public release.
+> **Name.** The game is called **ZPC Manager**, after its own fictional Zenith Pro Circuit. The Python package is `tacsim` (internal name).
 
 ---
 
@@ -433,14 +433,22 @@ Target layout. Items marked *(M2+)* do not exist yet.
 
 ## Getting Started
 
-Requires [uv](https://docs.astral.sh/uv/). uv installs a matching Python automatically.
+**Players:** download the zip for your system from the GitHub Releases page
+(`zpc-manager-<version>-windows-x86_64.zip`, `...-linux-x86_64.zip`, or `...-macos-arm64.zip`),
+unzip it, and run `zpc-manager` (`zpc-manager.exe` on Windows) in a terminal at least 150
+columns wide. No Python needed. Saves go to your user folder (`%APPDATA%\ZPC Manager` on
+Windows, `~/Library/Application Support/ZPC Manager` on macOS, `~/.local/share/zpc-manager`
+on Linux). `zpc-manager --check` runs a quick self-test. The macOS build is not signed:
+right-click it and choose Open the first time.
+
+**From source:** requires [uv](https://docs.astral.sh/uv/). uv installs a matching Python automatically.
 
 ```bash
 git clone <repo-url>
 cd Project-Shooting-Manager-Demo
 
 uv sync                                  # install dependencies
-uv run tacsim                            # run the game (placeholder screen in M0)
+uv run zpc-manager                       # run the game (uv run tacsim also works)
 uv run pytest -n auto                    # run tests
 uv run ruff check . && uv run pyright    # lint and type check
 uv run python tools/validate_data.py     # validate data files
@@ -448,7 +456,16 @@ uv run python tools/generate_world.py    # regenerate teams and players (seeded)
 uv run python tools/sim_match.py --home t_0001 --away t_0013 --breakdown   # simulate a map
 uv run python tools/balance_sim.py      # balance report: 20,000 maps, checks against targets
 uv run python tools/career_sim.py       # 20-season career: checks the world stays stable
+uv run python tools/playtest.py --seasons 3   # a scripted manager plays and checks invariants
+uv run python tools/ip_check.py         # no data name matches another game's names
+uv run python tools/licenses.py         # rewrite THIRD_PARTY_NOTICES.md
+
+uv sync --group release                 # PyInstaller, for builds
+uv run python tools/build_release.py    # build, self-test, and zip into dist/
 ```
+
+Releases: push a tag such as `v0.1.0`; the Release workflow builds and tests the zips on
+Windows, Linux, and macOS and attaches them to a GitHub Release (notes from CHANGELOG.md).
 
 `tools/sim_match.py --count 500` gives a quick aggregate; `tools/balance_sim.py` runs the full balance report (about 20 seconds on a multi-core machine). **First milestone for a new contributor:** run the tests and the data validator, then read `docs/formulas.md`.
 
@@ -457,8 +474,11 @@ uv run python tools/career_sim.py       # 20-season career: checks the world sta
 ## How to Play
 
 ```bash
-uv run tacsim
+uv run zpc-manager
 ```
+
+New careers start with letters from your assistant manager in the inbox, and every page
+shows a short tip the first time you open it (switch tips off on the Guide page).
 
 1. **Start:** pick a team from the table, set a world seed, and press *Start career*. You can also load `saves/career.json`.
 2. **Hub (weekly):** press `n` to play the next week and `s` to save. The tabs are:
@@ -648,7 +668,7 @@ MVP: Sorrel (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 | M5 Season | Full season | Opening and Shot splits for 4 regions, standings, Circuit Points, save/load, AI teams |
 | M6 UI polish | Playable MVP | Menus, tables, commentary, reports, tutorial |
 | M7 Expansion | Global scope | ZPC Premiere I/II, ZPC Sovereign, travel, sponsors, events, staff |
-| M8 Release prep | Shareable build | Rename, playtests, packaging, legal review |
+| M8 Release prep | Shareable build | Rename to ZPC Manager, guide, playtest bot, packaged builds, name and license checks |
 
 **Post-MVP ideas**: coaching staff, academy/youth team, meta-game patch system, modding support, localization, graphical UI.
 
@@ -662,6 +682,7 @@ MVP: Sorrel (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 - Match rules, timers, and economy numbers intentionally follow Valorant's competitive ruleset. Rules and numbers are game mechanics, not protected expression; names, kits, maps, weapon names, art, and lore stay original.
 - Ability effects are original and expressed as abstract modifiers.
 - General genre conventions (5v5 teams, round-based economy, hero-style agents with abilities) are not owned by any single title, but copying specific designs is avoided.
+- `tools/ip_check.py` compares every name in the data with names from well-known shooter and hero games (stored as hashes); `THIRD_PARTY_NOTICES.md` lists every shipped library and its license. See `docs/legal.md` for the M8 review.
 - If you plan to sell or monetize, read the publisher's guidelines for fan-created content and get proper legal advice. This README is not legal advice.
 
 ---

@@ -57,7 +57,7 @@ def bindings(specs: tuple[KeySpec, ...]) -> list[BindingType]:
     return [Binding(key, action, text, show=show) for key, action, text, show in specs]
 
 
-def _pretty(key: str) -> str:
+def pretty(key: str) -> str:
     names = {
         "left_square_bracket": "[",
         "right_square_bracket": "]",
@@ -91,7 +91,7 @@ class HelpScreen(ModalScreen[None]):
         table = self.query_one("#help_table", SortableTable)
         table.add_columns(strings.KEY_COLUMN, strings.KEY_ACTION_COLUMN)
         for index, (key, _, text, _) in enumerate(self.specs):
-            table.add_row(_pretty(key), text, key=f"k{index}")
+            table.add_row(pretty(key), text, key=f"k{index}")
         if self.common:
             for index, (key, text) in enumerate(COMMON_KEYS):
                 table.add_row(key, text, key=f"c{index}")

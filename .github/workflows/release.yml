@@ -1,0 +1,68 @@
+name: Release
+
+# Push a version tag (for example `git tag v0.1.0 && git push origin v0.1.0`) to build
+# ready-to-run zips for Windows, Linux, and macOS and attach them to a GitHub Release.
+# "Run workflow" in the Actions tab builds the zips as artifacts without a release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.14 --group release
+
+      - name: Tests
+        run: uv run pytest -n auto
+        env:
+          HYPOTHESIS_PROFILE: ci
+
+      - name: Build, self-test, and zip
+        run: uv run python tools/build_release.py
+
+      - name: Keep the zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: zpc-manager-${{ matrix.os }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Collect the zips
+        uses: actions/download-artifact@v4
+        with:
+          path: zips
+          merge-multiple: true
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}" zips/*.zip
+          --title "ZPC Manager ${{ github.ref_name }}"
+          --notes-file CHANGELOG.md

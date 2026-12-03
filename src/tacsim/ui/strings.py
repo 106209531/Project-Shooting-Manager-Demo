@@ -541,6 +541,7 @@ MAIL_FOLDERS = "Folders"
 MAIL_ALL = "Inbox"
 MAIL_UNREAD_FOLDER = "Unread"
 MAIL_FOLDER_NAMES = {
+    "guide": "Guide",
     "matches": "Matches",
     "competitions": "Competitions",
     "transfers": "Transfers",
@@ -577,3 +578,13 @@ CLUB_BOARD = "Board confidence and season goals"
 CLUB_MANAGER = "Manager reputation {reputation} | titles {titles} | clubs managed {clubs}"
 HOME_BOARD = "Board: {confidence} ({mood})"
 HOME_TODO_BOARD = "The board is worried: {goal} (Club)"
+
+# ------------------------------------------------------------------ guide
+NAV_GUIDE = "Guide"
+PAGE_GUIDE = "Guide"
+GUIDE_TOPICS = "Topics"
+GUIDE_KEYS = "Keyboard shortcuts"
+GUIDE_FROM = "From your {sender}"
+GUIDE_HINTS_ON = "Page hints: on"
+GUIDE_HINTS_OFF = "Page hints: off"
+HINT = "Tip: {text}"

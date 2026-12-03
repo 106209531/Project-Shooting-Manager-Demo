@@ -39,6 +39,7 @@ RULES: tuple[tuple[Folder, tuple[str, ...]], ...] = (
 )
 
 SENDERS: dict[Folder, str] = {
+    Folder.GUIDE: "Assistant Manager",
     Folder.MATCHES: "Match Officials",
     Folder.COMPETITIONS: "ZPC Competition Office",
     Folder.TRANSFERS: "Head of Recruitment",
@@ -50,6 +51,7 @@ SENDERS: dict[Folder, str] = {
 }
 SUBJECT_LENGTH = 60
 FOLDER_HINTS: dict[Folder, str] = {
+    Folder.GUIDE: "The Guide page has every letter.",
     Folder.MATCHES: "Match details are on the Competitions page.",
     Folder.COMPETITIONS: "Standings and brackets are on the Competitions page.",
     Folder.TRANSFERS: "See the Transfers and Contracts pages.",

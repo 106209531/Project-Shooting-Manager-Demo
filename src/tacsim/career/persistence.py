@@ -170,6 +170,8 @@ def career_to_data(career: Career) -> dict[str, Any]:
             "inbox": [asdict(message) for message in career.inbox],
             "next_message_id": career.next_message_id,
             "board": asdict(career.board),
+            "hints": career.hints,
+            "seen_hints": sorted(career.seen_hints),
         }
     )
 
@@ -239,6 +241,8 @@ def career_from_data(data: DataSet, saved: dict[str, Any], *, workers: int = 1) 
         for item in saved.get("inbox", [])
     ]
     career.next_message_id = saved.get("next_message_id", len(career.inbox) + 1)
+    career.hints = saved.get("hints", True)
+    career.seen_hints = set(saved.get("seen_hints", []))
     if saved.get("board") is not None:
         career.board = _board_from_data(saved["board"])
     return career
