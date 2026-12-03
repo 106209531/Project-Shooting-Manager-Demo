@@ -7,6 +7,7 @@ from enum import StrEnum
 
 
 class Folder(StrEnum):
+    GUIDE = "guide"  # the assistant manager's welcome letters
     MATCHES = "matches"
     COMPETITIONS = "competitions"
     TRANSFERS = "transfers"

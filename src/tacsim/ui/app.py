@@ -5,6 +5,9 @@ manage your team week by week."""
 
 from __future__ import annotations
 
+import argparse
+import asyncio
+import tempfile
 from pathlib import Path
 from typing import ClassVar
 
@@ -16,17 +19,15 @@ from textual.theme import Theme
 from textual.widgets import Button, Footer, Header, Input, Label, Static
 
 from tacsim import __version__
-from tacsim.career.persistence import load_career
+from tacsim.career.persistence import load_career, save_career
 from tacsim.career.season import Career
 from tacsim.core.ratings import format_rating
 from tacsim.schema.loader import DataSet, validate_data_dir
-from tacsim.ui import strings
+from tacsim.ui import paths, strings
 from tacsim.ui.hub_screen import HubScreen
 from tacsim.ui.sortable_table import SortableTable
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-DATA_DIR = REPO_ROOT / "data"
-SAVE_PATH = REPO_ROOT / "saves" / "career.json"
+CHECK_DAYS = 14  # days the self-test plays
 
 CSS = """
 Screen { background: $background; }
@@ -69,6 +70,8 @@ Input { width: 18; }
 .home_row > .panel { width: 1fr; }
 #page_schedule, #page_club, #page_inbox { height: 1fr; }
 #mail_folders_box { width: 24; }
+#guide_topics_box { width: 34; }
+#page_guide { height: 1fr; }
 #mail_reader_box { width: 48; overflow-y: auto; }
 DataTable { overflow-x: hidden; }
 .toolbar { overflow-x: hidden; }
@@ -163,7 +166,7 @@ class StartScreen(Screen[None]):
             )
 
     def _open(self, career: Career) -> None:
-        self.app.switch_screen(HubScreen(career, SAVE_PATH))
+        self.app.switch_screen(HubScreen(career, paths.save_path()))
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         message = self.query_one("#message", Static)
@@ -176,10 +179,11 @@ class StartScreen(Screen[None]):
             seed = int(seed_text) if seed_text.isdigit() else 1
             self._open(Career(self.data, seed, manager_team_id=team_id))
         elif event.button.id == "load":
-            if not SAVE_PATH.is_file():
-                message.update(strings.NO_SAVE_FOUND.format(path=SAVE_PATH))
+            found = paths.save_to_load()
+            if found is None:
+                message.update(strings.NO_SAVE_FOUND.format(path=paths.save_path()))
                 return
-            self._open(load_career(self.data, SAVE_PATH))
+            self._open(load_career(self.data, found))
 
 
 class TacsimApp(App[None]):
@@ -191,7 +195,7 @@ class TacsimApp(App[None]):
     def __init__(self, data: DataSet | None = None) -> None:
         super().__init__()
         if data is None:
-            report = validate_data_dir(DATA_DIR)
+            report = validate_data_dir(paths.data_dir())
             if not report.ok:
                 raise SystemExit("data is invalid:\n" + "\n".join(report.errors))
             data = report.data
@@ -206,5 +210,58 @@ class TacsimApp(App[None]):
         yield from ()
 
 
-def main() -> None:
+async def _check_interface(data: DataSet) -> int:
+    """Start the interface off screen, begin a career, and open every page once (a
+    packaged build fails here when a module was left out). Returns the pages drawn."""
+    from tacsim.ui.hub_screen import NAV  # noqa: PLC0415 - only for the self-test
+
+    app = TacsimApp(data)
+    async with app.run_test(size=(160, 50)) as pilot:
+        await pilot.click("#start")
+        await pilot.pause()
+        hub = app.screen
+        if not isinstance(hub, HubScreen):
+            raise RuntimeError("the career did not start")
+        for page, _ in NAV:
+            hub.show_page(page)
+            await pilot.pause()
+    return len(NAV)
+
+
+def check(days: int = CHECK_DAYS) -> int:
+    """Headless self-test for packaged builds: load the data, start a career, play a few
+    days, and save and load it in a temporary folder. Returns a process exit code."""
+    report = validate_data_dir(paths.data_dir())
+    if not report.ok:
+        print("data is invalid:")
+        for error in report.errors:
+            print(f"  {error}")
+        return 1
+    first_team = min(team.id for team in report.data.teams)
+    career = Career(report.data, 1, manager_team_id=first_team)
+    for _ in range(days):
+        career.advance_day()
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / paths.SAVE_NAME
+        save_career(career, path)
+        loaded = load_career(report.data, path)
+    if (loaded.world.week, loaded.day) != (career.world.week, career.day):
+        print("save and load did not match")
+        return 1
+    pages = asyncio.run(_check_interface(report.data))
+    print(f"{strings.GAME_TITLE} {__version__}: OK ({pages} pages drawn)")
+    print(f"  data:  {paths.data_dir()}")
+    print(f"  saves: {paths.save_path()}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog=paths.APP_SLUG, description=strings.SUBTITLE)
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "--check", action="store_true", help="run a quick self-test without the interface"
+    )
+    args = parser.parse_args(argv)
+    if args.check:
+        raise SystemExit(check())
     TacsimApp().run()

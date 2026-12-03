@@ -6,7 +6,7 @@ Guidance for Claude (Claude Code or any AI coding assistant) working in this rep
 
 ## 1. Project Summary
 
-**Valosim** (working title) is a **text-based esports management simulation**. The player manages a professional team in a fictional 5v5 tactical shooter scene: recruiting players, managing finances, picking agents and tactics, and entering regional and world tournaments.
+**ZPC Manager** is a **text-based esports management simulation**. The player manages a professional team in a fictional 5v5 tactical shooter scene: recruiting players, managing finances, picking agents and tactics, and entering regional and world tournaments.
 
 It draws on the management genre (Football Manager, Esport Manager, Teamfight Manager). Its distinctive feature is a **hero-agent system** with unique abilities, modeled as numeric modifiers in a round-by-round simulation.
 
@@ -50,7 +50,7 @@ These override convenience. Follow them in every change.
 | Package manager | uv (lockfile `uv.lock` is committed) |
 | Balance analysis | `multiprocessing` for runs; pandas + matplotlib for analysis (dev dependency group only) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
-| Distribution | `uv tool install` for now; PyInstaller or Nuitka at M8 |
+| Distribution | PyInstaller one-folder builds zipped per platform by the Release workflow (tag `v*`); `uv tool install` from source also works |
 
 **Python-specific rules for determinism and speed**
 - Never import `random`, `secrets`, or `numpy.random` inside `src/tacsim/`. Use `tacsim.core.rng`.
@@ -75,7 +75,7 @@ Keep this section accurate; other contributors and AI tools rely on it.
 uv sync
 
 # run the game
-uv run tacsim
+uv run zpc-manager          # or: uv run tacsim; add --check for a headless self-test
 
 # run all tests (parallel)
 uv run pytest -n auto
@@ -110,6 +110,17 @@ uv run python tools/balance_sim.py              # add --seed N, --strict (exit 1
 
 # multi-season career stability check (20 seasons, about 2 minutes on many cores)
 uv run python tools/career_sim.py --seasons 20 --seed 1
+
+# scripted manager plays seasons and checks invariants
+uv run python tools/playtest.py --seasons 3 --seed 1 --team t_0012
+
+# name check against other games (hashed list) and the third-party license list
+uv run python tools/ip_check.py
+uv run python tools/licenses.py
+
+# packaged build: install PyInstaller, then build, self-test, and zip into dist/
+uv sync --group release
+uv run python tools/build_release.py
 ```
 
 Before declaring a task done, run: tests, lint/format, and data validation (if data changed). If any command is not yet available, say so in your report.
@@ -136,8 +147,10 @@ tests/                   unit/, integration/, regression/
 src/tacsim/worldgen/     Seeded generation of teams and players (integer math only)
 src/tacsim/analysis/     Balance metrics and the parallel balance runner
 src/tacsim/career/       Multi-season career loop (weeks, events, season close, intake) and save/load
-tools/                   validate_data, export_schemas, generate_world, balance_sim
-docs/                    GDD, formulas, competition, decisions, schemas/
+tools/                   validate_data, export_schemas, generate_world, balance_sim, career_sim,
+                         playtest, ip_check, licenses, build_release
+packaging/               PyInstaller entry point (launcher.py)
+docs/                    GDD, formulas, competition, management, decisions, legal, playtest, schemas/
 ```
 
 **Allowed dependency direction** (arrow means "may import"):
@@ -365,7 +378,6 @@ Keep this list current; remove items when resolved.
 **Open design questions**
 - Whether agent compositions may contain duplicate roles or duplicate agents
 - Difficulty model for AI teams
-- Final project name (the working title should be changed before public release)
 
 - Exact shield and weapon prices for the current Valorant patch (re-check against Riot's patch notes); original names for the weapon roster
 - Prize pool sizes, league stipend, and Circuit Point values (placeholders in `docs/competition.md`)
@@ -397,6 +409,7 @@ Keep this list current; remove items when resolved.
 - [x] Per-player training plans with practice / rest / stream; shared ticket takings (M6)
 - [x] Staff: head coach (delegation), coaches (training by group), analyst (opponent report), scouts (hidden ratings, negotiation); Development hub (M6)
 - [x] Schedule (month calendar), Club pages for every team, Home summary; sortable tables everywhere (M6)
+- [x] M8: renamed to ZPC Manager, data and saves found outside the repo, PyInstaller release builds, guide letters and tips, playtest bot, name and license checks
 - [x] Day-by-day Continue that stops for mail and match days; mail-client inbox; no sideways scrolling at 150 columns (M6)
 - [x] AI teams calling tactical timeouts; AI clubs spending surplus cash (M7)
 - [ ] The very richest AI clubs still hoard (nothing better to buy); a further money sink is open
@@ -422,6 +435,7 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-03 | M8: name ZPC Manager, PyInstaller release zips per platform, guide, playtest bot, legal review | See docs/decisions.md, docs/legal.md |
 | 2026-12-03 | M7: board goals and dismissal, random events, AI surplus spending and timeouts | See docs/decisions.md, docs/management.md §10-12 |
 | 2026-12-03 | Day-by-day play, inbox messages, pages fit 150 columns | See docs/decisions.md, docs/management.md §9 |
 | 2026-12-03 | Schedule, Club, and Home pages; every table sorts by header | See docs/decisions.md |

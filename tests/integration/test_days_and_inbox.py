@@ -56,7 +56,7 @@ def test_match_day_and_saves_mid_week(data: DataSet) -> None:
 
 def test_messages_get_folders_and_subjects() -> None:
     assert classify("Signed sponsor Arclight: 9,000 per month") is Folder.FINANCES
-    assert classify("Scout Ana Berg reported on Kai") is Folder.SCOUTING
+    assert classify("Scout Nela Berg reported on Kai") is Folder.SCOUTING
     assert classify("ZPC Opening finished: you placed 3 of 12") is Folder.COMPETITIONS
     assert classify("Signed Kai (2 seasons)") is Folder.TRANSFERS
     assert subject_of("ZPC Opening: won 2-1 vs Brightwater") == "ZPC Opening"

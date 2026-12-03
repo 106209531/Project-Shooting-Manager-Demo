@@ -27,6 +27,7 @@ from textual.widgets import (
 
 from tacsim.ai.series import SeriesResult
 from tacsim.career import manager
+from tacsim.career.guide import PAGE_HINTS
 from tacsim.career.persistence import save_career
 from tacsim.career.season import Career, WeekSteps
 from tacsim.core.ratings import format_rating
@@ -38,6 +39,7 @@ from tacsim.ui.club_view import ClubView, OpenClub
 from tacsim.ui.competitions_view import CompetitionsView
 from tacsim.ui.development_view import DevelopmentView
 from tacsim.ui.finances_view import FinanceMessage, FinancesView
+from tacsim.ui.guide_view import GuideView
 from tacsim.ui.home_view import HomeView
 from tacsim.ui.inbox_view import InboxChanged, InboxView
 from tacsim.ui.job_offers import JobOffersScreen
@@ -98,6 +100,7 @@ NAV = (
     ("contracts", strings.NAV_CONTRACTS),
     ("finances", strings.NAV_FINANCES),
     ("competitions", strings.NAV_COMPETITIONS),
+    ("guide", strings.NAV_GUIDE),
 )
 PAGE_TITLES = {
     "home": strings.PAGE_HOME,
@@ -112,6 +115,7 @@ PAGE_TITLES = {
     "contracts": strings.PAGE_CONTRACTS,
     "finances": strings.PAGE_FINANCES,
     "competitions": strings.PAGE_COMPETITIONS,
+    "guide": strings.PAGE_GUIDE,
 }
 type Row = tuple[str, list[str], list[Any]]  # key, cells, sort value per column
 MARKET_FREE, MARKET_PROSPECTS, MARKET_REGION, MARKET_ABROAD = MARKET_KINDS = (
@@ -258,6 +262,7 @@ class HubScreen(Screen[None]):
                 yield StaffView(self.career, id="page_staff")
                 yield FinancesView(self.career, id="page_finances")
                 yield CompetitionsView(self.career, id="page_competitions")
+                yield GuideView(self.career, id="page_guide")
         yield Static(id="message")
         yield Footer()
 
@@ -304,6 +309,7 @@ class HubScreen(Screen[None]):
         self.query_one(StaffView).refresh_view()
         self.query_one(ScheduleView).refresh_view()
         self.query_one(ClubView).refresh_view()
+        self.query_one(GuideView).refresh_view()
         self._fill_home()
         for table_id in CARDS:
             self._show_card(table_id)
@@ -566,6 +572,10 @@ class HubScreen(Screen[None]):
         for button in self.query(".nav"):
             button.set_class(button.id == f"nav_{page}", "active")
         self.query_one("#page_title", Static).update(PAGE_TITLES[page])
+        career = self.career
+        if career.hints and page not in career.seen_hints and page in PAGE_HINTS:
+            career.seen_hints.add(page)
+            self._message(strings.HINT.format(text=PAGE_HINTS[page]))
 
     # ------------------------------------------------------------ week flow
 

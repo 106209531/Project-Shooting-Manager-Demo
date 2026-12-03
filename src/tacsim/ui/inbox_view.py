@@ -199,9 +199,13 @@ class InboxView(Horizontal):
                 chosen = table.selected_key()
                 self._show(int(chosen) if chosen else None)
             return
+        if key != self.query_one("#mail_list", SortableTable).selected_key():
+            return  # a stale event from refilling the list: the cursor has moved on
         if int(key) == self._open:
             return  # the list was refilled under the open message: leave it as it is
-        self._show(int(key), mark=self.display)  # read only when the page is open
+        # Read only when the manager is moving through the list themselves (not when
+        # the list is refilled while another page or a button has the focus).
+        self._show(int(key), mark=self.display and event.data_table.has_focus)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         button = event.button.id or ""
