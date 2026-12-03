@@ -123,6 +123,7 @@ def _player(data: dict[str, Any]) -> PlayerRecord:
         period_maps=data["period_maps"],
         period_rating_total=data["period_rating_total"],
         season_maps=data["season_maps"],
+        unavailable_weeks=data.get("unavailable_weeks", 0),
     )
 
 

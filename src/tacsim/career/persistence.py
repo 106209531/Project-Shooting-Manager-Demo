@@ -18,6 +18,7 @@ from tacsim.core.seeds import rng_for
 from tacsim.management import finance as money
 from tacsim.management import staff as crew
 from tacsim.management.contracts import PreContract
+from tacsim.models.board import BoardGoal, BoardReview, BoardState, GoalKind
 from tacsim.models.finance import (
     Collection,
     FinanceState,
@@ -110,6 +111,34 @@ def _staff_from_data(data: dict[str, Any]) -> StaffState:
     )
 
 
+def _goal(item: dict[str, Any]) -> BoardGoal:
+    return BoardGoal(GoalKind(item["kind"]), item["target"], item["met"])
+
+
+def _board_from_data(data: dict[str, Any]) -> BoardState:
+    return BoardState(
+        confidence=data["confidence"],
+        manager_reputation=data["manager_reputation"],
+        goals=[_goal(g) for g in data["goals"]],
+        reviews=[
+            BoardReview(
+                season=r["season"],
+                team_id=r["team_id"],
+                goals=[_goal(g) for g in r["goals"]],
+                confidence_before=r["confidence_before"],
+                confidence_after=r["confidence_after"],
+                fired=r["fired"],
+            )
+            for r in data["reviews"]
+        ],
+        qualified=data["qualified"],
+        titles=data["titles"],
+        fired=data["fired"],
+        offers=list(data["offers"]),
+        clubs=list(data["clubs"]),
+    )
+
+
 def career_to_data(career: Career) -> dict[str, Any]:
     return wrap(
         {
@@ -140,6 +169,7 @@ def career_to_data(career: Career) -> dict[str, Any]:
             "day": career.day,
             "inbox": [asdict(message) for message in career.inbox],
             "next_message_id": career.next_message_id,
+            "board": asdict(career.board),
         }
     )
 
@@ -209,6 +239,8 @@ def career_from_data(data: DataSet, saved: dict[str, Any], *, workers: int = 1) 
         for item in saved.get("inbox", [])
     ]
     career.next_message_id = saved.get("next_message_id", len(career.inbox) + 1)
+    if saved.get("board") is not None:
+        career.board = _board_from_data(saved["board"])
     return career
 
 

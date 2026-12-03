@@ -17,12 +17,14 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import Static
 
 from tacsim.career import manager
+from tacsim.career.club import board_status
 from tacsim.career.opponent import next_opponent, opponent_report
 from tacsim.career.schedule import MATCH_DAY, ItemKind, upcoming, week_items
 from tacsim.career.season import Career
 from tacsim.core.ratings import format_rating
 from tacsim.management import finance as money
 from tacsim.management import staff as crew
+from tacsim.management.board import mood
 from tacsim.models.staff import StaffRole
 from tacsim.ui import strings
 from tacsim.ui.schedule_view import ITEM_STYLES, describe, item_day, week_start
@@ -32,6 +34,7 @@ STANDINGS_SHOWN = 6
 RESULTS_SHOWN = 5
 NEWS_SHOWN = 10
 TIRED = 50
+WORRIED = 50  # board confidence below this puts missed goals on the to-do list
 COMING_UP_WEEKS = 2
 PANELS = (
     ("home_next", strings.HOME_NEXT_MATCH),
@@ -216,6 +219,9 @@ class HomeView(Vertical):
                 lines.append(strings.HOME_TODO_WINDOW.format(day=day.strftime(DAY_FORMAT)))
                 break
         lines.extend(money.warnings(finance, world, team.id, career.rules.finance)[:2])
+        missed = [s for s in board_status(career) if not s.on_track]
+        if missed and career.board.confidence < WORRIED:
+            lines.append(strings.HOME_TODO_BOARD.format(goal=missed[0].text))
         self.query_one("#home_todo", Static).update(
             "\n".join(f"- {line}" for line in lines) if lines else strings.HOME_TODO_NONE
         )
@@ -227,6 +233,9 @@ class HomeView(Vertical):
         finance = career.finance.teams[team.id]
         wages = money.wage_bill(world, team.id)
         lines = [
+            strings.HOME_BOARD.format(
+                confidence=career.board.confidence, mood=mood(career.board.confidence)
+            ),
             strings.LEAGUE_LINE.format(
                 region=team.region.value,
                 rep=career.finance.league_reputation.get(team.region.value, 50),

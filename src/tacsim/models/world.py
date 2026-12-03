@@ -79,6 +79,7 @@ class PlayerRecord:
     form: float = 0.0
     morale: int = 60
     fatigue: int = 0
+    unavailable_weeks: int = 0  # injury or visa trouble (random events)
     contract: Contract | None = None
     retired: bool = False
     last_move_window: str | None = None

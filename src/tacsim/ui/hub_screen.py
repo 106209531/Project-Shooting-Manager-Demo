@@ -40,6 +40,7 @@ from tacsim.ui.development_view import DevelopmentView
 from tacsim.ui.finances_view import FinanceMessage, FinancesView
 from tacsim.ui.home_view import HomeView
 from tacsim.ui.inbox_view import InboxChanged, InboxView
+from tacsim.ui.job_offers import JobOffersScreen
 from tacsim.ui.player_card import player_card
 from tacsim.ui.schedule_view import ScheduleView, week_start
 from tacsim.ui.series_screen import SeriesScreen
@@ -266,6 +267,8 @@ class HubScreen(Screen[None]):
             self._columns[table_id] = list(table.add_columns(*columns))
         self.show_page("home")
         self.refresh_all()
+        if self.career.board.fired:
+            self._offer_jobs()
 
     # ------------------------------------------------------------ refresh
 
@@ -615,6 +618,8 @@ class HubScreen(Screen[None]):
         career = self.career
         new = [m for m in career.inbox if m.id >= self._first_new and m.stops]
         self._days_left -= 1
+        if career.board.fired:
+            return strings.STOP_FIRED
         if self._halt_requested:
             return strings.STOP_HALTED
         if self._played_series:
@@ -639,6 +644,20 @@ class HubScreen(Screen[None]):
         self._playing = False
         self.refresh_all()
         self._message(reason)
+        if self.career.board.fired:
+            self._offer_jobs()
+
+    def _offer_jobs(self) -> None:
+        self.app.push_screen(JobOffersScreen(self.career), self._job_chosen)
+
+    def _job_chosen(self, team_id: str | None) -> None:
+        if team_id is None:
+            return
+        self.career.accept_job(team_id)
+        self.query_one(ClubView).show_team(team_id)
+        self.refresh_all()
+        self.show_page("home")
+        self._message(strings.JOB_TAKEN.format(name=self.career.world.teams[team_id].name))
 
     def on_finance_message(self, message: FinanceMessage) -> None:
         self._message(message.text)

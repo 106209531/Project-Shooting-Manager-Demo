@@ -338,7 +338,11 @@
     "academy_budget": 6000,
     "reserve_months_warning": 3,
     "wage_income_warning_percent": 80,
-    "club_value_per_fan": 2
+    "club_value_per_fan": 2,
+    "rich_reserve_months": 36,
+    "rich_wage_headroom_percent": 60,
+    "rich_transfer_percent": 60,
+    "rich_renewal_premium_percent": 40
   },
   "staff": {
     "slots": {
@@ -387,6 +391,58 @@
     "tactics_sharpness_per_point": 1000,
     "feedback_memory_rounds": 6,
     "timeout_after_losses_at_0": 5,
-    "timeout_feedback_step": 25
+    "timeout_feedback_step": 25,
+    "ai_upgrade_gap": 15
+  },
+  "events": {
+    "team_chance_percent": 6,
+    "player_reputation_fans": 1500,
+    "chemistry_morale_percent": 50,
+    "team_reputation_min": 0,
+    "team_reputation_max": 100
+  },
+  "board": {
+    "start_confidence": 60,
+    "start_manager_reputation": 40,
+    "place_goal_by_rank": [
+      [
+        3,
+        2
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        9,
+        8
+      ],
+      [
+        12,
+        10
+      ]
+    ],
+    "place_goal_slack": 1,
+    "qualify_goal_min_reputation": 70,
+    "goal_weight": 10,
+    "event_points_per_place": 1,
+    "event_change_cap": 8,
+    "title_bonus": 6,
+    "qualified_bonus": 3,
+    "debt_monthly_penalty": 3,
+    "confidence_reversion_percent": 25,
+    "fire_threshold": 20,
+    "emergency_threshold": 5,
+    "bankrupt_limit": -250000,
+    "budget_bonus_confidence": 70,
+    "budget_bonus_percent": 15,
+    "budget_cut_confidence": 35,
+    "budget_cut_percent": 25,
+    "reputation_per_goal": 3,
+    "reputation_per_title": 5,
+    "reputation_fired": -8,
+    "offers": 3,
+    "offer_reputation_margin": 15,
+    "new_club_confidence": 55
   }
 }

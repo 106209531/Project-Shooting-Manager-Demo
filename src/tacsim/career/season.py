@@ -39,9 +39,18 @@ from tacsim.competition.formats import Outcome, Pairing, Stage, StageResult
 from tacsim.competition.progress import SeriesLine, last_series, series_lines, still_in
 from tacsim.core.rng import Rng
 from tacsim.core.seeds import rng_for
+from tacsim.events.engine import heal, weekly_events
+from tacsim.events.texts import letter
+from tacsim.management import board
 from tacsim.management import finance as money
 from tacsim.management import staff as crew
-from tacsim.management.contracts import PreContract, eligible_to_play, expire_contracts, pay_wages
+from tacsim.management.contracts import (
+    PreContract,
+    available_to_play,
+    eligible_to_play,
+    expire_contracts,
+    pay_wages,
+)
 from tacsim.management.development import (
     close_period,
     prune_plans,
@@ -53,15 +62,23 @@ from tacsim.management.development import (
 from tacsim.management.lifecycle import age_up, intake_plan, run_retirements
 from tacsim.management.views import team_profile
 from tacsim.management.windows import SEASON_CLOSE_WEEK, WindowCalendar
+from tacsim.models.board import BoardGoal, BoardState, GoalKind
 from tacsim.models.catalog import Region
 from tacsim.models.circuit import Circuit, EventDef
+from tacsim.models.events import RandomEvent
 from tacsim.models.finance import Category, FinanceState, SponsorDef
 from tacsim.models.inbox import Folder, InboxMessage
 from tacsim.models.rules import Rules
 from tacsim.models.runtime import GameContent, TeamProfile
 from tacsim.models.staff import StaffRole, StaffState
 from tacsim.models.world import PlayerRecord, Stint, WorldState
-from tacsim.schema.convert import build_circuit, build_content, build_rules, build_sponsors
+from tacsim.schema.convert import (
+    build_circuit,
+    build_content,
+    build_events,
+    build_rules,
+    build_sponsors,
+)
 from tacsim.schema.loader import DataSet
 from tacsim.schema.world_state import build_world, player_record_from_dict
 from tacsim.worldgen.generator import PlayerFactory, prospect_profile
@@ -89,8 +106,17 @@ class SeasonSummary:
     series: int = 0
     transfers: int = 0
     staff_hires: int = 0
+    random_events: int = 0
     potential_changes: list[int] = field(default_factory=list[int])
     champions: dict[str, str] = field(default_factory=dict[str, str])  # event -> champion
+
+
+def goal_text(goal: BoardGoal) -> str:
+    if goal.kind is GoalKind.PLACE:
+        return f"Finish in the top {goal.target} of your region (Circuit Points)"
+    if goal.kind is GoalKind.QUALIFY:
+        return "Reach at least one international event"
+    return "End the season without debt"
 
 
 @dataclass(frozen=True, slots=True)
@@ -273,6 +299,12 @@ class Career:
             raise ValueError(f"unknown team {manager_team_id}")
         self.manager_team_id = manager_team_id
         self.sponsors: tuple[SponsorDef, ...] = build_sponsors(data)
+        self.events: tuple[RandomEvent, ...] = build_events(data)
+        self.board: BoardState = (
+            board.init_board(self.world, manager_team_id, self.rules.board)
+            if manager_team_id is not None
+            else BoardState(0, 0)
+        )
         self.finance: FinanceState = money.init_finance(
             self.world, self.sponsors, self.rules.finance, rng_for(seed, "finance", "init")
         )
@@ -300,6 +332,61 @@ class Career:
     @property
     def budgets(self) -> CareerBudgets:
         return CareerBudgets(self.finance, self.world)
+
+    def _random_events(self) -> None:
+        """Heal last week's injuries, then roll this week's random events."""
+        world = self.world
+        for player_id in heal(world):
+            player = world.players[player_id]
+            if player.team_id is not None and self.is_manager(player.team_id):
+                self.news(
+                    f"{player.handle} is fit again",
+                    folder=Folder.CLUB,
+                    sender="Medical Team",
+                    body=f"{player.handle} has recovered and can play again.",
+                )
+        rng = rng_for(self.seed, "events", world.season, world.week)
+        for outcome in weekly_events(world, self.finance, self.events, rng, self.rules):
+            self.summary.random_events += 1
+            if not self.is_manager(outcome.team_id):
+                continue
+            player = world.players[outcome.player_id] if outcome.player_id else None
+            weeks = max((e.duration_weeks for e in outcome.event.effects), default=0)
+            sender, subject, body = letter(
+                outcome.event.text_key,
+                player=player.handle if player else "",
+                team=world.teams[outcome.team_id].name,
+                weeks=weeks,
+            )
+            self.news(subject, folder=Folder.CLUB, sender=sender, subject=subject, body=body)
+
+    def _cover_absences(self) -> None:
+        """Before a match day: AI clubs rest unavailable starters; the manager's team
+        swaps them for the best available bench player (with a note)."""
+        world, rules = self.world, self.rules
+        for team in world.teams.values():
+            out = [p for p in team.roster if not available_to_play(world.players[p], rules)]
+            if not out:
+                continue
+            if not self.is_manager(team.id):
+                set_lineup(world, team, rules)
+                continue
+            for player_id in out:
+                bench = sorted(
+                    (p for p in team.bench if available_to_play(world.players[p], rules)),
+                    key=lambda p: (-world.players[p].average, p),
+                )
+                if not bench:
+                    break
+                replacement = bench[0]
+                team.roster[team.roster.index(player_id)] = replacement
+                team.bench[team.bench.index(replacement)] = player_id
+                self.news(
+                    f"{world.players[replacement].handle} starts for the unavailable "
+                    f"{world.players[player_id].handle}",
+                    folder=Folder.CLUB,
+                    sender="Head Coach",
+                )
 
     def coach_for(
         self, team_id: str, opponent: TeamProfile, labels: tuple[str | int, ...]
@@ -382,6 +469,7 @@ class Career:
             money.international_trip(self.finance, world, seeded, event.id, self.rules.finance)
             if self.manager_team_id in seeded:
                 self.news(f"Qualified for {event.name}: travel paid, event collection on sale")
+                board.qualified(self.board, self.rules.board)
         for runner in self.runners:
             if runner.event.id == event.id and runner.stage is None:
                 runner.start()
@@ -556,6 +644,7 @@ class Career:
             if self.manager_team_id in order:
                 place = order.index(self.manager_team_id) + 1
                 self.news(f"{event.name} finished: you placed {place} of {len(order)}")
+                self._board_event(event, order, place)
             self.summary.champions[f"{event.id}:{runner.group}"] = order[0]
             reward = rewards(event, order, self.circuit_rules)
             for team_id, points in reward.points.items():
@@ -627,6 +716,128 @@ class Career:
             if any(s.team_id == self.manager_team_id for s in player.history[-1:]):
                 self.news(f"{player.handle} has retired")
         self.summary.retirements = len(self.retired_this_season)
+        self._board_review()
+
+    # ------------------------------------------------------------ board
+
+    def standings(self, team_id: str) -> int:
+        """The team's place in its region by Circuit Points (reputation breaks ties)."""
+        team = self.world.teams[team_id]
+        rivals = sorted(
+            (t for t in self.world.teams.values() if t.region is team.region),
+            key=lambda t: (-self.circuit.points.get(t.id, 0), -t.reputation, t.id),
+        )
+        return [t.id for t in rivals].index(team_id) + 1
+
+    def _board_event(self, event: EventDef, order: list[str], place: int) -> None:
+        if self.manager_team_id is None:
+            return
+        expected = (
+            board.reputation_rank(self.world, self.manager_team_id)
+            if event.regional
+            else (len(order) + 1) // 2
+        )
+        change = board.event_result(
+            self.board,
+            place=place,
+            expected=expected,
+            champion=place == 1,
+            rules=self.rules.board,
+        )
+        if change:
+            verdict = "pleased" if change > 0 else "disappointed"
+            self.news(
+                f"The board is {verdict} with {event.name}",
+                folder=Folder.CLUB,
+                sender="Club Board",
+                body=(
+                    f"You placed {place} of {len(order)} in {event.name}; the board expected "
+                    f"about {expected}. Board confidence: {self.board.confidence} "
+                    f"({board.mood(self.board.confidence)})."
+                ),
+            )
+        self._board_emergency()
+
+    def _board_emergency(self) -> None:
+        if (
+            self.manager_team_id is not None
+            and not self.board.fired
+            and self.board.confidence < self.rules.board.emergency_threshold
+        ):
+            self._dismiss("The board has lost all confidence in you.")
+
+    def _board_month(self) -> None:
+        if self.manager_team_id is None or self.board.fired:
+            return
+        funds = self.world.teams[self.manager_team_id].funds
+        if board.month_check(self.board, funds, self.rules.board):
+            reason = (
+                "The club cannot pay its debts."
+                if funds < self.rules.board.bankrupt_limit
+                else "The board has lost all confidence in you."
+            )
+            self._dismiss(reason)
+
+    def _board_review(self) -> None:
+        team_id = self.manager_team_id
+        if team_id is None or self.board.fired:
+            return
+        review = board.season_review(
+            self.board,
+            season=self.world.season,
+            team_id=team_id,
+            place=self.standings(team_id),
+            funds=self.world.teams[team_id].funds,
+            rules=self.rules.board,
+        )
+        lines = [f"{'Met' if goal.met else 'Missed'}: {goal_text(goal)}" for goal in review.goals]
+        self.news(
+            f"Season review: board confidence {review.confidence_after}",
+            folder=Folder.CLUB,
+            sender="Club Board",
+            subject=f"Season review {review.season}",
+            body=(
+                "\n".join(lines) + f"\n\nBoard confidence: {review.confidence_before} -> "
+                f"{review.confidence_after} ({board.mood(review.confidence_after)})."
+            ),
+        )
+        if review.fired:
+            self._dismiss("You missed too many of this season's goals.")
+
+    def _dismiss(self, reason: str) -> None:
+        team_id = self.manager_team_id
+        assert team_id is not None
+        world = self.world
+        standings = {t: self.standings(t) for t in world.teams}
+        rng = rng_for(self.seed, "board", "offers", world.season, world.week)
+        offers = board.dismiss(
+            self.board, world, team_id, standings, rng=rng, rules=self.rules.board
+        )
+        names = ", ".join(world.teams[t].name for t in offers)
+        self.news(
+            f"You have been dismissed by {world.teams[team_id].name}",
+            folder=Folder.CLUB,
+            sender="Club Board",
+            body=(
+                f"{reason} Your contract with {world.teams[team_id].name} ends today.\n\n"
+                f"Clubs that want to talk to you: {names}. Choose one to continue."
+            ),
+        )
+
+    def accept_job(self, team_id: str) -> None:
+        """Take over a club that offered the dismissed manager a job."""
+        board.take_job(self.board, self.world, team_id, self.rules.board)
+        self.manager_team_id = team_id
+        crew.take_snapshot(self.staff, self.world, team_id)
+        self.news(
+            f"Welcome to {self.world.teams[team_id].name}",
+            folder=Folder.CLUB,
+            sender="Club Board",
+            body=(
+                "The board looks forward to working with you. This season's goals:\n"
+                + "\n".join(goal_text(goal) for goal in self.board.goals)
+            ),
+        )
 
     def _youth_intake(self) -> None:
         world = self.world
@@ -674,11 +885,32 @@ class Career:
         self.circuit = SeasonCircuit(world.season, previous_points=dict(self.circuit.points))
         self.summaries.append(SeasonSummary(world.season))
         money.new_season(self.finance, world, self.rules.finance)
+        if self.manager_team_id is not None and not self.board.fired:
+            board.new_season(self.board, world, self.manager_team_id, self.rules.board)
+            change = board.adjust_budget(
+                self.finance.teams[self.manager_team_id], self.board.confidence, self.rules.board
+            )
+            goals = "\n".join(goal_text(goal) for goal in self.board.goals)
+            budget = (
+                f"\n\nThe board {'added' if change > 0 else 'cut'} {abs(change):,} "
+                f"{'to' if change > 0 else 'from'} the transfer budget."
+                if change
+                else ""
+            )
+            self.news(
+                f"Board goals for {world.season}",
+                folder=Folder.CLUB,
+                sender="Club Board",
+                body=f"This season the board expects:\n{goals}{budget}",
+            )
 
     # ------------------------------------------------------------ main loop
 
     def advance_week(self) -> None:
-        """Play one week; the manager's series (if any) are played by the AI."""
+        """Play one week; the manager's series (if any) are played by the AI. A dismissed
+        manager (headless) takes the first offer."""
+        if self.board.fired and self.board.offers:
+            self.accept_job(self.board.offers[0])
         steps = self.week_steps()
         try:
             task = next(steps)
@@ -715,7 +947,10 @@ class Career:
         self.day += 1
 
     def advance_day(self) -> None:
-        """One day; the manager's series (if any) are played by their head coach."""
+        """One day; the manager's series (if any) are played by their head coach. A
+        dismissed manager (headless) takes the first offer."""
+        if self.board.fired and self.board.offers:
+            self.accept_job(self.board.offers[0])
         steps = self.day_steps()
         try:
             task = next(steps)
@@ -759,6 +994,12 @@ class Career:
 
         if week == 1:
             hired = crew.ai_fill_staff(self.staff, world, rules.staff, skip=self.ai_skip)
+            rich = [
+                t
+                for t in sorted(world.teams)
+                if t not in self.ai_skip and money.is_rich(world, world.teams[t], rules.finance)
+            ]
+            hired += crew.ai_upgrade_staff(self.staff, self.finance, world, rules.staff, rich=rich)
             self.summary.staff_hires += hired
             money.pay_league_subsidies(self.finance, world, rules.finance)
             if self.manager_team_id is not None:
@@ -779,6 +1020,7 @@ class Career:
         week = world.week
         event = self.event_at(week)
         if event is not None:
+            self._cover_absences()
             for team in world.teams.values():
                 eligible = sum(eligible_to_play(world.players[p], rules) for p in team.roster)
                 if eligible < rules.roster.starters:
@@ -793,6 +1035,7 @@ class Career:
     def _week_close(self) -> None:
         world, rules = self.world, self.rules
         week = world.week
+        self._random_events()
         dev_rng = rng_for(self.seed, "career", "development", world.season, week)
         prune_plans(world)
         weekly_development(world, dev_rng, rules, crew.all_coaching(self.staff, world, rules.staff))
@@ -861,6 +1104,7 @@ class Career:
             )
             for line in report.news:
                 self.news(line)
+            self._board_month()
         if week == CONTRACT_DECISION_WEEK:
             contract_rng = rng_for(self.seed, "career", "contracts", world.season)
             contract_decisions(world, contract_rng, rules, skip=self.ai_skip, budgets=self.budgets)

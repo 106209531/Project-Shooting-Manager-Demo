@@ -143,12 +143,12 @@ docs/                    GDD, formulas, competition, decisions, schemas/
 **Allowed dependency direction** (arrow means "may import"):
 
 ```
-ui -> career, ai, management, competition, sim, models, core, save, schema
+ui -> career, ai, management, competition, events, sim, models, core, save, schema
 save -> schema, models, core
 schema -> models, core
 worldgen -> schema, models, core
 analysis -> ai, sim, models, core
-career -> ai, management, sim, worldgen, schema, models, core
+career -> ai, events, management, sim, worldgen, schema, models, core
 ai -> management, sim, models, core
 events -> management, models, core
 competition -> sim, models, core
@@ -195,6 +195,8 @@ Rules:
 | Fans | A team's supporter count; drives merchandise and event collection income |
 | Budgets | Board limits on monthly wages, season transfer fees, and academy stipends (one season pool) |
 | League reputation | A regional league's standing; sets its yearly subsidy to teams |
+| Board confidence | 0 to 100; the board's trust in the manager, judged against season goals |
+| Manager reputation | The manager's own standing; decides which clubs offer a job after a dismissal |
 | Training plan | A player's weekly plan: up to 3 attributes to work on and a practice / rest / stream split that adds up to 100 |
 | Staff | Head coach, coaches, analyst, scouts; ten skills from 0 to 100 each, the role decides which count |
 | Attribute groups | Control (aim, reflexes, clutch), Judgment (game sense, positioning, utility), Mental (communication, mentality, consistency) |
@@ -387,7 +389,8 @@ Keep this list current; remove items when resolved.
 - [x] Real ZPC schedule: brackets, groups, Swiss, GSL, qualification, Circuit Points, prizes, reputation (M5)
 - [x] AI fee transfers between teams (M5)
 - [x] Save/load with versioning, including events in progress (M5)
-- [ ] Board goals and firing (deferred from M5 to M7 with sponsors)
+- [x] Board goals, confidence, season review, dismissal and job offers (M7)
+- [x] Random events from data/events.json with inbox letters (M7)
 - [x] Playable text UI: start/load, weekly hub, squad, market, contracts, circuit, interactive series (M6)
 - [x] Agent selection by the manager, tactical timeouts, opponent report, event progress, market search and sorting (M6 follow-ups)
 - [x] Keyboard shortcuts and club finances: stipend, sponsors, shoots, merch, collections, budgets (M6)
@@ -395,7 +398,8 @@ Keep this list current; remove items when resolved.
 - [x] Staff: head coach (delegation), coaches (training by group), analyst (opponent report), scouts (hidden ratings, negotiation); Development hub (M6)
 - [x] Schedule (month calendar), Club pages for every team, Home summary; sortable tables everywhere (M6)
 - [x] Day-by-day Continue that stops for mail and match days; mail-client inbox; no sideways scrolling at 150 columns (M6)
-- [ ] AI teams calling tactical timeouts; news depth; AI clubs spending surplus cash
+- [x] AI teams calling tactical timeouts; AI clubs spending surplus cash (M7)
+- [ ] The very richest AI clubs still hoard (nothing better to buy); a further money sink is open
 - [x] Build `tools/balance_sim` and set up the first win-rate report (M3)
 - [x] First balance pass: all targets met on seeds 1 to 5 (M3)
 
@@ -418,6 +422,7 @@ Move detailed entries to `docs/decisions.md`.
 | 2026-12-02 | Rules, timers, and economy mirror Valorant's competitive ruleset | Owner's request: mechanics as close to Valorant as possible |
 | 2026-12-02 | Ratings are floats 0.00 to 20.00 (2 decimals), stored as integer hundredths | Owner's request; exact and deterministic storage |
 | 2026-12-02 | Agent kit is 2 skills (basic + signature) + 1 ultimate | Owner's request |
+| 2026-12-03 | M7: board goals and dismissal, random events, AI surplus spending and timeouts | See docs/decisions.md, docs/management.md §10-12 |
 | 2026-12-03 | Day-by-day play, inbox messages, pages fit 150 columns | See docs/decisions.md, docs/management.md §9 |
 | 2026-12-03 | Schedule, Club, and Home pages; every table sorts by header | See docs/decisions.md |
 | 2026-12-03 | Staff (head coach, coaches, analyst, scouts), delegation, hidden ratings, Development hub; tactic counters also in early fights | See docs/decisions.md, docs/management.md §8 |

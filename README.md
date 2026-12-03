@@ -465,7 +465,7 @@ uv run tacsim
    - **Home:** this week at a glance: next match, recent results, regional standings, a to-do list, club money, squad condition, the next two weeks, and the latest news.
    - **Inbox:** messages from your staff, the board, and the league, in a mail-client layout: folders, message list, reading pane.
    - **Schedule:** a month calendar with every day: events, match days and results, transfer windows, wage days, and season dates. A season is a calendar year (week 1 starts on 1 January); [ and ] change the month.
-   - **Club:** the best of any club (standing, trophies, best players, staff, sponsors, playstyle, recent series) and its squad. Pick a club in the selector, or press Enter on a team in Competitions.
+   - **Club:** your board's confidence and season goals (live ✓ / ✗) and the best of any club (standing, trophies, best players, staff, sponsors, playstyle, recent series) and its squad. Pick a club in the selector, or press Enter on a team in Competitions.
    - **Squad:** choose your five starters (*Start / bench*) and promote academy players.
    - **Training:** each player's plan: attributes to work on and the practice / rest / stream bar; presets for the whole squad.
    - **Development:** your coaches' monthly report: every player's change in control, judgment, and mental attributes since last month, with each coach's notes.
