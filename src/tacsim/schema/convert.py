@@ -15,15 +15,20 @@ from tacsim.models.circuit import (
     ReputationRules,
     StageDef,
 )
+from tacsim.models.finance import SponsorClause, SponsorDef
 from tacsim.models.rules import (
     AgeRules,
     ConditionRules,
     ContractRules,
     DevelopmentRules,
+    FinanceRules,
     PotentialRules,
     RetirementRules,
     RosterRules,
     Rules,
+    StaffRules,
+    TrainingPreset,
+    TrainingRules,
     TransferRules,
     YouthIntakeRules,
 )
@@ -100,6 +105,11 @@ def build_config(tuning: TuningSchema) -> SimConfig:
         half_length=tuning.match.half_length,
         overtime_lead=tuning.match.overtime_lead,
         overtime_guard=tuning.match.max_overtime_rounds_guard,
+        tactical_timeouts=tuning.match.tactical_timeouts,
+        overtime_timeouts=tuning.match.overtime_timeouts,
+        timeout_form_per_loss=tuning.match.timeout_form_per_loss,
+        timeout_max_losses=tuning.match.timeout_max_losses,
+        timeout_rounds=tuning.match.timeout_rounds,
         shield_keep_chance=tuning.carry_over.shield_keep_chance,
         pickup_chance=tuning.carry_over.pickup_chance,
         ult_per_kill=tuning.ultimate.per_kill,
@@ -123,6 +133,7 @@ def build_config(tuning: TuningSchema) -> SimConfig:
         post_plant_base_edge=tuning.round_flow.post_plant_base_edge,
         defender_hold_duel_edge=tuning.round_flow.defender_hold_duel_edge,
         bias_duel_weight=tuning.round_flow.bias_duel_weight,
+        tactic_duel_weight=tuning.round_flow.tactic_duel_weight,
         opening_trait_percent=dict(tuning.round_flow.opening_trait_percent),
         attack_plans={
             plan: AttackPlanConfig(
@@ -291,6 +302,44 @@ def build_rules(schema: RulesSchema) -> Rules:
         development=section(DevelopmentRules, schema.development),
         potential=section(PotentialRules, schema.potential),
         condition=section(ConditionRules, schema.condition),
+        training=TrainingRules(
+            **{
+                key: tupled(value)
+                for key, value in schema.training.model_dump().items()
+                if key != "presets"
+            },  # pyright: ignore[reportArgumentType]
+            presets=tuple(
+                TrainingPreset(
+                    name=preset.name,
+                    attributes=tuple(preset.attributes),
+                    practice=preset.practice,
+                    rest=preset.rest,
+                    stream=preset.stream,
+                )
+                for preset in schema.training.presets
+            ),
+        ),
+        finance=section(FinanceRules, schema.finance),
+        staff=section(StaffRules, schema.staff),
+    )
+
+
+def build_sponsors(data: DataSet) -> tuple[SponsorDef, ...]:
+    """Sponsor brands, in id order."""
+    return tuple(
+        SponsorDef(
+            id=item.id,
+            name=item.name,
+            tier=item.tier.value,
+            min_reputation=item.min_reputation,
+            base_per_month=item.base_per_month,
+            duration_months=item.duration_months,
+            clauses=tuple(
+                SponsorClause(clause.kind.value, clause.threshold, clause.event, clause.bonus)
+                for clause in item.clauses
+            ),
+        )
+        for item in sorted(data.sponsors, key=lambda sponsor: sponsor.id)
     )
 
 

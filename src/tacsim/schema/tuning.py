@@ -140,6 +140,10 @@ class MatchTuning(BaseModel):
     overtime_lead: PositiveInt
     max_overtime_rounds_guard: PositiveInt
     tactical_timeouts: NonNegativeInt
+    overtime_timeouts: NonNegativeInt
+    timeout_form_per_loss: Annotated[float, Field(ge=0.0)]
+    timeout_max_losses: PositiveInt
+    timeout_rounds: PositiveInt
 
     @model_validator(mode="after")
     def _check(self) -> Self:
@@ -233,6 +237,7 @@ class RoundFlowTuning(BaseModel):
     post_plant_base_edge: float
     defender_hold_duel_edge: float
     bias_duel_weight: Annotated[float, Field(ge=0.0)]
+    tactic_duel_weight: Annotated[float, Field(ge=0.0)]  # tactic matrix also in pre fights
     opening_trait_percent: dict[Trait, Annotated[int, Field(ge=1, le=500)]]
 
     @model_validator(mode="after")

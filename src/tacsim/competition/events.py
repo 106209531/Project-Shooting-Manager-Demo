@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from tacsim.competition.formats import (
+    Outcome,
     Stage,
     StageResult,
     double_elimination,
@@ -22,6 +23,17 @@ from tacsim.models.circuit import CIRCUIT_POINTS_SOURCE, Circuit, EventDef, Stag
 INTERNATIONAL = "INTL"
 
 
+@dataclass(frozen=True, slots=True)
+class ExitRecord:
+    """A team's last series in an event: how its run ended."""
+
+    label: str
+    won: bool
+    opponent: str
+    winner_maps: int
+    loser_maps: int
+
+
 @dataclass(slots=True)
 class SeasonCircuit:
     """Results and Circuit Points of one season."""
@@ -32,6 +44,10 @@ class SeasonCircuit:
     )
     points: dict[str, int] = field(default_factory=dict[str, int])
     previous_points: dict[str, int] = field(default_factory=dict[str, int])
+    #: event id -> team id -> that team's last series in the event
+    exits: dict[str, dict[str, ExitRecord]] = field(
+        default_factory=dict[str, dict[str, ExitRecord]]
+    )
 
     def place(self, event_id: str, group: str, team_id: str) -> int | None:
         order = self.placements.get(event_id, {}).get(group, [])
@@ -68,7 +84,10 @@ def run_event(event: EventDef, seeded: Sequence[str], regions: Mapping[str, Regi
         playing = current[len(direct) :]
         if stage.format is StageFormat.DOUBLE_ELIMINATION and not event.regional:
             playing = avoid_same_region_openers(playing, regions)
-        result: StageResult = yield from _stage(stage, playing)
+        games = _stage(stage, playing)
+        if len(event.stages) > 1:
+            games = _labelled(games, stage.name)
+        result: StageResult = yield from games
         last = index == len(event.stages) - 1
         if last:
             return StageResult(order=result.order + eliminated)
@@ -76,6 +95,20 @@ def run_event(event: EventDef, seeded: Sequence[str], regions: Mapping[str, Regi
         eliminated = [t for t in result.order if t not in advancing] + eliminated
         current = direct + advancing
     return StageResult(order=current + eliminated)
+
+
+def _labelled(stage: Stage, prefix: str) -> Stage:
+    """Prefix every pairing label with the stage name ("Playoffs: Upper")."""
+    try:
+        request = next(stage)
+        while True:
+            outcomes: list[Outcome] = yield [
+                replace(pairing, label=f"{prefix}: {pairing.label}") for pairing in request
+            ]
+            request = stage.send(outcomes)
+    except StopIteration as stop:
+        result: StageResult = stop.value
+        return result
 
 
 def avoid_same_region_openers(teams: Sequence[str], regions: Mapping[str, Region]) -> list[str]:

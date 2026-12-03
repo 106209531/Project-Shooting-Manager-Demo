@@ -16,6 +16,7 @@ from tacsim.sim.events import (
     RoundEnded,
     RoundEndReason,
     RoundStarted,
+    TimeoutCalled,
     UltimateUsed,
 )
 from tacsim.sim.match import MatchResult
@@ -56,6 +57,12 @@ def render_events(
         match event:
             case HalfStarted(number=number, overtime=overtime):
                 lines.append("=== Overtime ===" if overtime else f"=== Half {number} ===")
+            case TimeoutCalled():
+                lines.append(
+                    f"  ** {name(event.team)} call a tactical timeout: "
+                    f"+{event.form_bonus:.2f} form for {event.rounds} rounds "
+                    f"({event.remaining} left)"
+                )
             case RoundStarted():
                 lines.append(
                     f"Round {event.number} | {name(event.attack_team)} attack "

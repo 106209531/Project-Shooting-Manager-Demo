@@ -108,8 +108,6 @@
       "game_sense",
       "communication"
     ],
-    "focus_bonus_percent": 50,
-    "rest_growth_percent": 30,
     "mastery_per_map": 2
   },
   "potential": {
@@ -148,7 +146,247 @@
     "morale_max": 90,
     "morale_rest_point": 60,
     "fatigue_per_map": 6,
-    "fatigue_weekly_recovery": 10,
-    "fatigue_rest_recovery": 25
+    "fatigue_weekly_recovery": 10
+  },
+  "training": {
+    "default_practice": 75,
+    "default_rest": 25,
+    "default_stream": 0,
+    "max_focus_attributes": 3,
+    "focus_bonus_percent": 50,
+    "unfocused_growth_percent": 80,
+    "practice_fatigue_per_10": 1,
+    "rest_morale_threshold": 50,
+    "stream_income_base": 300,
+    "stream_income_per_thousand_fans": 2,
+    "stream_fans_per_point": 2,
+    "presets": [
+      {
+        "name": "balanced",
+        "attributes": [],
+        "practice": 75,
+        "rest": 25,
+        "stream": 0
+      },
+      {
+        "name": "mechanics",
+        "attributes": [
+          "aim",
+          "reflexes",
+          "clutch"
+        ],
+        "practice": 75,
+        "rest": 25,
+        "stream": 0
+      },
+      {
+        "name": "tactics",
+        "attributes": [
+          "game_sense",
+          "positioning",
+          "utility"
+        ],
+        "practice": 75,
+        "rest": 25,
+        "stream": 0
+      },
+      {
+        "name": "teamwork",
+        "attributes": [
+          "communication",
+          "mentality",
+          "consistency"
+        ],
+        "practice": 75,
+        "rest": 25,
+        "stream": 0
+      },
+      {
+        "name": "recovery",
+        "attributes": [],
+        "practice": 30,
+        "rest": 70,
+        "stream": 0
+      },
+      {
+        "name": "content",
+        "attributes": [],
+        "practice": 55,
+        "rest": 20,
+        "stream": 25
+      }
+    ]
+  },
+  "finance": {
+    "league_subsidy_per_team": 105000,
+    "league_reputation_start": {
+      "EA": 55,
+      "NR": 55,
+      "SS": 45,
+      "WF": 60
+    },
+    "league_reputation_by_place": [
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        8,
+        1
+      ],
+      [
+        99,
+        0
+      ]
+    ],
+    "league_reputation_reversion_percent": 10,
+    "league_reputation_min": 10,
+    "league_reputation_max": 100,
+    "stipend_support_bands": [
+      [
+        30,
+        12000
+      ],
+      [
+        50,
+        7000
+      ],
+      [
+        70,
+        3000
+      ],
+      [
+        100,
+        0
+      ]
+    ],
+    "operations_base": 3000,
+    "operations_per_reputation": 60,
+    "debt_operations_percent": 60,
+    "travel_per_international_event": 25000,
+    "qualification_bonus": {
+      "tr_premiere_1": 20000,
+      "tr_premiere_2": 25000,
+      "tr_sovereign": 40000
+    },
+    "attendance_base": 1000,
+    "attendance_per_thousand_fans": 6,
+    "arena_capacity": 12000,
+    "attendance_noise_percent": 10,
+    "ticket_price_base_hundredths": 80,
+    "ticket_price_per_reputation_hundredths": 1,
+    "fans_per_reputation": 2000,
+    "fans_per_series_win": 500,
+    "fans_per_series_loss": -150,
+    "fans_by_place": [
+      [
+        1,
+        40000
+      ],
+      [
+        2,
+        20000
+      ],
+      [
+        4,
+        10000
+      ],
+      [
+        8,
+        4000
+      ],
+      [
+        99,
+        0
+      ]
+    ],
+    "fans_international_percent": 200,
+    "fans_monthly_decay_permille": 12,
+    "merch_per_thousand_fans": 20,
+    "sponsor_slots": 5,
+    "sponsor_value_percent": 9,
+    "sponsor_offer_chance_percent": 15,
+    "sponsor_offer_weeks": 4,
+    "request_base_percent": 50,
+    "request_per_reputation_point": 3,
+    "request_tier_step_percent": 8,
+    "request_min_percent": 5,
+    "request_max_percent": 90,
+    "request_cooldown_weeks": 8,
+    "requests_per_month": 3,
+    "shoot_chance_percent": 15,
+    "shoot_day_percent": 40,
+    "shoot_day_fatigue": 8,
+    "shoot_campaign_percent": 100,
+    "shoot_campaign_fatigue": 20,
+    "shoot_campaign_fans": 6000,
+    "collection_months": 12,
+    "collection_base": 2500,
+    "collection_per_thousand_fans": 8,
+    "wage_budget_percent": 75,
+    "wage_budget_floor": 18000,
+    "wage_budget_headroom_percent": 25,
+    "transfer_budget_percent": 60,
+    "academy_budget": 6000,
+    "reserve_months_warning": 3,
+    "wage_income_warning_percent": 80,
+    "club_value_per_fan": 2
+  },
+  "staff": {
+    "slots": {
+      "head_coach": 1,
+      "coach": 3,
+      "analyst": 1,
+      "scout": 2
+    },
+    "start_roles": {
+      "head_coach": 1,
+      "coach": 2,
+      "analyst": 1,
+      "scout": 1
+    },
+    "free_pool": 40,
+    "yearly_newcomers": 12,
+    "age_min": 26,
+    "age_max": 62,
+    "retire_age": 65,
+    "main_skill_base": 20,
+    "main_skill_per_reputation_percent": 50,
+    "free_main_skill_mean": 42,
+    "skill_stddev": 12,
+    "other_skill_gap": 22,
+    "wage_base": 300,
+    "wage_per_point": 10,
+    "severance_months": 3,
+    "hire_reserve_months": 3,
+    "coach_bonus_at_100": 30,
+    "assistant_percent": 25,
+    "coach_bonus_cap": 45,
+    "scout_weeks": 2,
+    "scout_noise": 10,
+    "base_knowledge": 0,
+    "unknown_width": 1000,
+    "analyst_knowledge_percent": 80,
+    "analyst_habit_noise_at_0": 25,
+    "analyst_condition_noise_at_0": 30,
+    "negotiation_markup_per_point_hundredths": 30,
+    "negotiation_noise_percent": 5,
+    "negotiation_fail_below": 60,
+    "negotiation_fail_per_point_hundredths": 60,
+    "talks_blocked_weeks": 4,
+    "veto_noise_per_point": 30,
+    "lineup_noise_per_point": 6,
+    "tactics_sharpness_per_point": 1000,
+    "feedback_memory_rounds": 6,
+    "timeout_after_losses_at_0": 5,
+    "timeout_feedback_step": 25
   }
 }

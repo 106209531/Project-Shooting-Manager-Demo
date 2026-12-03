@@ -166,6 +166,16 @@ class _Round:
             Stat.EXECUTE_EDGE,
             config.tactic_matrix[(setup.plan, setup.setup)],
         )
+        # A plan that counters the setup also wins more of the fights before activation.
+        # Only the counter matters here, so the matrix is centred on its mean.
+        matrix = config.tactic_matrix
+        centre = sum(matrix.values()) / len(matrix)
+        book.add_base(
+            Side.ATTACK,
+            Window.PRE,
+            Stat.DUEL_EDGE,
+            config.tactic_duel_weight * (matrix[(setup.plan, setup.setup)] - centre),
+        )
         book.add_base(Side.DEFENSE, Window.ALWAYS, Stat.HOLD_EDGE, defense.hold_edge)
         # Defenders hold prepared angles before activation; attackers do after it.
         book.add_base(Side.DEFENSE, Window.PRE, Stat.DUEL_EDGE, config.defender_hold_duel_edge)

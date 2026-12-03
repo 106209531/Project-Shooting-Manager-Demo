@@ -54,7 +54,11 @@
     "half_length": 12,
     "overtime_lead": 2,
     "max_overtime_rounds_guard": 60,
-    "tactical_timeouts": 2
+    "tactical_timeouts": 2,
+    "overtime_timeouts": 1,
+    "timeout_form_per_loss": 0.15,
+    "timeout_max_losses": 3,
+    "timeout_rounds": 2
   },
   "carry_over": {
     "shield_keep_chance": 0.5,
@@ -98,7 +102,8 @@
     ],
     "post_plant_base_edge": 0.45,
     "defender_hold_duel_edge": 0.1,
-    "bias_duel_weight": 0.18
+    "bias_duel_weight": 0.18,
+    "tactic_duel_weight": 2.0
   },
   "tactics": {
     "attack": {

@@ -618,7 +618,7 @@
           {
             "stat": "duel_edge",
             "op": "add",
-            "value": 0.2
+            "value": 0.22
           }
         ],
         "free_charges_per_round": 1

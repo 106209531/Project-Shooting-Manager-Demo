@@ -22,9 +22,13 @@ from tacsim.schema.types import (
 
 
 class SponsorTier(StrEnum):
-    LOCAL = "local"
-    REGIONAL = "regional"
-    GLOBAL = "global"
+    """Brand size, smallest to biggest (docs/management.md section 7)."""
+
+    D = "D"
+    C = "C"
+    B = "B"
+    A = "A"
+    S = "S"
 
 
 class SponsorClauseKind(StrEnum):

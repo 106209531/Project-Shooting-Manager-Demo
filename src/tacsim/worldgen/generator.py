@@ -97,6 +97,11 @@ def _word(rng: Rng, pool: SyllablePoolSchema, middle_chance: float) -> str:
     return (start + middle + end).capitalize()
 
 
+def syllable_word(rng: Rng, pool: SyllablePoolSchema, middle_chance: float) -> str:
+    """A generated name part (public for staff generation)."""
+    return _word(rng, pool, middle_chance)
+
+
 def _weighted_key(rng: Rng, weights: dict[str, int]) -> str:
     keys = list(weights)
     return keys[rng.weighted_index([weights[key] for key in keys])]
