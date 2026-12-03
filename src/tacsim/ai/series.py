@@ -272,6 +272,23 @@ class SeriesRunner:
         )
         return MatchRunner(setup, self.rng)
 
+    def coach_timeouts(self, match: MatchRunner) -> list[str]:
+        """Head coaches of teams the caller does not steer call a timeout after a losing
+        streak (their Feedback sets how long). Returns the teams that called one."""
+        called: list[str] = []
+        for team_id in sorted(self.coaches):
+            if team_id in self.manual:
+                continue
+            state = match.team(team_id)
+            if (
+                state.loss_streak >= self.coaches[team_id].timeout_after()
+                and match.timeouts_left(team_id) > 0
+                and state.timeout_rounds_left == 0
+            ):
+                match.call_timeout(team_id)
+                called.append(team_id)
+        return called
+
     def finish_map(self, result: MatchResult) -> None:
         self.maps.append(result)
         self.wins[result.winner_team] += 1
@@ -315,6 +332,7 @@ def play_series(
     while not runner.done:
         match = runner.start_map()
         while not match.done:
+            runner.coach_timeouts(match)
             match.play_round()
         runner.finish_map(match.result())
     return runner.result()

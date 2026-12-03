@@ -45,6 +45,11 @@ def is_prospect(player: PlayerRecord, rules: Rules) -> bool:
     return player.age < rules.ages.pro_min
 
 
+def available_to_play(player: PlayerRecord, rules: Rules) -> bool:
+    """Eligible and not out injured or held up by a random event."""
+    return eligible_to_play(player, rules) and player.unavailable_weeks == 0
+
+
 def eligible_to_play(player: PlayerRecord, rules: Rules) -> bool:
     """Only players on pro contracts aged 18+ may play tier-1 matches."""
     contract = player.contract

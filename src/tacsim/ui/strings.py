@@ -563,3 +563,17 @@ STAFF_TAB_MINE = "Your staff"
 STAFF_TAB_MARKET = "Staff market"
 COMP_TAB_CIRCUIT = "Circuit"
 COMP_TAB_EVENT = "Event standings and matches"
+
+# ------------------------------------------------------------------ board and jobs
+STOP_FIRED = "You have been dismissed. Choose your next club."
+JOB_TITLE = "Clubs that want you"
+JOB_TEXT = (
+    "Manager reputation {reputation} | clubs managed {clubs} | titles {titles}. "
+    "Pick a club to continue your career there."
+)
+JOB_ACCEPT = "Take the job"
+JOB_TAKEN = "You are the new manager of {name}."
+CLUB_BOARD = "Board confidence and season goals"
+CLUB_MANAGER = "Manager reputation {reputation} | titles {titles} | clubs managed {clubs}"
+HOME_BOARD = "Board: {confidence} ({mood})"
+HOME_TODO_BOARD = "The board is worried: {goal} (Club)"

@@ -16,9 +16,10 @@ from textual.message import Message
 from textual.widgets import Button, DataTable, Select, Static
 
 from tacsim.career import manager
-from tacsim.career.club import club_profile
+from tacsim.career.club import board_status, club_profile
 from tacsim.career.season import Career
 from tacsim.core.ratings import format_rating
+from tacsim.management.board import mood
 from tacsim.ui import strings
 from tacsim.ui.player_card import player_card
 from tacsim.ui.sortable_table import SortableTable
@@ -108,6 +109,31 @@ class ClubView(Horizontal):
             + "\n"
         )
         text.append(strings.CLUB_VALUE.format(value=profile.value) + "\n")
+        if self.team_id == manager.my_team(career).id:
+            board = career.board
+            text.append("\n" + strings.CLUB_BOARD + "\n", style="bold underline")
+            filled = board.confidence * STYLE_BAR // 100
+            colour = (
+                "#4ade80"
+                if board.confidence >= 60
+                else "#facc15"
+                if board.confidence >= 35
+                else "#f87171"
+            )
+            text.append("  ")
+            text.append("█" * filled, style=colour)
+            text.append("░" * (STYLE_BAR - filled), style="dim")
+            text.append(f" {board.confidence} ({mood(board.confidence)})\n")
+            for status in board_status(career):
+                mark, style = ("✓", "#4ade80") if status.on_track else ("✗", "#f87171")
+                text.append(f"  {mark} ", style=style)
+                text.append(status.text + "\n")
+            text.append(
+                strings.CLUB_MANAGER.format(
+                    reputation=board.manager_reputation, titles=board.titles, clubs=len(board.clubs)
+                )
+                + "\n"
+            )
         text.append("\n" + strings.CLUB_TROPHIES + "\n", style="bold underline")
         if profile.trophies:
             for season, event_id in profile.trophies:

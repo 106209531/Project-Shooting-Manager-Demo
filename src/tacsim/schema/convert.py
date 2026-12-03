@@ -15,12 +15,15 @@ from tacsim.models.circuit import (
     ReputationRules,
     StageDef,
 )
+from tacsim.models.events import EventCondition, EventEffect, RandomEvent
 from tacsim.models.finance import SponsorClause, SponsorDef
 from tacsim.models.rules import (
     AgeRules,
+    BoardRules,
     ConditionRules,
     ContractRules,
     DevelopmentRules,
+    EventRules,
     FinanceRules,
     PotentialRules,
     RetirementRules,
@@ -321,6 +324,28 @@ def build_rules(schema: RulesSchema) -> Rules:
         ),
         finance=section(FinanceRules, schema.finance),
         staff=section(StaffRules, schema.staff),
+        events=section(EventRules, schema.events),
+        board=section(BoardRules, schema.board),
+    )
+
+
+def build_events(data: DataSet) -> tuple[RandomEvent, ...]:
+    """Random events, in id order."""
+    return tuple(
+        RandomEvent(
+            id=item.id,
+            name=item.name,
+            scope=item.scope.value,
+            weight=item.weight,
+            text_key=item.text_key,
+            conditions=tuple(
+                EventCondition(c.field.value, c.comparison.value, c.value) for c in item.conditions
+            ),
+            effects=tuple(
+                EventEffect(e.field.value, e.change, e.duration_weeks) for e in item.effects
+            ),
+        )
+        for item in sorted(data.events, key=lambda event: event.id)
     )
 
 

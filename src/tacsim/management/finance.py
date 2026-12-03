@@ -208,8 +208,22 @@ def init_finance(
     return state
 
 
+def surplus(world: WorldState, team: TeamRecord, rules: FinanceRules) -> int:
+    """Funds above ``rich_reserve_months`` of running costs (0 for most clubs)."""
+    reserve = monthly_costs(world, team, rules) * rules.rich_reserve_months
+    return max(0, team.funds - reserve)
+
+
+def is_rich(world: WorldState, team: TeamRecord, rules: FinanceRules) -> bool:
+    return surplus(world, team, rules) > 0
+
+
 def set_budgets(state: FinanceState, world: WorldState, rules: FinanceRules) -> None:
-    """Season start: the board sets each team's budgets from its recurring income."""
+    """Season start: the board sets each team's budgets from its recurring income.
+
+    Rich clubs (funds well above their running costs) get room to spend the surplus:
+    more wage headroom and part of the surplus in the transfer budget.
+    """
     for team_id in sorted(state.teams):
         team = world.teams[team_id]
         finance = state.teams[team_id]
@@ -223,6 +237,11 @@ def set_budgets(state: FinanceState, world: WorldState, rules: FinanceRules) -> 
             headroom if team.funds >= 0 else 0,
         )
         finance.transfer_budget = max(0, team.funds) * rules.transfer_budget_percent // 100
+        extra = surplus(world, team, rules)
+        if extra:
+            rich_headroom = current * (100 + rules.rich_wage_headroom_percent) // 100
+            finance.wage_budget = max(finance.wage_budget, rich_headroom)
+            finance.transfer_budget += extra * rules.rich_transfer_percent // 100
         finance.transfer_spent = 0
         finance.academy_budget = max(rules.academy_budget, wage_bill(world, team_id, youth=True))
 

@@ -271,7 +271,7 @@ Inspired by the finance systems of current esports management games and adapted 
 
 **Estimates:** club value = squad value + fans × 2 + funds. Runway = funds / monthly recurring deficit; one-off items are left out.
 
-Board confidence and firing remain an M7 item.
+Board confidence and dismissal: see section 11.
 
 ## 8. Staff (M6, owner request)
 
@@ -331,4 +331,43 @@ Playing seven days gives exactly the same world as playing the week in one go (t
 **Inbox.** Every piece of news is a message with a sender, subject, body, folder, and date, laid out like a desktop mail client: folders with unread counts (Inbox, Unread, Matches, Competitions, Transfers, Scouting, Finances, Staff, Development, Club), the message list (unread in bold), and a reading pane. Opening a message marks it read; messages can be marked unread or deleted. Scouting reports come from the scout, the monthly development report from a coach, match results list the maps. A result the manager just watched does not stop Continue. The inbox keeps the latest 400 messages and is saved with the career.
 
 **Screen size.** Pages are laid out for a terminal at least 150 columns wide: no table scrolls sideways (wide tables cut their widest columns, and long pages are split into sub-pages: Finances, Staff, Competitions).
+
+## 10. Random events (M7)
+
+`data/events.json` lists the events; `rules.json` (`events`) holds the odds. Every club rolls `team_chance_percent` (6%) once a week, on the last day of the week. On a hit, one event is drawn by weight among those whose conditions hold right now: a player event for a qualifying senior player, or a team event for the club (team values are the starters' averages, the club's reputation, or its funds).
+- **available** -1: the player is out for `duration_weeks` (injury, visa). Each week one week heals; the manager is told when they are fit. Before a match day, AI clubs rest unavailable starters and the manager's team swaps each one for the best available bench player (with a note in the inbox).
+- **morale, form, fatigue:** change the player at once (all starters for team events). Morale and form drift back by themselves, so their duration only describes the event.
+- **reputation:** for a player, the club gains `player_reputation_fans` (1,500) fans per point; for a team, the club's reputation changes.
+- **chemistry:** every starter's morale moves by half of the change.
+- **funds:** paid at once, booked as a sponsor bonus.
+
+The manager gets a letter for each event at their club, from the medical team, the head coach, the media officer, and so on. AI clubs have events too.
+
+## 11. The board (M7)
+
+All numbers are in `rules.json` (`board`).
+
+**Goals** (set at the start of each season and when the manager joins a club):
+- **Regional place** by Circuit Points, from the club's reputation rank in its region: rank 1-3 must finish in the top 3, rank 4-6 the top 6, rank 7-9 the top 9, rank 10-12 the top 11.
+- **Reach an international event** for clubs with reputation 70 or more.
+- **No debt** at the season review.
+
+**Confidence** (0 to 100, starts at 60) moves with:
+- every finished event: one point per place above or below the expected place (the club's reputation rank in regional events, the middle of the field in international ones), capped at ±8, plus 6 for a title;
+- reaching an international event: +3 (once a season);
+- debt at a month close: -3.
+
+**Season review** (week 41, after the Sovereign): every goal met gives +10, every goal missed -10. The Club page shows the goals live with ✓ / ✗, and the review arrives in the inbox. At the start of the next season confidence drifts 25% back toward 60; at 70 or more the board adds 15% to the transfer budget, at 35 or less it cuts 25%.
+
+**Dismissal:** confidence below 20 at the review, below 5 at any time, or funds below -250,000 at a month close. The manager's reputation (starts at 40; +3 per goal met, +5 per title, -8 when dismissed) decides who calls: up to three clubs with reputation at most the manager's +15, preferring clubs low in their standings. The manager picks one and continues the same save there (confidence 55, new goals). Headless runs take the first offer.
+
+## 12. AI clubs with money to spend (M7)
+
+A club is **rich** when its funds exceed 36 months of running costs (wages plus operations). Rich AI clubs:
+- get more wage headroom (+60% over the current bill) and 60% of the surplus added to the transfer budget;
+- shop in every region, try up to eight targets, and may buy two upgrades per window (no club ever sells below five senior players);
+- renew their starters at a 40% premium on the market wage;
+- replace a staff member when a free one is at least 15 rating points better (paying severance).
+
+AI head coaches also call **tactical timeouts** after a losing streak, by their Feedback, exactly like a delegated head coach.
 

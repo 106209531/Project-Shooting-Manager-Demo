@@ -9,8 +9,9 @@ from dataclasses import dataclass
 from tacsim.ai.roster_ai import valuation
 from tacsim.career import manager
 from tacsim.career.opponent import recent_results
-from tacsim.career.season import Career
+from tacsim.career.season import Career, goal_text
 from tacsim.management import finance as money
+from tacsim.models.board import GoalKind
 
 BEST_PLAYERS = 3
 TOP_SPONSORS = 3
@@ -84,3 +85,30 @@ def club_profile(career: Career, team_id: str) -> ClubProfile:
         sponsors=tuple(by_id[c.sponsor_id].name for c in sponsors[:TOP_SPONSORS]),
         recent=recent_results(career, team_id),
     )
+
+
+@dataclass(frozen=True, slots=True)
+class GoalStatus:
+    text: str
+    on_track: bool  # met so far (the review at season close decides)
+
+
+def board_status(career: Career) -> list[GoalStatus]:
+    """The manager's season goals and whether each is on track right now."""
+    team_id = manager.my_team(career).id
+    world = career.world
+    statuses: list[GoalStatus] = []
+    for goal in career.board.goals:
+        if goal.kind is GoalKind.PLACE:
+            place = career.standings(team_id)
+            text = f"{goal_text(goal)}: now {place}"
+            on_track = place <= goal.target
+        elif goal.kind is GoalKind.QUALIFY:
+            text = goal_text(goal)
+            on_track = career.board.qualified
+        else:
+            funds = world.teams[team_id].funds
+            text = f"{goal_text(goal)}: funds {funds:,}"
+            on_track = funds >= 0
+        statuses.append(GoalStatus(text, on_track))
+    return statuses

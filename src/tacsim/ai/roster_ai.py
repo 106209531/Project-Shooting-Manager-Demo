@@ -10,8 +10,10 @@ import contextlib
 from typing import Protocol
 
 from tacsim.core.rng import Rng
+from tacsim.management import finance as money
 from tacsim.management.contracts import (
     RuleViolationError,
+    available_to_play,
     eligible_to_play,
     promote_to_pro,
     renew,
@@ -49,11 +51,11 @@ def market_wage(player: PlayerRecord) -> int:
 
 
 def set_lineup(world: WorldState, team: TeamRecord, rules: Rules) -> None:
-    """Best five eligible players start; everyone else is on the bench."""
+    """Best five available players start; everyone else is on the bench."""
     senior = sorted(
         team.senior,
         key=lambda pid: (
-            not eligible_to_play(world.players[pid], rules),
+            not available_to_play(world.players[pid], rules),
             -world.players[pid].average,
             pid,
         ),
@@ -99,14 +101,17 @@ def contract_decisions(
             wants = player.age <= RENEW_MAX_AGE and (
                 player_id in starters or rng.randbelow(100) < 40
             )
-            raise_ = market_wage(player) - contract.wage
+            wage = market_wage(player)
+            if player_id in starters and money.is_rich(world, team, rules.finance):
+                wage = wage * (100 + rules.finance.rich_renewal_premium_percent) // 100
+            raise_ = wage - contract.wage
             if wants and budgets is not None and raise_ > 0:
                 wants = budgets.allows(team_id, wage=raise_)
             if wants:
                 renew(
                     world,
                     player_id,
-                    wage=market_wage(player),
+                    wage=wage,
                     seasons=1 + rng.randbelow(2),
                     rules=rules,
                 )
@@ -252,6 +257,9 @@ BID_MIN_UPGRADE = 80  # hundredths: only bid for a clear upgrade on the weakest 
 BID_MAX_AGE = 28
 BID_VALUE_MONTHS = 24  # valuation = wage x months when there is no release clause
 BID_WAGE_RESERVE_MONTHS = 6
+RICH_BUYS = 2  # upgrades a rich club may buy per window
+BID_CANDIDATES = 3  # targets a club tries, best first
+RICH_CANDIDATES = 8
 
 
 def valuation(player: PlayerRecord) -> int:
@@ -273,8 +281,9 @@ def fee_bids(
 ) -> int:
     """Each team may buy one clear upgrade from a rival in its own region per window.
 
-    Sellers keep their two best starters; the fee is the release clause or valuation.
-    Returns the number of completed transfers.
+    Rich clubs (see ``finance.is_rich``) look in every region and may buy two. Sellers
+    keep their two best starters; the fee is the release clause or valuation. Returns
+    the number of completed transfers.
     """
     order = sorted(world.teams)
     rng.shuffle(order)
@@ -285,50 +294,75 @@ def fee_bids(
         team = world.teams[team_id]
         if not team.roster:
             continue
-        weakest = min(team.roster, key=lambda pid: (world.players[pid].average, pid))
-        floor = world.players[weakest].average + BID_MIN_UPGRADE
-        candidates: list[PlayerRecord] = []
-        for seller in sorted(world.teams.values(), key=lambda t: t.id):
-            if seller.id == team_id or seller.id in skip or seller.region is not team.region:
-                continue
-            protected = set(sorted(seller.roster, key=lambda pid: -world.players[pid].average)[:2])
-            for pid in seller.senior:
-                player = world.players[pid]
-                if (
-                    pid not in protected
-                    and eligible_to_play(player, rules)
-                    and player.age <= BID_MAX_AGE
-                    and player.average >= floor
-                ):
-                    candidates.append(player)
-        for player in sorted(candidates, key=lambda p: (-p.average, p.id))[:3]:
-            fee = valuation(player)
-            wage = market_wage(player)
-            if team.funds < fee + wage * BID_WAGE_RESERVE_MONTHS:
-                continue
-            if budgets is not None and not budgets.allows(team_id, wage=wage, fee=fee):
-                continue
-            if len(team.senior) >= rules.roster.senior_max:
-                break  # no roster room; the team keeps its squad this window
-            try:
-                transfer(
-                    world,
-                    player.id,
-                    team_id,
-                    fee=fee,
-                    wage=wage,
-                    seasons=1 + rng.randbelow(3),
-                    calendar=calendar,
-                    rules=rules,
-                )
-            except RuleViolationError:
-                continue
-            done += 1
-            if budgets is not None:
-                budgets.spend(team_id, fee)
-            set_lineup(world, team, rules)
-            seller_id = player.history[-2].team_id if len(player.history) > 1 else None
-            if seller_id in world.teams:
-                set_lineup(world, world.teams[seller_id], rules)
-            break
+        rich = money.is_rich(world, team, rules.finance)
+        for _ in range(RICH_BUYS if rich else 1):
+            done += _one_bid(
+                world, team, calendar, rng, rules, skip=skip, budgets=budgets, rich=rich
+            )
     return done
+
+
+def _one_bid(
+    world: WorldState,
+    team: TeamRecord,
+    calendar: WindowCalendar,
+    rng: Rng,
+    rules: Rules,
+    *,
+    skip: frozenset[str],
+    budgets: Budgets | None,
+    rich: bool,
+) -> int:
+    """Try to buy one upgrade for ``team``. Returns 1 when a transfer happened."""
+    team_id = team.id
+    weakest = min(team.roster, key=lambda pid: (world.players[pid].average, pid))
+    floor = world.players[weakest].average + BID_MIN_UPGRADE
+    candidates: list[PlayerRecord] = []
+    for seller in sorted(world.teams.values(), key=lambda t: t.id):
+        if seller.id == team_id or seller.id in skip:
+            continue
+        if seller.region is not team.region and not rich:
+            continue
+        if len(seller.senior) <= rules.roster.starters:
+            continue  # a club never sells below a full lineup
+        protected = set(sorted(seller.roster, key=lambda pid: -world.players[pid].average)[:2])
+        for pid in seller.senior:
+            player = world.players[pid]
+            if (
+                pid not in protected
+                and eligible_to_play(player, rules)
+                and player.age <= BID_MAX_AGE
+                and player.average >= floor
+            ):
+                candidates.append(player)
+    tries = RICH_CANDIDATES if rich else BID_CANDIDATES
+    for player in sorted(candidates, key=lambda p: (-p.average, p.id))[:tries]:
+        fee = valuation(player)
+        wage = market_wage(player)
+        if team.funds < fee + wage * BID_WAGE_RESERVE_MONTHS:
+            continue
+        if budgets is not None and not budgets.allows(team_id, wage=wage, fee=fee):
+            continue
+        if len(team.senior) >= rules.roster.senior_max:
+            break  # no roster room; the team keeps its squad this window
+        try:
+            transfer(
+                world,
+                player.id,
+                team_id,
+                fee=fee,
+                wage=wage,
+                seasons=1 + rng.randbelow(3),
+                calendar=calendar,
+                rules=rules,
+            )
+        except RuleViolationError:
+            continue
+        if budgets is not None:
+            budgets.spend(team_id, fee)
+        set_lineup(world, team, rules)
+        seller_id = player.history[-2].team_id if len(player.history) > 1 else None
+        if seller_id in world.teams:
+            set_lineup(world, world.teams[seller_id], rules)
+        return 1
+    return 0

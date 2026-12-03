@@ -131,6 +131,35 @@ def ai_fill_staff(
     return hired
 
 
+def ai_upgrade_staff(
+    state: StaffState,
+    finance: FinanceState,
+    world: WorldState,
+    rules: StaffRules,
+    *,
+    rich: Collection[str],
+) -> int:
+    """Rich AI clubs replace their weakest member of a role when a free one is clearly
+    better (``ai_upgrade_gap`` rating points) and affordable. Returns the replacements."""
+    replaced = 0
+    for team_id in sorted(rich):
+        for role in StaffRole:
+            members = state.in_role(team_id, role)
+            if not members:
+                continue
+            weakest = min(members, key=lambda m, r=role: (m.rating(r), m.id))
+            best = max(state.free_agents(), key=lambda m, r=role: (m.rating(r), m.id), default=None)
+            if best is None or best.rating(role) < weakest.rating(role) + rules.ai_upgrade_gap:
+                continue
+            cost = staff_wage(best, role, rules) * rules.hire_reserve_months
+            if world.teams[team_id].funds < cost + weakest.wage * rules.severance_months:
+                continue
+            release(state, finance, world, weakest.id, rules)
+            hire(state, world, best.id, team_id, role=role, rules=rules)
+            replaced += 1
+    return replaced
+
+
 def age_staff(state: StaffState, rules: StaffRules) -> list[StaffMember]:
     """Season start: everyone ages a year; those at ``retire_age`` retire."""
     retired: list[StaffMember] = []

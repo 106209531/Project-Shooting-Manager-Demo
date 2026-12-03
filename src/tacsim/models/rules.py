@@ -179,6 +179,45 @@ class StaffRules:
     feedback_memory_rounds: int
     timeout_after_losses_at_0: int
     timeout_feedback_step: int
+    ai_upgrade_gap: int
+
+
+@dataclass(frozen=True, slots=True)
+class EventRules:
+    team_chance_percent: int
+    player_reputation_fans: int
+    chemistry_morale_percent: int
+    team_reputation_min: int
+    team_reputation_max: int
+
+
+@dataclass(frozen=True, slots=True)
+class BoardRules:
+    start_confidence: int
+    start_manager_reputation: int
+    place_goal_by_rank: tuple[tuple[int, int], ...]
+    place_goal_slack: int
+    qualify_goal_min_reputation: int
+    goal_weight: int
+    event_points_per_place: int
+    event_change_cap: int
+    title_bonus: int
+    qualified_bonus: int
+    debt_monthly_penalty: int
+    confidence_reversion_percent: int
+    fire_threshold: int
+    emergency_threshold: int
+    bankrupt_limit: int
+    budget_bonus_confidence: int
+    budget_bonus_percent: int
+    budget_cut_confidence: int
+    budget_cut_percent: int
+    reputation_per_goal: int
+    reputation_per_title: int
+    reputation_fired: int
+    offers: int
+    offer_reputation_margin: int
+    new_club_confidence: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,6 +275,10 @@ class FinanceRules:
     reserve_months_warning: int
     wage_income_warning_percent: int
     club_value_per_fan: int
+    rich_reserve_months: int
+    rich_wage_headroom_percent: int
+    rich_transfer_percent: int
+    rich_renewal_premium_percent: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -252,3 +295,5 @@ class Rules:
     training: TrainingRules
     finance: FinanceRules
     staff: StaffRules
+    events: EventRules
+    board: BoardRules

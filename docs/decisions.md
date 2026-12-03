@@ -4,6 +4,18 @@ Newest first. Each entry: date, decision, reason, and what it affects.
 
 ---
 
+## 2026-12-03: M7 board, random events, AI spending and timeouts (owner approved the plan)
+
+1. **Board** (management.md §11): season goals from the club's reputation rank (regional place, international event for clubs with reputation 70+, no debt), confidence moved by events, qualification, debt, and the season review in week 41; budget bonus or cut at season start. Dismissal below 20 at the review, below 5 at any time, or funds below -250,000. **Dismissed managers get up to three job offers** (owner's recommended option) and continue the same save at the club they pick; headless runs take the first offer. Manager reputation decides who calls.
+   - Tuning probe (seeds 3 and 4, six seasons, the manager's series played by the head coach): the biggest club was dismissed once in each seed after two poor seasons; mid and small clubs were never dismissed; confidence varies from about 30 to 100. Small clubs that beat their expectation still reach 100 quickly.
+2. **Random events** (management.md §10) from the existing data/events.json; 6% per club per week. New player field `unavailable_weeks` (saved, defaults to 0 for old saves). Morale and form effects apply at once and drift back naturally, so their durations are descriptive.
+3. **AI spending:** clubs with funds above 36 months of costs shop in every region (up to 8 targets, 2 buys a window), get wage headroom and part of the surplus as transfer budget, renew starters at +40%, and upgrade staff. Sellers never drop below five senior players (a crash in the first version of this change, found by career_sim).
+4. **AI timeouts:** head coaches of AI clubs call timeouts after a losing streak set by Feedback (in headless series and against the manager).
+
+**Results** (seed 2, 12 seasons, AI only): transfers 42 to 63 a season (as before); the median club ends season 12 with 2.70M (2.82M before); the richest still reaches 9.6M because the champion has nothing better to buy, so a further money sink stays open. Four seasons ended with one or two clubs slightly in debt (at most -52k). career_sim 20 seasons: PASS on seeds 1 and 2. 310 tests pass.
+
+---
+
 ## 2026-12-03: Day-by-day play, mail-client inbox, no sideways scrolling (owner's request)
 
 - **Days:** the week is split into three parts played on its first day, its match day (day 6), and its last day; the simulation itself is unchanged and seven days give the same world as one week. Continue stops for new mail, match day, after a match, or on request. (Assumption: the AI's weekly work happens on the first and last days, not spread over the week.)

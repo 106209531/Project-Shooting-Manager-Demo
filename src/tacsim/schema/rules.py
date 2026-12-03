@@ -211,6 +211,10 @@ class FinanceRules(BaseModel):
     reserve_months_warning: NonNegativeInt
     wage_income_warning_percent: Annotated[int, Field(ge=0, le=200)]
     club_value_per_fan: NonNegativeInt
+    rich_reserve_months: PositiveInt  # funds above this many months of costs are surplus
+    rich_wage_headroom_percent: Annotated[int, Field(ge=0, le=300)]  # for rich clubs
+    rich_transfer_percent: Percent  # share of the surplus added to the transfer budget
+    rich_renewal_premium_percent: Annotated[int, Field(ge=0, le=200)]  # starters' raise
 
     @model_validator(mode="after")
     def _check(self) -> Self:
@@ -315,6 +319,7 @@ class StaffRules(BaseModel):
     feedback_memory_rounds: PositiveInt  # rounds of the opponent the head coach reads
     timeout_after_losses_at_0: PositiveInt  # losses in a row before a delegated timeout
     timeout_feedback_step: PositiveInt  # one loss fewer per this many feedback points
+    ai_upgrade_gap: NonNegativeInt  # rich AI clubs replace staff this much worse than a free one
 
     @model_validator(mode="after")
     def _check(self) -> Self:
@@ -326,6 +331,53 @@ class StaffRules(BaseModel):
                 raise ValueError(f"staff: start_roles.{role} exceeds its slots")
         if not self.age_min <= self.age_max < self.retire_age:
             raise ValueError("staff: need age_min <= age_max < retire_age")
+        return self
+
+
+class EventRules(BaseModel):
+    model_config = STRICT_CONFIG
+    team_chance_percent: Percent  # chance per team per week that something happens
+    player_reputation_fans: NonNegativeInt  # club fans per point of a player's reputation
+    chemistry_morale_percent: Percent  # team chemistry changes morale by this share
+    team_reputation_min: Annotated[int, Field(ge=0, le=100)]
+    team_reputation_max: Annotated[int, Field(ge=0, le=100)]
+
+
+class BoardRules(BaseModel):
+    model_config = STRICT_CONFIG
+    start_confidence: Percent
+    start_manager_reputation: Percent
+    place_goal_by_rank: list[tuple[PositiveInt, PositiveInt]]  # (reputation rank or better, place)
+    place_goal_slack: NonNegativeInt  # places of slack below the expected place
+    qualify_goal_min_reputation: Percent  # clubs this big must reach an international event
+    goal_weight: NonNegativeInt  # confidence won or lost per goal at the season review
+    event_points_per_place: NonNegativeInt  # per place above or below the expected place
+    event_change_cap: NonNegativeInt
+    title_bonus: NonNegativeInt
+    qualified_bonus: NonNegativeInt
+    debt_monthly_penalty: NonNegativeInt
+    confidence_reversion_percent: Percent  # pull back toward the start at each season start
+    fire_threshold: Percent  # at the season review
+    emergency_threshold: Percent  # any time
+    bankrupt_limit: int  # funds below this at a month close mean dismissal
+    budget_bonus_confidence: Percent
+    budget_bonus_percent: Percent
+    budget_cut_confidence: Percent
+    budget_cut_percent: Percent
+    reputation_per_goal: NonNegativeInt
+    reputation_per_title: NonNegativeInt
+    reputation_fired: int
+    offers: PositiveInt
+    offer_reputation_margin: NonNegativeInt  # clubs up to this much above the manager
+    new_club_confidence: Percent
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        ranks = [rank for rank, _ in self.place_goal_by_rank]
+        if ranks != sorted(ranks) or ranks[-1] < 12:
+            raise ValueError("board.place_goal_by_rank must ascend and cover rank 12")
+        if self.emergency_threshold > self.fire_threshold:
+            raise ValueError("board: emergency_threshold must not exceed fire_threshold")
         return self
 
 
@@ -345,3 +397,5 @@ class RulesSchema(BaseModel):
     training: TrainingRules
     finance: FinanceRules
     staff: StaffRules
+    events: EventRules
+    board: BoardRules

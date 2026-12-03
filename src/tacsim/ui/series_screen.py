@@ -622,6 +622,7 @@ class SeriesScreen(Screen[SeriesResult]):
                 self.controller.half_plan = self._half_plan()
         while True:
             self._coach_timeout()
+            self.series.coach_timeouts(match)  # shown by the commentary
             before = match.team(self.manager).score
             events = match.play_round()
             self.controller.next_round = None
