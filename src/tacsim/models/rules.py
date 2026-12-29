@@ -279,6 +279,7 @@ class FinanceRules:
     rich_wage_headroom_percent: int
     rich_transfer_percent: int
     rich_renewal_premium_percent: int
+    rich_surplus_upkeep_permille: int
 
 
 @dataclass(frozen=True, slots=True)

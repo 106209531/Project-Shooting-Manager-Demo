@@ -70,3 +70,9 @@ def test_handles_are_unique_and_not_blocked(data: DataSet) -> None:
     handles = [player.handle.lower() for player in data.players]
     assert len(set(handles)) == len(handles)
     assert not set(handles) & set(data.names.blocked_handles)
+
+
+def test_exported_schemas_cover_all_data_models() -> None:
+    schemas_dir = DATA_DIR.parent / "docs" / "schemas"
+    for name in ("rules.schema.json", "tuning.schema.json", "players.schema.json"):
+        assert (schemas_dir / name).is_file()

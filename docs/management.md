@@ -255,7 +255,7 @@ Inspired by the finance systems of current esports management games and adapted 
 
 **League reputation:** each regional league has a reputation (start values in `league_reputation_start`). After every international event, each region scores points for its teams' places (`league_reputation_by_place`); regions above the average gain the difference and regions below lose it (kept between 10 and 100). Each new season, every league drifts 10% back toward 50. A better league pays a bigger subsidy to all of its teams.
 
-**Expenses:** wages and stipends (as before), operations (base + per reputation point; cut to 60% while the club is in debt), and travel to each international event.
+**Expenses:** wages and stipends (as before), operations (base + per reputation point, cut to 60% while the club is in debt, plus `rich_surplus_upkeep_permille` monthly scale upkeep on cash held above 36 months of running costs), and travel to each international event.
 
 **Fans:** start at reputation × 2,000. +500 per series won, -150 per series lost, plus placement gains (doubled at international events). 1.2% leave every month.
 
@@ -365,9 +365,10 @@ All numbers are in `rules.json` (`board`).
 
 A club is **rich** when its funds exceed 36 months of running costs (wages plus operations). Rich AI clubs:
 - get more wage headroom (+60% over the current bill) and 60% of the surplus added to the transfer budget;
-- shop in every region, try up to eight targets, and may buy two upgrades per window (no club ever sells below five senior players);
+- shop in every region, try up to eight targets, and may buy two upgrades per window (if already at the 7-player senior cap, they release their weakest bench player to make room for a clear upgrade; no seller ever drops below five senior players);
 - renew their starters at a 40% premium on the market wage;
-- replace a staff member when a free one is at least 15 rating points better (paying severance).
+- replace a staff member when a free one is at least 15 rating points better (paying severance);
+- pay a monthly scale upkeep (`rich_surplus_upkeep_permille` = 20 per thousand of surplus funds above 36 months of costs) booked under operations, preventing unbounded cash hoarding while keeping small/mid clubs unaffected.
 
 AI head coaches also call **tactical timeouts** after a losing streak, by their Feedback, exactly like a delegated head coach.
 

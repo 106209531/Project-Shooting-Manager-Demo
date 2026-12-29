@@ -49,7 +49,7 @@ Week start ─► Inbox (offers, news, events)
 ## 4. MVP scope (v0.1)
 
 **In scope**
-- Tier 1 only: 4 regions with 12 teams each (48 teams with 5 starters and 1 substitute, plus 12 free agents per region: 336 players, all generated with a seed).
+- Tier 1 only: 4 regions with 12 teams each (48 teams with 5 starters and 1 substitute, plus 12 free agents and 6 youth prospects per region: 360 players, all generated with a seed).
 - 12 agents (3 per role; 2 skills + 1 ultimate each), a 7-map pool, and 18 weapons in 6 classes with original names.
 - The full Valorant competitive ruleset in the match engine (`docs/formulas.md`).
 - A **multi-year career**. Each ZPC year has Circuit Points and Sovereign qualification. Between years come contract expiry, retirement, and youth intake (`docs/management.md`).

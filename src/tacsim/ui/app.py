@@ -22,6 +22,7 @@ from tacsim import __version__
 from tacsim.career.persistence import load_career, save_career
 from tacsim.career.season import Career
 from tacsim.core.ratings import format_rating
+from tacsim.save.world_io import SaveError
 from tacsim.schema.loader import DataSet, validate_data_dir
 from tacsim.ui import paths, strings
 from tacsim.ui.hub_screen import HubScreen
@@ -176,14 +177,25 @@ class StartScreen(Screen[None]):
                 message.update(strings.NO_TEAM_SELECTED)
                 return
             seed_text = self.query_one("#seed", Input).value.strip()
-            seed = int(seed_text) if seed_text.isdigit() else 1
+            if not seed_text:
+                seed = 1
+            elif not seed_text.isdigit():
+                message.update(strings.INVALID_SEED)
+                return
+            else:
+                seed = int(seed_text)
             self._open(Career(self.data, seed, manager_team_id=team_id))
         elif event.button.id == "load":
             found = paths.save_to_load()
             if found is None:
                 message.update(strings.NO_SAVE_FOUND.format(path=paths.save_path()))
                 return
-            self._open(load_career(self.data, found))
+            try:
+                career = load_career(self.data, found)
+            except (SaveError, OSError, ValueError, KeyError, TypeError) as error:
+                message.update(strings.LOAD_FAILED.format(path=found, error=error))
+                return
+            self._open(career)
 
 
 class TacsimApp(App[None]):

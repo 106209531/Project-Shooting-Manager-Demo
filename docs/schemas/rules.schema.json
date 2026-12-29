@@ -1,0 +1,1628 @@
+{
+  "$defs": {
+    "AgeRules": {
+      "additionalProperties": false,
+      "properties": {
+        "pro_min": {
+          "exclusiveMinimum": 0,
+          "title": "Pro Min",
+          "type": "integer"
+        },
+        "youth_max": {
+          "exclusiveMinimum": 0,
+          "title": "Youth Max",
+          "type": "integer"
+        },
+        "youth_min": {
+          "exclusiveMinimum": 0,
+          "title": "Youth Min",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "youth_min",
+        "youth_max",
+        "pro_min"
+      ],
+      "title": "AgeRules",
+      "type": "object"
+    },
+    "BoardRules": {
+      "additionalProperties": false,
+      "properties": {
+        "bankrupt_limit": {
+          "title": "Bankrupt Limit",
+          "type": "integer"
+        },
+        "budget_bonus_confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Budget Bonus Confidence",
+          "type": "integer"
+        },
+        "budget_bonus_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Budget Bonus Percent",
+          "type": "integer"
+        },
+        "budget_cut_confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Budget Cut Confidence",
+          "type": "integer"
+        },
+        "budget_cut_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Budget Cut Percent",
+          "type": "integer"
+        },
+        "confidence_reversion_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Confidence Reversion Percent",
+          "type": "integer"
+        },
+        "debt_monthly_penalty": {
+          "minimum": 0,
+          "title": "Debt Monthly Penalty",
+          "type": "integer"
+        },
+        "emergency_threshold": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Emergency Threshold",
+          "type": "integer"
+        },
+        "event_change_cap": {
+          "minimum": 0,
+          "title": "Event Change Cap",
+          "type": "integer"
+        },
+        "event_points_per_place": {
+          "minimum": 0,
+          "title": "Event Points Per Place",
+          "type": "integer"
+        },
+        "fire_threshold": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Fire Threshold",
+          "type": "integer"
+        },
+        "goal_weight": {
+          "minimum": 0,
+          "title": "Goal Weight",
+          "type": "integer"
+        },
+        "new_club_confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "New Club Confidence",
+          "type": "integer"
+        },
+        "offer_reputation_margin": {
+          "minimum": 0,
+          "title": "Offer Reputation Margin",
+          "type": "integer"
+        },
+        "offers": {
+          "exclusiveMinimum": 0,
+          "title": "Offers",
+          "type": "integer"
+        },
+        "place_goal_by_rank": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Place Goal By Rank",
+          "type": "array"
+        },
+        "place_goal_slack": {
+          "minimum": 0,
+          "title": "Place Goal Slack",
+          "type": "integer"
+        },
+        "qualified_bonus": {
+          "minimum": 0,
+          "title": "Qualified Bonus",
+          "type": "integer"
+        },
+        "qualify_goal_min_reputation": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Qualify Goal Min Reputation",
+          "type": "integer"
+        },
+        "reputation_fired": {
+          "title": "Reputation Fired",
+          "type": "integer"
+        },
+        "reputation_per_goal": {
+          "minimum": 0,
+          "title": "Reputation Per Goal",
+          "type": "integer"
+        },
+        "reputation_per_title": {
+          "minimum": 0,
+          "title": "Reputation Per Title",
+          "type": "integer"
+        },
+        "start_confidence": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Start Confidence",
+          "type": "integer"
+        },
+        "start_manager_reputation": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Start Manager Reputation",
+          "type": "integer"
+        },
+        "title_bonus": {
+          "minimum": 0,
+          "title": "Title Bonus",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "start_confidence",
+        "start_manager_reputation",
+        "place_goal_by_rank",
+        "place_goal_slack",
+        "qualify_goal_min_reputation",
+        "goal_weight",
+        "event_points_per_place",
+        "event_change_cap",
+        "title_bonus",
+        "qualified_bonus",
+        "debt_monthly_penalty",
+        "confidence_reversion_percent",
+        "fire_threshold",
+        "emergency_threshold",
+        "bankrupt_limit",
+        "budget_bonus_confidence",
+        "budget_bonus_percent",
+        "budget_cut_confidence",
+        "budget_cut_percent",
+        "reputation_per_goal",
+        "reputation_per_title",
+        "reputation_fired",
+        "offers",
+        "offer_reputation_margin",
+        "new_club_confidence"
+      ],
+      "title": "BoardRules",
+      "type": "object"
+    },
+    "ConditionRules": {
+      "additionalProperties": false,
+      "properties": {
+        "fatigue_per_map": {
+          "minimum": 0,
+          "title": "Fatigue Per Map",
+          "type": "integer"
+        },
+        "fatigue_weekly_recovery": {
+          "minimum": 0,
+          "title": "Fatigue Weekly Recovery",
+          "type": "integer"
+        },
+        "form_rate": {
+          "minimum": 0.0,
+          "title": "Form Rate",
+          "type": "number"
+        },
+        "form_weekly_decay_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Form Weekly Decay Percent",
+          "type": "integer"
+        },
+        "morale_loss": {
+          "title": "Morale Loss",
+          "type": "integer"
+        },
+        "morale_max": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Morale Max",
+          "type": "integer"
+        },
+        "morale_min": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Morale Min",
+          "type": "integer"
+        },
+        "morale_rest_point": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Morale Rest Point",
+          "type": "integer"
+        },
+        "morale_win": {
+          "title": "Morale Win",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "form_rate",
+        "form_weekly_decay_percent",
+        "morale_win",
+        "morale_loss",
+        "morale_min",
+        "morale_max",
+        "morale_rest_point",
+        "fatigue_per_map",
+        "fatigue_weekly_recovery"
+      ],
+      "title": "ConditionRules",
+      "type": "object"
+    },
+    "ContractRules": {
+      "additionalProperties": false,
+      "properties": {
+        "pre_contract_week": {
+          "maximum": 52,
+          "minimum": 1,
+          "title": "Pre Contract Week",
+          "type": "integer"
+        },
+        "pro_max_seasons": {
+          "exclusiveMinimum": 0,
+          "title": "Pro Max Seasons",
+          "type": "integer"
+        },
+        "pro_min_seasons": {
+          "exclusiveMinimum": 0,
+          "title": "Pro Min Seasons",
+          "type": "integer"
+        },
+        "release_clause_months": {
+          "exclusiveMinimum": 0,
+          "title": "Release Clause Months",
+          "type": "integer"
+        },
+        "termination_min_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Termination Min Percent",
+          "type": "integer"
+        },
+        "youth_max_seasons": {
+          "exclusiveMinimum": 0,
+          "title": "Youth Max Seasons",
+          "type": "integer"
+        },
+        "youth_stipend": {
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "minItems": 1,
+          "title": "Youth Stipend",
+          "type": "array"
+        }
+      },
+      "required": [
+        "pro_min_seasons",
+        "pro_max_seasons",
+        "youth_max_seasons",
+        "youth_stipend",
+        "pre_contract_week",
+        "termination_min_percent",
+        "release_clause_months"
+      ],
+      "title": "ContractRules",
+      "type": "object"
+    },
+    "DevelopmentRules": {
+      "additionalProperties": false,
+      "properties": {
+        "decline_heavy": {
+          "items": {
+            "pattern": "^(aim|reflexes|game_sense|positioning|utility|clutch|communication|mentality|consistency)$",
+            "type": "string"
+          },
+          "title": "Decline Heavy",
+          "type": "array"
+        },
+        "decline_light": {
+          "items": {
+            "pattern": "^(aim|reflexes|game_sense|positioning|utility|clutch|communication|mentality|consistency)$",
+            "type": "string"
+          },
+          "title": "Decline Light",
+          "type": "array"
+        },
+        "headroom_full": {
+          "exclusiveMinimum": 0,
+          "title": "Headroom Full",
+          "type": "integer"
+        },
+        "mastery_per_map": {
+          "minimum": 0,
+          "title": "Mastery Per Map",
+          "type": "integer"
+        },
+        "weekly_growth_tenths": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Weekly Growth Tenths",
+          "type": "array"
+        }
+      },
+      "required": [
+        "weekly_growth_tenths",
+        "headroom_full",
+        "decline_heavy",
+        "decline_light",
+        "mastery_per_map"
+      ],
+      "title": "DevelopmentRules",
+      "type": "object"
+    },
+    "EventRules": {
+      "additionalProperties": false,
+      "properties": {
+        "chemistry_morale_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Chemistry Morale Percent",
+          "type": "integer"
+        },
+        "player_reputation_fans": {
+          "minimum": 0,
+          "title": "Player Reputation Fans",
+          "type": "integer"
+        },
+        "team_chance_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Team Chance Percent",
+          "type": "integer"
+        },
+        "team_reputation_max": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Team Reputation Max",
+          "type": "integer"
+        },
+        "team_reputation_min": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Team Reputation Min",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "team_chance_percent",
+        "player_reputation_fans",
+        "chemistry_morale_percent",
+        "team_reputation_min",
+        "team_reputation_max"
+      ],
+      "title": "EventRules",
+      "type": "object"
+    },
+    "FinanceRules": {
+      "additionalProperties": false,
+      "description": "Club finances (docs/management.md section 9). Money is in funds; months are the\n4-week wage periods.",
+      "properties": {
+        "academy_budget": {
+          "minimum": 0,
+          "title": "Academy Budget",
+          "type": "integer"
+        },
+        "arena_capacity": {
+          "exclusiveMinimum": 0,
+          "title": "Arena Capacity",
+          "type": "integer"
+        },
+        "attendance_base": {
+          "minimum": 0,
+          "title": "Attendance Base",
+          "type": "integer"
+        },
+        "attendance_noise_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Attendance Noise Percent",
+          "type": "integer"
+        },
+        "attendance_per_thousand_fans": {
+          "minimum": 0,
+          "title": "Attendance Per Thousand Fans",
+          "type": "integer"
+        },
+        "club_value_per_fan": {
+          "minimum": 0,
+          "title": "Club Value Per Fan",
+          "type": "integer"
+        },
+        "collection_base": {
+          "minimum": 0,
+          "title": "Collection Base",
+          "type": "integer"
+        },
+        "collection_months": {
+          "exclusiveMinimum": 0,
+          "title": "Collection Months",
+          "type": "integer"
+        },
+        "collection_per_thousand_fans": {
+          "minimum": 0,
+          "title": "Collection Per Thousand Fans",
+          "type": "integer"
+        },
+        "debt_operations_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Debt Operations Percent",
+          "type": "integer"
+        },
+        "fans_by_place": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Fans By Place",
+          "type": "array"
+        },
+        "fans_international_percent": {
+          "minimum": 0,
+          "title": "Fans International Percent",
+          "type": "integer"
+        },
+        "fans_monthly_decay_permille": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Fans Monthly Decay Permille",
+          "type": "integer"
+        },
+        "fans_per_reputation": {
+          "minimum": 0,
+          "title": "Fans Per Reputation",
+          "type": "integer"
+        },
+        "fans_per_series_loss": {
+          "title": "Fans Per Series Loss",
+          "type": "integer"
+        },
+        "fans_per_series_win": {
+          "title": "Fans Per Series Win",
+          "type": "integer"
+        },
+        "league_reputation_by_place": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "League Reputation By Place",
+          "type": "array"
+        },
+        "league_reputation_max": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "League Reputation Max",
+          "type": "integer"
+        },
+        "league_reputation_min": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "League Reputation Min",
+          "type": "integer"
+        },
+        "league_reputation_reversion_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "League Reputation Reversion Percent",
+          "type": "integer"
+        },
+        "league_reputation_start": {
+          "patternProperties": {
+            "^(NR|EA|SS|WF)$": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "League Reputation Start",
+          "type": "object"
+        },
+        "league_subsidy_per_team": {
+          "minimum": 0,
+          "title": "League Subsidy Per Team",
+          "type": "integer"
+        },
+        "merch_per_thousand_fans": {
+          "minimum": 0,
+          "title": "Merch Per Thousand Fans",
+          "type": "integer"
+        },
+        "operations_base": {
+          "minimum": 0,
+          "title": "Operations Base",
+          "type": "integer"
+        },
+        "operations_per_reputation": {
+          "minimum": 0,
+          "title": "Operations Per Reputation",
+          "type": "integer"
+        },
+        "qualification_bonus": {
+          "patternProperties": {
+            "^tr_[a-z0-9_]+$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Qualification Bonus",
+          "type": "object"
+        },
+        "request_base_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Request Base Percent",
+          "type": "integer"
+        },
+        "request_cooldown_weeks": {
+          "exclusiveMinimum": 0,
+          "title": "Request Cooldown Weeks",
+          "type": "integer"
+        },
+        "request_max_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Request Max Percent",
+          "type": "integer"
+        },
+        "request_min_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Request Min Percent",
+          "type": "integer"
+        },
+        "request_per_reputation_point": {
+          "minimum": 0,
+          "title": "Request Per Reputation Point",
+          "type": "integer"
+        },
+        "request_tier_step_percent": {
+          "minimum": 0,
+          "title": "Request Tier Step Percent",
+          "type": "integer"
+        },
+        "requests_per_month": {
+          "exclusiveMinimum": 0,
+          "title": "Requests Per Month",
+          "type": "integer"
+        },
+        "reserve_months_warning": {
+          "minimum": 0,
+          "title": "Reserve Months Warning",
+          "type": "integer"
+        },
+        "rich_renewal_premium_percent": {
+          "maximum": 200,
+          "minimum": 0,
+          "title": "Rich Renewal Premium Percent",
+          "type": "integer"
+        },
+        "rich_reserve_months": {
+          "exclusiveMinimum": 0,
+          "title": "Rich Reserve Months",
+          "type": "integer"
+        },
+        "rich_surplus_upkeep_permille": {
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Rich Surplus Upkeep Permille",
+          "type": "integer"
+        },
+        "rich_transfer_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Rich Transfer Percent",
+          "type": "integer"
+        },
+        "rich_wage_headroom_percent": {
+          "maximum": 300,
+          "minimum": 0,
+          "title": "Rich Wage Headroom Percent",
+          "type": "integer"
+        },
+        "shoot_campaign_fans": {
+          "minimum": 0,
+          "title": "Shoot Campaign Fans",
+          "type": "integer"
+        },
+        "shoot_campaign_fatigue": {
+          "minimum": 0,
+          "title": "Shoot Campaign Fatigue",
+          "type": "integer"
+        },
+        "shoot_campaign_percent": {
+          "maximum": 500,
+          "minimum": 0,
+          "title": "Shoot Campaign Percent",
+          "type": "integer"
+        },
+        "shoot_chance_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Shoot Chance Percent",
+          "type": "integer"
+        },
+        "shoot_day_fatigue": {
+          "minimum": 0,
+          "title": "Shoot Day Fatigue",
+          "type": "integer"
+        },
+        "shoot_day_percent": {
+          "maximum": 500,
+          "minimum": 0,
+          "title": "Shoot Day Percent",
+          "type": "integer"
+        },
+        "sponsor_offer_chance_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Sponsor Offer Chance Percent",
+          "type": "integer"
+        },
+        "sponsor_offer_weeks": {
+          "exclusiveMinimum": 0,
+          "title": "Sponsor Offer Weeks",
+          "type": "integer"
+        },
+        "sponsor_slots": {
+          "exclusiveMinimum": 0,
+          "title": "Sponsor Slots",
+          "type": "integer"
+        },
+        "sponsor_value_percent": {
+          "maximum": 500,
+          "minimum": 0,
+          "title": "Sponsor Value Percent",
+          "type": "integer"
+        },
+        "stipend_support_bands": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Stipend Support Bands",
+          "type": "array"
+        },
+        "ticket_price_base_hundredths": {
+          "minimum": 0,
+          "title": "Ticket Price Base Hundredths",
+          "type": "integer"
+        },
+        "ticket_price_per_reputation_hundredths": {
+          "minimum": 0,
+          "title": "Ticket Price Per Reputation Hundredths",
+          "type": "integer"
+        },
+        "transfer_budget_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Transfer Budget Percent",
+          "type": "integer"
+        },
+        "travel_per_international_event": {
+          "minimum": 0,
+          "title": "Travel Per International Event",
+          "type": "integer"
+        },
+        "wage_budget_floor": {
+          "minimum": 0,
+          "title": "Wage Budget Floor",
+          "type": "integer"
+        },
+        "wage_budget_headroom_percent": {
+          "maximum": 200,
+          "minimum": 0,
+          "title": "Wage Budget Headroom Percent",
+          "type": "integer"
+        },
+        "wage_budget_percent": {
+          "maximum": 200,
+          "minimum": 0,
+          "title": "Wage Budget Percent",
+          "type": "integer"
+        },
+        "wage_income_warning_percent": {
+          "maximum": 200,
+          "minimum": 0,
+          "title": "Wage Income Warning Percent",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "league_subsidy_per_team",
+        "league_reputation_start",
+        "league_reputation_by_place",
+        "league_reputation_reversion_percent",
+        "league_reputation_min",
+        "league_reputation_max",
+        "stipend_support_bands",
+        "operations_base",
+        "operations_per_reputation",
+        "debt_operations_percent",
+        "travel_per_international_event",
+        "qualification_bonus",
+        "attendance_base",
+        "attendance_per_thousand_fans",
+        "arena_capacity",
+        "attendance_noise_percent",
+        "ticket_price_base_hundredths",
+        "ticket_price_per_reputation_hundredths",
+        "fans_per_reputation",
+        "fans_per_series_win",
+        "fans_per_series_loss",
+        "fans_by_place",
+        "fans_international_percent",
+        "fans_monthly_decay_permille",
+        "merch_per_thousand_fans",
+        "sponsor_slots",
+        "sponsor_value_percent",
+        "sponsor_offer_chance_percent",
+        "sponsor_offer_weeks",
+        "request_base_percent",
+        "request_per_reputation_point",
+        "request_tier_step_percent",
+        "request_min_percent",
+        "request_max_percent",
+        "request_cooldown_weeks",
+        "requests_per_month",
+        "shoot_chance_percent",
+        "shoot_day_percent",
+        "shoot_day_fatigue",
+        "shoot_campaign_percent",
+        "shoot_campaign_fatigue",
+        "shoot_campaign_fans",
+        "collection_months",
+        "collection_base",
+        "collection_per_thousand_fans",
+        "wage_budget_percent",
+        "wage_budget_floor",
+        "wage_budget_headroom_percent",
+        "transfer_budget_percent",
+        "academy_budget",
+        "reserve_months_warning",
+        "wage_income_warning_percent",
+        "club_value_per_fan",
+        "rich_reserve_months",
+        "rich_wage_headroom_percent",
+        "rich_transfer_percent",
+        "rich_renewal_premium_percent",
+        "rich_surplus_upkeep_permille"
+      ],
+      "title": "FinanceRules",
+      "type": "object"
+    },
+    "PotentialRules": {
+      "additionalProperties": false,
+      "properties": {
+        "expectation_slope": {
+          "minimum": 0.0,
+          "title": "Expectation Slope",
+          "type": "number"
+        },
+        "freeze_age": {
+          "exclusiveMinimum": 0,
+          "title": "Freeze Age",
+          "type": "integer"
+        },
+        "gain_by_age": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "minimum": 0.0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Gain By Age",
+          "type": "array"
+        },
+        "lifetime_cap": {
+          "minimum": 0,
+          "title": "Lifetime Cap",
+          "type": "integer"
+        },
+        "min_maps": {
+          "exclusiveMinimum": 0,
+          "title": "Min Maps",
+          "type": "integer"
+        },
+        "per_period_cap": {
+          "minimum": 0,
+          "title": "Per Period Cap",
+          "type": "integer"
+        },
+        "per_season_cap": {
+          "minimum": 0,
+          "title": "Per Season Cap",
+          "type": "integer"
+        },
+        "training_drift_cap": {
+          "minimum": 0,
+          "title": "Training Drift Cap",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "min_maps",
+        "expectation_slope",
+        "gain_by_age",
+        "per_period_cap",
+        "per_season_cap",
+        "lifetime_cap",
+        "freeze_age",
+        "training_drift_cap"
+      ],
+      "title": "PotentialRules",
+      "type": "object"
+    },
+    "RetirementRules": {
+      "additionalProperties": false,
+      "properties": {
+        "age_bands": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "maximum": 100,
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Age Bands",
+          "type": "array"
+        },
+        "free_agent_bonus": {
+          "title": "Free Agent Bonus",
+          "type": "integer"
+        },
+        "high_ambition_bonus": {
+          "title": "High Ambition Bonus",
+          "type": "integer"
+        },
+        "high_ambition_threshold": {
+          "minimum": 0,
+          "title": "High Ambition Threshold",
+          "type": "integer"
+        },
+        "low_rating_bonus": {
+          "title": "Low Rating Bonus",
+          "type": "integer"
+        },
+        "low_rating_threshold": {
+          "minimum": 0,
+          "title": "Low Rating Threshold",
+          "type": "integer"
+        },
+        "prospect_bonus": {
+          "title": "Prospect Bonus",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "age_bands",
+        "free_agent_bonus",
+        "prospect_bonus",
+        "low_rating_threshold",
+        "low_rating_bonus",
+        "high_ambition_threshold",
+        "high_ambition_bonus"
+      ],
+      "title": "RetirementRules",
+      "type": "object"
+    },
+    "RosterRules": {
+      "additionalProperties": false,
+      "properties": {
+        "academy_max": {
+          "minimum": 0,
+          "title": "Academy Max",
+          "type": "integer"
+        },
+        "max_substitutes": {
+          "minimum": 0,
+          "title": "Max Substitutes",
+          "type": "integer"
+        },
+        "starters": {
+          "exclusiveMinimum": 0,
+          "title": "Starters",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "starters",
+        "max_substitutes",
+        "academy_max"
+      ],
+      "title": "RosterRules",
+      "type": "object"
+    },
+    "StaffRules": {
+      "additionalProperties": false,
+      "properties": {
+        "age_max": {
+          "exclusiveMinimum": 0,
+          "title": "Age Max",
+          "type": "integer"
+        },
+        "age_min": {
+          "exclusiveMinimum": 0,
+          "title": "Age Min",
+          "type": "integer"
+        },
+        "ai_upgrade_gap": {
+          "minimum": 0,
+          "title": "Ai Upgrade Gap",
+          "type": "integer"
+        },
+        "analyst_condition_noise_at_0": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Analyst Condition Noise At 0",
+          "type": "integer"
+        },
+        "analyst_habit_noise_at_0": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Analyst Habit Noise At 0",
+          "type": "integer"
+        },
+        "analyst_knowledge_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Analyst Knowledge Percent",
+          "type": "integer"
+        },
+        "assistant_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Assistant Percent",
+          "type": "integer"
+        },
+        "base_knowledge": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Base Knowledge",
+          "type": "integer"
+        },
+        "coach_bonus_at_100": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Coach Bonus At 100",
+          "type": "integer"
+        },
+        "coach_bonus_cap": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Coach Bonus Cap",
+          "type": "integer"
+        },
+        "feedback_memory_rounds": {
+          "exclusiveMinimum": 0,
+          "title": "Feedback Memory Rounds",
+          "type": "integer"
+        },
+        "free_main_skill_mean": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Free Main Skill Mean",
+          "type": "integer"
+        },
+        "free_pool": {
+          "minimum": 0,
+          "title": "Free Pool",
+          "type": "integer"
+        },
+        "hire_reserve_months": {
+          "minimum": 0,
+          "title": "Hire Reserve Months",
+          "type": "integer"
+        },
+        "lineup_noise_per_point": {
+          "minimum": 0,
+          "title": "Lineup Noise Per Point",
+          "type": "integer"
+        },
+        "main_skill_base": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Main Skill Base",
+          "type": "integer"
+        },
+        "main_skill_per_reputation_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Main Skill Per Reputation Percent",
+          "type": "integer"
+        },
+        "negotiation_fail_below": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Negotiation Fail Below",
+          "type": "integer"
+        },
+        "negotiation_fail_per_point_hundredths": {
+          "minimum": 0,
+          "title": "Negotiation Fail Per Point Hundredths",
+          "type": "integer"
+        },
+        "negotiation_markup_per_point_hundredths": {
+          "minimum": 0,
+          "title": "Negotiation Markup Per Point Hundredths",
+          "type": "integer"
+        },
+        "negotiation_noise_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Negotiation Noise Percent",
+          "type": "integer"
+        },
+        "other_skill_gap": {
+          "minimum": 0,
+          "title": "Other Skill Gap",
+          "type": "integer"
+        },
+        "retire_age": {
+          "exclusiveMinimum": 0,
+          "title": "Retire Age",
+          "type": "integer"
+        },
+        "scout_noise": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Scout Noise",
+          "type": "integer"
+        },
+        "scout_weeks": {
+          "exclusiveMinimum": 0,
+          "title": "Scout Weeks",
+          "type": "integer"
+        },
+        "severance_months": {
+          "minimum": 0,
+          "title": "Severance Months",
+          "type": "integer"
+        },
+        "skill_stddev": {
+          "minimum": 0,
+          "title": "Skill Stddev",
+          "type": "integer"
+        },
+        "slots": {
+          "patternProperties": {
+            "^(head_coach|coach|analyst|scout)$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Slots",
+          "type": "object"
+        },
+        "start_roles": {
+          "patternProperties": {
+            "^(head_coach|coach|analyst|scout)$": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "title": "Start Roles",
+          "type": "object"
+        },
+        "tactics_sharpness_per_point": {
+          "minimum": 0,
+          "title": "Tactics Sharpness Per Point",
+          "type": "integer"
+        },
+        "talks_blocked_weeks": {
+          "minimum": 0,
+          "title": "Talks Blocked Weeks",
+          "type": "integer"
+        },
+        "timeout_after_losses_at_0": {
+          "exclusiveMinimum": 0,
+          "title": "Timeout After Losses At 0",
+          "type": "integer"
+        },
+        "timeout_feedback_step": {
+          "exclusiveMinimum": 0,
+          "title": "Timeout Feedback Step",
+          "type": "integer"
+        },
+        "unknown_width": {
+          "exclusiveMinimum": 0,
+          "title": "Unknown Width",
+          "type": "integer"
+        },
+        "veto_noise_per_point": {
+          "minimum": 0,
+          "title": "Veto Noise Per Point",
+          "type": "integer"
+        },
+        "wage_base": {
+          "minimum": 0,
+          "title": "Wage Base",
+          "type": "integer"
+        },
+        "wage_per_point": {
+          "minimum": 0,
+          "title": "Wage Per Point",
+          "type": "integer"
+        },
+        "yearly_newcomers": {
+          "minimum": 0,
+          "title": "Yearly Newcomers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "slots",
+        "start_roles",
+        "free_pool",
+        "yearly_newcomers",
+        "age_min",
+        "age_max",
+        "retire_age",
+        "main_skill_base",
+        "main_skill_per_reputation_percent",
+        "free_main_skill_mean",
+        "skill_stddev",
+        "other_skill_gap",
+        "wage_base",
+        "wage_per_point",
+        "severance_months",
+        "hire_reserve_months",
+        "coach_bonus_at_100",
+        "assistant_percent",
+        "coach_bonus_cap",
+        "scout_weeks",
+        "scout_noise",
+        "base_knowledge",
+        "unknown_width",
+        "analyst_knowledge_percent",
+        "analyst_habit_noise_at_0",
+        "analyst_condition_noise_at_0",
+        "negotiation_markup_per_point_hundredths",
+        "negotiation_noise_percent",
+        "negotiation_fail_below",
+        "negotiation_fail_per_point_hundredths",
+        "talks_blocked_weeks",
+        "veto_noise_per_point",
+        "lineup_noise_per_point",
+        "tactics_sharpness_per_point",
+        "feedback_memory_rounds",
+        "timeout_after_losses_at_0",
+        "timeout_feedback_step",
+        "ai_upgrade_gap"
+      ],
+      "title": "StaffRules",
+      "type": "object"
+    },
+    "TrainingPreset": {
+      "additionalProperties": false,
+      "properties": {
+        "attributes": {
+          "items": {
+            "pattern": "^(aim|reflexes|game_sense|positioning|utility|clutch|communication|mentality|consistency)$",
+            "type": "string"
+          },
+          "title": "Attributes",
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[a-z_]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "practice": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Practice",
+          "type": "integer"
+        },
+        "rest": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Rest",
+          "type": "integer"
+        },
+        "stream": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Stream",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "attributes",
+        "practice",
+        "rest",
+        "stream"
+      ],
+      "title": "TrainingPreset",
+      "type": "object"
+    },
+    "TrainingRules": {
+      "additionalProperties": false,
+      "properties": {
+        "default_practice": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Default Practice",
+          "type": "integer"
+        },
+        "default_rest": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Default Rest",
+          "type": "integer"
+        },
+        "default_stream": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Default Stream",
+          "type": "integer"
+        },
+        "focus_bonus_percent": {
+          "maximum": 500,
+          "minimum": 0,
+          "title": "Focus Bonus Percent",
+          "type": "integer"
+        },
+        "max_focus_attributes": {
+          "exclusiveMinimum": 0,
+          "title": "Max Focus Attributes",
+          "type": "integer"
+        },
+        "practice_fatigue_per_10": {
+          "minimum": 0,
+          "title": "Practice Fatigue Per 10",
+          "type": "integer"
+        },
+        "presets": {
+          "items": {
+            "$ref": "#/$defs/TrainingPreset"
+          },
+          "title": "Presets",
+          "type": "array"
+        },
+        "rest_morale_threshold": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Rest Morale Threshold",
+          "type": "integer"
+        },
+        "stream_fans_per_point": {
+          "minimum": 0,
+          "title": "Stream Fans Per Point",
+          "type": "integer"
+        },
+        "stream_income_base": {
+          "minimum": 0,
+          "title": "Stream Income Base",
+          "type": "integer"
+        },
+        "stream_income_per_thousand_fans": {
+          "minimum": 0,
+          "title": "Stream Income Per Thousand Fans",
+          "type": "integer"
+        },
+        "unfocused_growth_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Unfocused Growth Percent",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "default_practice",
+        "default_rest",
+        "default_stream",
+        "max_focus_attributes",
+        "focus_bonus_percent",
+        "unfocused_growth_percent",
+        "practice_fatigue_per_10",
+        "rest_morale_threshold",
+        "stream_income_base",
+        "stream_income_per_thousand_fans",
+        "stream_fans_per_point",
+        "presets"
+      ],
+      "title": "TrainingRules",
+      "type": "object"
+    },
+    "TransferRules": {
+      "additionalProperties": false,
+      "properties": {
+        "max_teams_per_season": {
+          "exclusiveMinimum": 0,
+          "title": "Max Teams Per Season",
+          "type": "integer"
+        },
+        "solidarity_age_max": {
+          "exclusiveMinimum": 0,
+          "title": "Solidarity Age Max",
+          "type": "integer"
+        },
+        "solidarity_age_min": {
+          "exclusiveMinimum": 0,
+          "title": "Solidarity Age Min",
+          "type": "integer"
+        },
+        "solidarity_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Solidarity Percent",
+          "type": "integer"
+        },
+        "training_compensation_cap": {
+          "minimum": 0,
+          "title": "Training Compensation Cap",
+          "type": "integer"
+        },
+        "training_compensation_max_age": {
+          "exclusiveMinimum": 0,
+          "title": "Training Compensation Max Age",
+          "type": "integer"
+        },
+        "training_compensation_per_season": {
+          "minimum": 0,
+          "title": "Training Compensation Per Season",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_teams_per_season",
+        "training_compensation_per_season",
+        "training_compensation_cap",
+        "training_compensation_max_age",
+        "solidarity_percent",
+        "solidarity_age_min",
+        "solidarity_age_max"
+      ],
+      "title": "TransferRules",
+      "type": "object"
+    },
+    "YouthIntakeRules": {
+      "additionalProperties": false,
+      "properties": {
+        "delta_max": {
+          "title": "Delta Max",
+          "type": "integer"
+        },
+        "delta_min": {
+          "title": "Delta Min",
+          "type": "integer"
+        },
+        "guard_high_percent": {
+          "maximum": 200,
+          "minimum": 100,
+          "title": "Guard High Percent",
+          "type": "integer"
+        },
+        "guard_low_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Guard Low Percent",
+          "type": "integer"
+        },
+        "initial_prospects_per_region": {
+          "minimum": 0,
+          "title": "Initial Prospects Per Region",
+          "type": "integer"
+        },
+        "potential_mean": {
+          "maximum": 2000,
+          "minimum": 0,
+          "title": "Potential Mean",
+          "type": "integer"
+        },
+        "potential_spread": {
+          "minimum": 0,
+          "title": "Potential Spread",
+          "type": "integer"
+        },
+        "rating_mean": {
+          "maximum": 2000,
+          "minimum": 0,
+          "title": "Rating Mean",
+          "type": "integer"
+        },
+        "rating_spread": {
+          "minimum": 0,
+          "title": "Rating Spread",
+          "type": "integer"
+        },
+        "region_min_players": {
+          "minimum": 0,
+          "title": "Region Min Players",
+          "type": "integer"
+        },
+        "wonderkid_min_potential": {
+          "maximum": 2000,
+          "minimum": 0,
+          "title": "Wonderkid Min Potential",
+          "type": "integer"
+        },
+        "wonderkid_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Wonderkid Percent",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "delta_min",
+        "delta_max",
+        "guard_low_percent",
+        "guard_high_percent",
+        "region_min_players",
+        "initial_prospects_per_region",
+        "rating_mean",
+        "rating_spread",
+        "potential_mean",
+        "potential_spread",
+        "wonderkid_percent",
+        "wonderkid_min_potential"
+      ],
+      "title": "YouthIntakeRules",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "ages": {
+      "$ref": "#/$defs/AgeRules"
+    },
+    "board": {
+      "$ref": "#/$defs/BoardRules"
+    },
+    "condition": {
+      "$ref": "#/$defs/ConditionRules"
+    },
+    "contracts": {
+      "$ref": "#/$defs/ContractRules"
+    },
+    "development": {
+      "$ref": "#/$defs/DevelopmentRules"
+    },
+    "events": {
+      "$ref": "#/$defs/EventRules"
+    },
+    "finance": {
+      "$ref": "#/$defs/FinanceRules"
+    },
+    "potential": {
+      "$ref": "#/$defs/PotentialRules"
+    },
+    "retirement": {
+      "$ref": "#/$defs/RetirementRules"
+    },
+    "roster": {
+      "$ref": "#/$defs/RosterRules"
+    },
+    "staff": {
+      "$ref": "#/$defs/StaffRules"
+    },
+    "training": {
+      "$ref": "#/$defs/TrainingRules"
+    },
+    "transfers": {
+      "$ref": "#/$defs/TransferRules"
+    },
+    "version": {
+      "exclusiveMinimum": 0,
+      "title": "Version",
+      "type": "integer"
+    },
+    "youth_intake": {
+      "$ref": "#/$defs/YouthIntakeRules"
+    }
+  },
+  "required": [
+    "version",
+    "ages",
+    "contracts",
+    "roster",
+    "transfers",
+    "retirement",
+    "youth_intake",
+    "development",
+    "potential",
+    "condition",
+    "training",
+    "finance",
+    "staff",
+    "events",
+    "board"
+  ],
+  "title": "RulesSchema",
+  "type": "object"
+}

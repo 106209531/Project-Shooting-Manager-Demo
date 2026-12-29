@@ -11,6 +11,7 @@ import pytest
 from textual.widgets import Button
 
 from tacsim.ai.head_coach import CoachSetup
+from tacsim.ai.roster_ai import fee_bids, market_wage
 from tacsim.ai.series import SeriesRunner
 from tacsim.career.persistence import career_from_data, career_to_data
 from tacsim.career.season import Career
@@ -18,7 +19,7 @@ from tacsim.core.seeds import rng_for
 from tacsim.events.engine import heal, weekly_events
 from tacsim.management import board
 from tacsim.management import finance as money
-from tacsim.management.contracts import available_to_play
+from tacsim.management.contracts import available_to_play, sign_pro
 from tacsim.management.views import team_profile
 from tacsim.models.board import GoalKind
 from tacsim.models.inbox import Folder
@@ -156,6 +157,58 @@ def test_rich_clubs_get_bigger_budgets_and_shop_abroad(data: DataSet) -> None:
     money.set_budgets(career.finance, world, rules.finance)
     assert money.is_rich(world, team, rules.finance)
     assert finance.transfer_budget > normal
+
+
+def test_rich_club_at_senior_max_replaces_bench_for_upgrade(data: DataSet) -> None:
+    career = Career(data, 77, manager_team_id=MANAGER)
+    world, rules = career.world, career.rules
+    rich_id = next(t for t in sorted(world.teams) if t != MANAGER)
+    team = world.teams[rich_id]
+    team.funds = 20_000_000
+    # Fill bench up to senior_max with a weak reserve, then boost a foreign target above starter+80.
+    while len(team.senior) < rules.roster.senior_max:
+        free = next(
+            p for p in world.active_players() if p.contract is None and p.age >= rules.ages.pro_min
+        )
+        sign_pro(
+            world,
+            free.id,
+            rich_id,
+            wage=market_wage(free),
+            seasons=1,
+            calendar=career.calendar,
+            rules=rules,
+        )
+    weak_bench = team.bench[-1]
+    for attr in world.players[weak_bench].ratings:
+        world.players[weak_bench].ratings[attr] = 600
+    seller = next(
+        t
+        for t in world.teams.values()
+        if t.id not in (rich_id, MANAGER)
+        and t.region is not team.region
+        and len(t.senior) > rules.roster.starters
+    )
+    target = world.players[seller.bench[0]]
+    for attr in target.ratings:
+        target.ratings[attr] = 1950
+    target.age = 21
+    for other_id, other in world.teams.items():
+        if other_id != rich_id:
+            other.funds = 0
+    money.set_budgets(career.finance, world, rules.finance)
+    moved = fee_bids(
+        world,
+        career.calendar,
+        rng_for(77, "bids"),
+        rules,
+        skip=frozenset({MANAGER}),
+        budgets=career.budgets,
+    )
+    assert moved >= 1
+    assert target.team_id == rich_id
+    assert len(team.senior) == rules.roster.senior_max
+    assert world.players[weak_bench].contract is None
 
 
 # ------------------------------------------------------------------ AI timeouts

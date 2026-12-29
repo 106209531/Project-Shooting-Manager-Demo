@@ -4,6 +4,22 @@ Newest first. Each entry: date, decision, reason, and what it affects.
 
 ---
 
+## 2026-12-23: Rich-club money sink, UI/market bug fixes, schema & doc sync
+
+1. **Rich-club money sink** (`data/rules.json`, `management/finance.py`, `ai/roster_ai.py`):
+   - Added `rich_surplus_upkeep_permille` (20 per thousand per month on cash held above `rich_reserve_months` = 36 months of running costs), booked under `Category.OPERATIONS` in `close_month`. Clubs below the 36-month reserve pay 0.
+   - Allowed rich AI clubs already at the 7-player `senior_max` cap to release their weakest bench player (`contracts.terminate` with normal payout) when signing a clear starter upgrade (`average >= weakest + 80`), after validating movement and funds.
+   - **12-season AI check (seed 2):** max club funds dropped from 9.56M to 3.62M (top 5: 2.65M–3.62M; median 1.54M vs 2.70M before; min -16,409, well above the -250k bankruptcy limit).
+2. **UI, transfer market, and save/load fixes:**
+   - Fixed `HubScreen._market_players` (`MARKET_ABROAD`) excluding the manager's own players (`p.contract.team_id != team.id`) and filtering regional vs abroad players by their current club's region; guarded `manager.bid_for_player` / `bid_via_scout` against bidding on your own player.
+   - Fixed `toggle_starter` to prefer healthy/available bench players (`available_to_play`) ahead of unavailable ones.
+   - Wrapped `load_career` (`StartScreen`) and `save_career` (`HubScreen.action_save`) error handling so corrupt/incompatible saves or I/O errors show a message instead of crashing; rejected invalid non-numeric seed/wage/fee inputs explicitly.
+3. **Schema & doc sync:**
+   - Added `RulesSchema` (`docs/schemas/rules.schema.json`) to `tools/export_schemas.py`.
+   - Updated `README.md`, `CLAUDE.md`, `docs/GDD.md`, and `docs/management.md` to match the v0.1.0 codebase (13 hub pages, shortcuts, save version 4, dependency rules, 360 initial players, implemented vs post-MVP features).
+
+---
+
 ## 2026-12-03: M8 release preparation (owner's choices)
 
 1. **Name: ZPC Manager** (the name already in the game). The package stays `tacsim`; a `zpc-manager` command is added. Version 0.1.0.

@@ -11,7 +11,7 @@ Guidance for Claude (Claude Code or any AI coding assistant) working in this rep
 It draws on the management genre (Football Manager, Esport Manager, Teamfight Manager). Its distinctive feature is a **hero-agent system** with unique abilities, modeled as numeric modifiers in a round-by-round simulation.
 
 - Overview, features, and roadmap: `README.md`
-- Detailed design: `docs/GDD.md` (create it if missing)
+- Detailed design: `docs/GDD.md`
 - Formulas and math: `docs/formulas.md`
 - Competition circuit, calendar, and formats: `docs/competition.md`
 - Contracts, transfers, retirement, youth intake, development: `docs/management.md`
@@ -48,7 +48,7 @@ These override convenience. Follow them in every change.
 | Formatter / linter | ruff (lint + format) |
 | Type checker | pyright, strict mode |
 | Package manager | uv (lockfile `uv.lock` is committed) |
-| Balance analysis | `multiprocessing` for runs; pandas + matplotlib for analysis (dev dependency group only) |
+| Balance analysis | `multiprocessing` for runs; pandas + matplotlib are optional in the `analysis` dependency group (not currently imported by tools) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`) |
 | Distribution | PyInstaller one-folder builds zipped per platform by the Release workflow (tag `v*`); `uv tool install` from source also works |
 
@@ -143,10 +143,10 @@ src/tacsim/ai/           AI team decision-making
 src/tacsim/events/       Random event engine
 src/tacsim/ui/           Textual interface: screens, tables, commentary rendering
 src/tacsim/save/         Serialization, versioning, migrations
-tests/                   unit/, integration/, regression/
 src/tacsim/worldgen/     Seeded generation of teams and players (integer math only)
 src/tacsim/analysis/     Balance metrics and the parallel balance runner
 src/tacsim/career/       Multi-season career loop (weeks, events, season close, intake) and save/load
+tests/                   unit/, integration/, regression/
 tools/                   validate_data, export_schemas, generate_world, balance_sim, career_sim,
                          playtest, ip_check, licenses, build_release
 packaging/               PyInstaller entry point (launcher.py)
@@ -161,7 +161,7 @@ save -> schema, models, core
 schema -> models, core
 worldgen -> schema, models, core
 analysis -> ai, sim, models, core
-career -> ai, events, management, sim, worldgen, schema, models, core
+career -> ai, events, management, competition, sim, worldgen, schema, save, models, core
 ai -> management, sim, models, core
 events -> management, models, core
 competition -> sim, models, core
@@ -282,7 +282,7 @@ Every term is in logit units. All weights and `k` come from `data/tuning.json`.
 - **Naming:** `snake_case` for fields and file names. IDs are lowercase with prefixes.
 - **Schema versioning:** every data file type has a schema; validate on load and in CI. Changing a schema requires updating loader, validator, tests, docs, and (for saves) a migration.
 - **Save files:** include `version`, `seed`, current `week`, and world state. Write migrations for each version bump and test them against old fixtures.
-- **Player-facing text:** keep strings in a single module or data file (for example `src/ui/strings.*` or `data/strings.json`), not scattered in logic. This enables localization later.
+- **Player-facing text:** keep strings in a single module or data file (for example `src/tacsim/ui/strings.py` or `data/strings.json`), not scattered in logic. This enables localization later.
 - **Generated content:** name pools in `data/names/`; the generator takes a seed and must be reproducible. Generated names must not match real pro players or known characters where avoidable.
 - **Units and ranges:** document units (scrip, funds, weeks, percentages as 0 to 1 floats) in the schema.
 - **Sample data:** always use fictional names following the IP rule.
@@ -390,7 +390,7 @@ Keep this list current; remove items when resolved.
 - [x] Write `docs/GDD.md` v0.1 (core loop, MVP scope, systems overview)
 - [x] Define and validate schemas for player, agent, map, team, tuning (validator rejects unknown stats)
 - [x] Schemas for tournaments, weapons, shields, matchups, sponsors, events, name pools (M1)
-- [x] Build `tools/generate_world` (48 teams, 336 players incl. 48 free agents, seeded) (M1)
+- [x] Build `tools/generate_world` (48 teams, 360 players incl. 48 free agents and 24 prospects, seeded) (M1)
 - [x] Author 12 agents, 7 maps, 18 weapons, 4 shields, the ZPC circuit, sponsors, events (M1)
 - [x] Match engine: engagement, round clock, economy, buys, tactics, ultimates, overtime (M2)
 - [x] AI match decisions (lineup, buys, tactics, ultimates), commentary, `tools/sim_match.py` (M2)
@@ -412,7 +412,7 @@ Keep this list current; remove items when resolved.
 - [x] M8: renamed to ZPC Manager, data and saves found outside the repo, PyInstaller release builds, guide letters and tips, playtest bot, name and license checks
 - [x] Day-by-day Continue that stops for mail and match days; mail-client inbox; no sideways scrolling at 150 columns (M6)
 - [x] AI teams calling tactical timeouts; AI clubs spending surplus cash (M7)
-- [ ] The very richest AI clubs still hoard (nothing better to buy); a further money sink is open
+- [x] Rich-club money sink: monthly surplus upkeep (`rich_surplus_upkeep_permille`) and bench-churn upgrades for rich AI clubs (max funds ~3.62M vs 9.56M over 12 seasons on seed 2)
 - [x] Build `tools/balance_sim` and set up the first win-rate report (M3)
 - [x] First balance pass: all targets met on seeds 1 to 5 (M3)
 
@@ -424,6 +424,7 @@ Move detailed entries to `docs/decisions.md`.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-23 | Rich-club money sink (`rich_surplus_upkeep_permille` + rich bench-churn upgrades), UI/market/save-load fixes, `rules.schema.json` export, doc sync | Resolve remaining hoarding issue and sync docs with v0.1.0 |
 | 2026-12 | Text-based management sim with hero-agent system | Core product concept |
 | 2026-12 | All content is original; fictional names only | Avoid IP infringement |
 | 2026-12 | Abilities modeled as abstract modifiers | Keeps simulation simple, explainable, and balanceable |

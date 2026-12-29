@@ -31,7 +31,7 @@ from tacsim.career.guide import PAGE_HINTS
 from tacsim.career.persistence import save_career
 from tacsim.career.season import Career, WeekSteps
 from tacsim.core.ratings import format_rating
-from tacsim.management.contracts import RuleViolationError
+from tacsim.management.contracts import RuleViolationError, available_to_play
 from tacsim.models.catalog import Region, Role
 from tacsim.models.world import ContractType, PlayerRecord
 from tacsim.ui import keys, strings
@@ -434,8 +434,8 @@ class HubScreen(Screen[None]):
                 p
                 for p in players
                 if p.contract is not None
-                and p.team_id != team.id
-                and p.region is team.region
+                and p.contract.team_id != team.id
+                and world.teams[p.contract.team_id].region is team.region
                 and p.contract.type is ContractType.PRO
             ]
         else:
@@ -443,7 +443,8 @@ class HubScreen(Screen[None]):
                 p
                 for p in players
                 if p.contract is not None
-                and p.region is not team.region
+                and p.contract.team_id != team.id
+                and world.teams[p.contract.team_id].region is not team.region
                 and p.contract.type is ContractType.PRO
             ]
         return sorted(chosen, key=lambda p: (-p.average, p.id))
@@ -731,14 +732,22 @@ class HubScreen(Screen[None]):
         )
 
     def action_save(self) -> None:
-        save_career(self.career, self.save_path)
+        try:
+            save_career(self.career, self.save_path)
+        except OSError as error:
+            self._message(strings.SAVE_FAILED.format(path=self.save_path, error=error))
+            return
         self._message(strings.SAVED.format(path=self.save_path))
 
     # ------------------------------------------------------------ actions
 
     def _int(self, widget_id: str, default: int) -> int:
         text = self.query_one(f"#{widget_id}", Input).value.strip().replace(",", "")
-        return int(text) if text.isdigit() else default
+        if not text:
+            return default
+        if not text.isdigit():
+            raise RuleViolationError(strings.INVALID_NUMBER)
+        return int(text)
 
     def _seasons(self, widget_id: str) -> int:
         return int(str(self.query_one(f"#{widget_id}", Select).value))
@@ -770,8 +779,15 @@ class HubScreen(Screen[None]):
                 starters = list(team.roster)
                 if pid in starters:
                     starters.remove(pid)
-                    # pick the best eligible bench player to fill the gap
-                    bench = sorted(team.bench, key=lambda p: -world.players[p].average)
+                    # pick the best available bench player first, then fallback by rating
+                    bench = sorted(
+                        team.bench,
+                        key=lambda p: (
+                            not available_to_play(world.players[p], career.rules),
+                            -world.players[p].average,
+                            p,
+                        ),
+                    )
                     starters += bench[:1]
                 else:
                     weakest = min(starters, key=lambda p: world.players[p].average)

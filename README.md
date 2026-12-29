@@ -30,13 +30,14 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 6. [Tech Stack](#tech-stack)
 7. [Project Structure](#project-structure)
 8. [Getting Started](#getting-started)
-9. [Data Schemas](#data-schemas)
-10. [Sample Match Log](#sample-match-log)
-11. [Roadmap](#roadmap)
-12. [IP and Legal](#ip-and-legal)
-13. [Contributing](#contributing)
-14. [License](#license)
-15. [Glossary](#glossary)
+9. [How to Play](#how-to-play)
+10. [Data Schemas](#data-schemas)
+11. [Sample Match Log](#sample-match-log)
+12. [Roadmap](#roadmap)
+13. [IP and Legal](#ip-and-legal)
+14. [Contributing](#contributing)
+15. [License](#license)
+16. [Glossary](#glossary)
 
 ---
 
@@ -52,7 +53,7 @@ Inspired by the management genre (Football Manager, Esport Manager, Teamfight Ma
 | Agent kit | 2 skills + 1 ultimate |
 | Scope of v0.1 (MVP) | Tier 1 only: 4 regions × 12 teams, 12 agents, 7-map pool, a multi-year career on the 52-week ZPC circuit |
 | Language (v0.1) | English only |
-| Status | Design and prototype phase |
+| Status | v0.1.0 (first playable release) |
 
 **Design pillars**
 
@@ -173,12 +174,12 @@ Each player has:
 | Group | Fields |
 |---|---|
 | Identity | id, handle, real name, age, nationality, region |
-| Role | primary role, secondary role, role flexibility |
+| Role | primary role, secondary role |
 | Core attributes (0.00 to 20.00) | aim, reflexes, game_sense, positioning, utility, clutch, communication, mentality, consistency |
 | Hidden (0.00 to 20.00) | potential, injury_proneness, professionalism, ambition, loyalty |
-| Dynamic | form (-1 to +1), morale and fatigue (0 to 100), confidence |
+| Dynamic | form (-1 to +1), morale and fatigue (0 to 100) |
 | Agent pool | list of `{agent_id, mastery}` with mastery 0.00 to 20.00 |
-| Contract | wage, start, end, release clause, bonuses, squad status |
+| Contract | type (`pro`/`youth`), team, wage, start season, end season, optional release clause |
 | Traits | tags such as `entry_fragger`, `clutch_master`, `tilt_prone`, `leader` |
 
 **Rating scale.** Every rating is a float from 0.00 to 20.00 with at most 2 decimals. 10.00 is an average professional and 16 or more is world class. Internally, ratings are stored as integer hundredths so that saves and simulations stay exact.
@@ -249,8 +250,6 @@ Each map has:
 | site_profiles | Per-site attributes: openness, chokes, retake difficulty |
 | tags | `tight`, `open`, `vertical`, `long_range` |
 
-Players can have **map mastery** that adds a bonus on maps they have practiced.
-
 ### Match Simulation
 
 **Match flow**
@@ -307,31 +306,28 @@ Weapons (6 classes priced like Valorant, original names) live in `data/weapons.j
 ### Team Finance
 
 **Income**: the regional league's yearly subsidy (scaled by league reputation), monthly support for small clubs, half the ticket takings of every regional series, player streams, prize money for the top places, a bonus for qualifying for an international event, sponsors (35 brands in tiers D to S, up to 5 at once; brands make offers and the manager can ask them), advertising shoots, merchandise from fans, international event collections, transfer fees.
-**Expenses**: player wages, academy stipends, operations, travel to international events, transfer fees, buyouts.
+**Expenses**: player wages, academy stipends, staff wages and severance, operations (plus scale upkeep on cash reserves above 36 months of running costs), travel to international events, transfer fees, termination payouts.
 
 **Budgets**: the board gives a season pool split into wages, transfers, and academy; the manager re-splits it by dragging the budget bar on the Finances page. AI clubs obey the same budgets. Details: `docs/management.md` section 7.
 
-**Controls**: Space continues day by day until something needs you (N: one day, M: to your next match), Q/E or 1-9 and 0 switch pages (the first ten), [ and ] switch lists, Esc goes back, ? shows every shortcut. On match day Space plays the next round or half, and D hands the match to your head coach (or takes it back).
-
 Rules:
-- Budget is reviewed monthly; running a deficit lowers board confidence.
-- Sponsors have conditions (reputation threshold, results targets) and can be lost.
-- Sustained bankruptcy ends the career.
+- Budget and board confidence are reviewed monthly and at season close; running a deficit lowers board confidence.
+- Sponsors have minimum reputation requirements and placement/reputation bonus clauses.
+- Falling below the board confidence threshold or bankrupt limit leads to dismissal (with job offers to continue your career elsewhere).
 
 ### Scouting and Transfers
 
-- **Scouting** reveals attributes as ranges that narrow with more scouting time. Hidden attributes (potential, personality) take longer to uncover.
-- **Transfer market**: free agents, listed players, and contract buyouts. Offers consider wage, role in the team, team reputation, and player ambition.
-- **Contracts**: wage, length, bonuses, release clause, playing-time promises.
-- **Windows**: open in pre-season and mid-season, plus a limited emergency window.
+- **Scouting** reveals attributes as ranges (±5.00 when unscouted) that narrow with 2-week scout missions.
+- **Transfer market**: free agents, 16-17 year-old prospects, and contracted players (regional and abroad). Scout negotiation can lower prices or risk collapsed talks.
+- **Contracts**: pro contracts (1-3 seasons, wage, optional release clause) and youth academy contracts (1-2 seasons, fixed stipend).
+- **Windows**: open in pre-season, mid-season, and off-season, plus emergency signings when a roster drops below 5 eligible players.
 
 ### Training, Form, and Morale
 
-- **Training plan** (per player, weekly): up to three attributes to work on, and a practice / rest / stream split that adds up to 100, set by dragging a bar. Practice drives growth, rest clears fatigue, streaming earns money and fans.
+- **Training plan** (per player, weekly): up to three attributes to work on, and a practice / rest / stream split that adds up to 100, set by dragging a bar. Practice drives growth, rest clears fatigue and boosts morale, streaming earns money and fans.
 - **Form** moves with recent results and individual performance.
-- **Morale** responds to playing time, wages, team results, and team chemistry.
-- **Chemistry** grows with time together and shared practice, and affects communication-based bonuses.
-- **Fatigue** builds with heavy training and congested schedules; high fatigue increases injury risk and reduces performance.
+- **Morale** responds to match results, heavy rest plans, and random events (such as team retreats or locker-room conflicts).
+- **Fatigue** builds with matches, heavy training, and shoots; high fatigue increases burnout/injury event risk.
 
 ### Tournaments
 
@@ -351,10 +347,10 @@ All matches are best of 3; upper finals, lower finals, and grand finals are best
 ### AI Teams
 
 AI-managed teams:
-- Hold budgets and make signing and selling decisions by simple utility scoring
-- Choose tactics and agent compositions by role balance and map affinity
-- React to the meta: if an agent is dominant, AI teams adopt it with some delay
-- Are difficulty-scaled (more accurate scouting and better negotiation on higher difficulties)
+- Hold budgets and make signing, renewal, and transfer decisions within club budgets (with rich clubs shopping internationally, renewing starters at a premium, upgrading staff, and replacing bench depth when buying upgrades)
+- Choose tactics and map vetoes using team playstyle plus head-coach and analyst skills, and select distinct agents by mastery and map affinity
+- Call tactical timeouts through their head coach based on losing streaks and Feedback skill
+- *(Post-MVP)* Difficulty scaling and meta-adoption delay are planned for a future release
 
 ### Random Events
 
@@ -371,46 +367,52 @@ Decided on 2026-12-02 (see `docs/decisions.md`).
 | Engine and management logic | Python 3.12+ (`dataclass(slots=True)`, type hints) | Fast to write and tune; formulas read like the math |
 | Data and schemas | JSON + Pydantic v2 (boundary only) | Typed, range-checked loading; JSON Schema export |
 | Text UI | Textual (with Rich) | Full terminal UI on Windows, macOS, Linux |
-| Balance tools | Python + `multiprocessing`, pandas, matplotlib | Runs the real engine headless, analysis in the same codebase |
+| Balance tools | Python + `multiprocessing` (optional `analysis` group: numpy, pandas, matplotlib) | Runs the real engine headless in the same codebase |
 | Tests | pytest + Hypothesis + pytest-xdist | Unit, seed-based regression, and property tests |
-| Tooling | uv, ruff, pyright (strict), GitHub Actions | Reproducible env, lint/format, type checks, CI |
-| Distribution | `uv tool install` now; PyInstaller/Nuitka at M8 | |
+| Tooling | uv, ruff, pyright (strict on `src`), GitHub Actions | Reproducible env, lint/format, type checks, CI |
+| Distribution | PyInstaller one-folder release zips (Windows, Linux, macOS) + `uv tool install` | Built and self-tested via GitHub Actions |
 
 ---
 
 ## Project Structure
 
-Target layout. Items marked *(M2+)* do not exist yet.
-
 ```
 .
 ├── README.md
 ├── CLAUDE.md
-├── LICENSE              # MIT
+├── CHANGELOG.md
+├── THIRD_PARTY_NOTICES.md
+├── LICENSE                  # MIT
 ├── pyproject.toml / uv.lock
+├── packaging/
+│   └── launcher.py          # PyInstaller entry point
 ├── data/
 │   ├── agents.json
 │   ├── maps.json
-│   ├── tuning.json          # all balance constants
+│   ├── rules.json           # management, finance, staff, board, lifecycle rules
+│   ├── tuning.json          # match simulation balance constants
 │   ├── agent_matchups.json  # counters and synergies
 │   ├── weapons.json         # 18 weapons, 6 classes
 │   ├── shields.json
-│   ├── players.json         # generated (seeded)
-│   ├── teams.json           # generated (seeded)
+│   ├── players.json         # generated (seeded, 360 players)
+│   ├── teams.json           # generated (seeded, 48 teams)
 │   ├── tournaments.json     # ZPC circuit and calendar
 │   ├── events.json          # random events
-│   ├── sponsors.json
+│   ├── sponsors.json        # 35 brands across tiers D-S
 │   └── names/pools.json     # name pools for generation
 ├── src/tacsim/
-│   ├── core/                # seeded RNG, seed derivation, ratings, IDs
+│   ├── core/                # seeded PCG32 RNG, seed derivation, ratings, IDs
 │   ├── models/              # plain dataclasses
-│   ├── schema/              # Pydantic models and loaders for data files
-│   ├── sim/                 # round, engagement, economy, match, veto
-│   ├── management/          # finance, transfers, scouting, training, morale
-│   ├── competition/         # ZPC circuit, brackets, Circuit Points
-│   ├── ai/                  # AI team decisions
-│   ├── events/              # random event engine
-│   ├── ui/                  # Textual app
+│   ├── schema/              # Pydantic v2 models and loaders for data files
+│   ├── sim/                 # round, engagement, economy, match, modifiers
+│   ├── management/          # finance, contracts, scouting, development, staff, board
+│   ├── competition/         # ZPC circuit, brackets, progress, Circuit Points
+│   ├── ai/                  # match AI, head coach, roster AI, series runner
+│   ├── events/              # random event engine and inbox texts
+│   ├── worldgen/            # seeded generation of teams, players, and staff
+│   ├── analysis/            # balance metrics and parallel balance runner
+│   ├── career/              # day-by-day/weekly career loop, guide, inbox, persistence
+│   ├── ui/                  # Textual app (13 hub pages + start, series, job offers)
 │   └── save/                # serialization, versioning, migrations
 ├── tests/
 │   ├── unit/
@@ -420,12 +422,21 @@ Target layout. Items marked *(M2+)* do not exist yet.
 │   ├── validate_data.py
 │   ├── export_schemas.py
 │   ├── generate_world.py    # teams.json + players.json
-│   └── balance_sim.py       (M3)
+│   ├── sim_match.py
+│   ├── balance_sim.py
+│   ├── career_sim.py
+│   ├── playtest.py
+│   ├── ip_check.py
+│   ├── licenses.py
+│   └── build_release.py
 └── docs/
     ├── GDD.md
     ├── formulas.md
     ├── competition.md
+    ├── management.md
     ├── decisions.md
+    ├── legal.md
+    ├── playtest.md
     └── schemas/             # exported JSON Schemas
 ```
 
@@ -480,20 +491,22 @@ uv run zpc-manager
 New careers start with letters from your assistant manager in the inbox, and every page
 shows a short tip the first time you open it (switch tips off on the Guide page).
 
-1. **Start:** pick a team from the table, set a world seed, and press *Start career*. You can also load `saves/career.json`.
-2. **Hub (weekly):** press `n` to play the next week and `s` to save. The tabs are:
+1. **Start:** pick a team from the table, set a world seed, and press *Start career* — or click *Load saved game* to resume from your user saves folder (with fallback to a legacy `saves/career.json` checkout save).
+2. **Hub (day-by-day):** press `Space` to continue day by day until new mail or a match day (`N` advances 1 day, `M` advances to your next match), `Ctrl+S` to save, `Q`/`E` or `1`-`9` and `0` to switch pages, `[` and `]` to switch tabs/lists/months, `Esc` to go back, `?` to view every shortcut, and `Ctrl+Q` to quit. The 13 pages are:
    - **Home:** this week at a glance: next match, recent results, regional standings, a to-do list, club money, squad condition, the next two weeks, and the latest news.
    - **Inbox:** messages from your staff, the board, and the league, in a mail-client layout: folders, message list, reading pane.
-   - **Schedule:** a month calendar with every day: events, match days and results, transfer windows, wage days, and season dates. A season is a calendar year (week 1 starts on 1 January); [ and ] change the month.
-   - **Club:** your board's confidence and season goals (live ✓ / ✗) and the best of any club (standing, trophies, best players, staff, sponsors, playstyle, recent series) and its squad. Pick a club in the selector, or press Enter on a team in Competitions.
+   - **Schedule:** a month calendar with every day: events, match days and results, transfer windows, wage days, and season dates. A season is a calendar year (week 1 starts on 1 January); `[` and `]` change the month.
+   - **Club:** your board's confidence and season goals (live ✓ / ✗) and the profile of any club (standing, trophies, best players, staff, sponsors, playstyle, recent series) and its squad. Pick a club in the selector, or press Enter on a team in Competitions.
    - **Squad:** choose your five starters (*Start / bench*) and promote academy players.
-   - **Training:** each player's plan: attributes to work on and the practice / rest / stream bar; presets for the whole squad.
+   - **Training:** each player's plan: attributes to work on and the practice / rest / stream split bar; presets for the whole squad.
    - **Development:** your coaches' monthly report: every player's change in control, judgment, and mental attributes since last month, with each coach's notes.
    - **Staff:** your head coach, coaches, analyst, and scouts (ten skills each, 0 to 100); change roles, release, or hire from the staff market.
-   - **Market:** free agents, prospects, and players at other teams. Ratings of players you have not scouted are ranges 10 points wide (±5); *Send scout* narrows them. You can sign, sign to the academy, or bid, yourself or with *Scout negotiates* (a good negotiator gets a lower price, a weak one pays more or the talks collapse).
+   - **Transfers:** free agents, prospects, and players at other teams (in your region or abroad). Ratings of players you have not scouted are ranges 10 points wide (±5); *Send scout* narrows them. You can sign, sign to the academy, or bid, yourself or with *Scout negotiates* (a good negotiator gets a lower price, a weak one pays more or the talks collapse).
    - **Contracts:** renew or release your players.
-   - **Circuit:** your region's Circuit Points table and recent results.
-3. **Matches:** when your team has a series, the match screen opens. First comes your analyst's report on the opponent (none without an analyst), then the veto, then the side choice when it is yours. Press *Delegate to head coach* (D) at any time to let your head coach make every choice; their picks are shown one by one. Each map can be played in two ways, and you can switch between them before any round:
+   - **Finances:** overview ledger, finance director notes, interactive budget split bar (wages / transfers / academy), active sponsors & shoot offers, and brand market to ask for sponsorships.
+   - **Competitions:** regional and international brackets, standings, and Circuit Points for every region.
+   - **Guide:** full assistant manager handbook, keyboard shortcuts table, and toggle for first-visit page tips.
+3. **Matches:** when your team has a series, the match screen opens. First comes your analyst's report on the opponent (none without an analyst), then the veto, then the side choice when it is yours. Press *Delegate to head coach* (`D`) at any time to let your head coach make every choice; their picks are shown one by one. Shortcuts on match day: `Space` advances round/half/veto, `H` plays a half, `End`/`X` simulates to map end, `T` calls a tactical timeout, `O` re-prints the opponent report, and `M` toggles per-round / per-half mode. Each map can be played in two ways, switchable before any round:
    - **Per round:** before every round, choose the buy, the attack plan or defense setup, and whether to use ultimates. Buys and ultimates left on *Standard* follow the standard economy rules; nothing is decided by the AI.
    - **Per half:** set a half plan (plan, setup, buy policy, ultimate policy), then press *Play half*.
    - *Simulate to the end of the map* finishes the map with the current half plan.
@@ -624,12 +637,17 @@ Field names are `snake_case`. IDs are prefixed strings.
 
 ```json
 {
-  "version": 1,
+  "format": "tacsim-save",
+  "version": 4,
   "seed": 123456789,
-  "week": 7,
-  "player_team_id": "t_0003",
-  "world": { "teams": [], "players": [], "tournaments": [] },
-  "history": { "matches": [], "transfers": [], "finance": [] }
+  "manager_team_id": "t_0003",
+  "day": 0,
+  "world": { "season": 2027, "week": 7, "teams": [], "players": [] },
+  "circuit": {},
+  "finance": {},
+  "staff": {},
+  "board": {},
+  "inbox": []
 }
 ```
 
@@ -670,7 +688,7 @@ MVP: Sorrel (Ember) | 22 kills, 15 deaths, 9 assists | Rating 1.34
 | M7 Expansion | Global scope | ZPC Premiere I/II, ZPC Sovereign, travel, sponsors, events, staff |
 | M8 Release prep | Shareable build | Rename to ZPC Manager, guide, playtest bot, packaged builds, name and license checks |
 
-**Post-MVP ideas**: coaching staff, academy/youth team, meta-game patch system, modding support, localization, graphical UI.
+**Post-MVP ideas**: tier 2 with promotion/relegation, academy matches, AI difficulty scaling, meta-game patch system, modding support, localization, graphical UI.
 
 ---
 

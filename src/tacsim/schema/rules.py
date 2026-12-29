@@ -215,6 +215,9 @@ class FinanceRules(BaseModel):
     rich_wage_headroom_percent: Annotated[int, Field(ge=0, le=300)]  # for rich clubs
     rich_transfer_percent: Percent  # share of the surplus added to the transfer budget
     rich_renewal_premium_percent: Annotated[int, Field(ge=0, le=200)]  # starters' raise
+    rich_surplus_upkeep_permille: Annotated[
+        int, Field(ge=0, le=1000)
+    ]  # monthly scale upkeep per thousand of surplus funds
 
     @model_validator(mode="after")
     def _check(self) -> Self:

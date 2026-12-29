@@ -186,6 +186,8 @@ def bid_for_player(
     player = career.world.players[player_id]
     if player.contract is None:
         raise RuleViolationError(f"{player.handle} is a free agent; sign them instead")
+    if player.team_id == my_team(career).id:
+        raise RuleViolationError(f"{player.handle} is already on your team")
     if fee < valuation(player):
         return BidResult(False, f"rejected: they want at least {valuation(player):,}")
     return _complete_bid(career, player_id, fee=fee, wage=wage, seasons=seasons)
@@ -383,6 +385,8 @@ def bid_via_scout(
     player = career.world.players[player_id]
     if player.contract is None:
         raise RuleViolationError(f"{player.handle} is a free agent; sign them instead")
+    if player.team_id == my_team(career).id:
+        raise RuleViolationError(f"{player.handle} is already on your team")
     scout, fee = _talks(career, player, valuation(player))
     if fee > max_fee:
         return BidResult(False, f"{scout.name}: they want {fee:,}, over your limit")

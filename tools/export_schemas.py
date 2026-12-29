@@ -15,6 +15,7 @@ from pydantic import BaseModel, TypeAdapter
 from tacsim.schema.circuit import TournamentsSchema
 from tacsim.schema.content import AgentSchema, MapSchema, PlayerSchema, TeamSchema
 from tacsim.schema.equipment import AgentMatchupsSchema, ShieldSchema, WeaponSchema
+from tacsim.schema.rules import RulesSchema
 from tacsim.schema.tuning import TuningSchema
 from tacsim.schema.world import NamePoolsSchema, RandomEventSchema, SponsorSchema
 
@@ -37,6 +38,7 @@ OBJECT_FILES: dict[str, type[BaseModel]] = {
     "agent_matchups": AgentMatchupsSchema,
     "tournaments": TournamentsSchema,
     "name_pools": NamePoolsSchema,
+    "rules": RulesSchema,
 }
 
 
@@ -49,7 +51,9 @@ def main() -> int:
         schemas[name] = model.model_json_schema()
     for name, schema in sorted(schemas.items()):
         path = OUTPUT_DIR / f"{name}.schema.json"
-        path.write_text(json.dumps(schema, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        path.write_text(
+            json.dumps(schema, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+        )
         print(f"wrote {path.relative_to(REPO_ROOT)}")
     return 0
 

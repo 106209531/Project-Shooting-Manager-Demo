@@ -14,11 +14,14 @@ from tacsim.management import finance as money
 from tacsim.management.contracts import (
     RuleViolationError,
     available_to_play,
+    check_movement,
     eligible_to_play,
     promote_to_pro,
     renew,
     sign_pro,
     sign_youth,
+    terminate,
+    termination_payout,
     transfer,
 )
 from tacsim.management.windows import WindowCalendar
@@ -336,15 +339,42 @@ def _one_bid(
             ):
                 candidates.append(player)
     tries = RICH_CANDIDATES if rich else BID_CANDIDATES
+    window_id = calendar.window_id(world.season, world.week)
+    if window_id is None:
+        return 0
     for player in sorted(candidates, key=lambda p: (-p.average, p.id))[:tries]:
         fee = valuation(player)
         wage = market_wage(player)
-        if team.funds < fee + wage * BID_WAGE_RESERVE_MONTHS:
-            continue
-        if budgets is not None and not budgets.allows(team_id, wage=wage, fee=fee):
-            continue
+        release_id: str | None = None
+        release_cost = 0
+        freed_wage = 0
         if len(team.senior) >= rules.roster.senior_max:
-            break  # no roster room; the team keeps its squad this window
+            if not rich or not team.bench:
+                break  # no roster room; non-rich teams keep their squad this window
+            release_id = min(team.bench, key=lambda pid: (world.players[pid].average, pid))
+            bench_player = world.players[release_id]
+            release_cost = termination_payout(
+                world,
+                release_id,
+                payout_percent=rules.contracts.termination_min_percent,
+                rules=rules,
+            )
+            freed_wage = bench_player.contract.wage if bench_player.contract else 0
+        if team.funds < release_cost + fee + wage * BID_WAGE_RESERVE_MONTHS:
+            continue
+        if budgets is not None and not budgets.allows(team_id, wage=wage - freed_wage, fee=fee):
+            continue
+        try:
+            check_movement(world, player, team_id, window_id, rules)
+        except RuleViolationError:
+            continue
+        if release_id is not None:
+            terminate(
+                world,
+                release_id,
+                payout_percent=rules.contracts.termination_min_percent,
+                rules=rules,
+            )
         try:
             transfer(
                 world,

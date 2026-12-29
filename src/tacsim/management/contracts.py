@@ -322,8 +322,10 @@ def transfer(
     return payments
 
 
-def terminate(world: WorldState, player_id: str, *, payout_percent: int, rules: Rules) -> Payment:
-    """Mutual termination: the team pays a share of the remaining wages."""
+def termination_payout(
+    world: WorldState, player_id: str, *, payout_percent: int, rules: Rules
+) -> int:
+    """Payout owed when terminating ``player_id``'s contract at ``payout_percent``."""
     player = world.players[player_id]
     contract = player.contract
     _require(contract is not None, f"{player.handle} has no contract")
@@ -336,7 +338,17 @@ def terminate(world: WorldState, player_id: str, *, payout_percent: int, rules: 
     weeks_left = max(0, 41 - world.week) if seasons_left else 0
     weeks_left += max(0, seasons_left - 1) * 52
     remaining = contract.wage * weeks_left // 4
-    payment = Payment(contract.team_id, player.id, remaining * payout_percent // 100, "termination")
+    return remaining * payout_percent // 100
+
+
+def terminate(world: WorldState, player_id: str, *, payout_percent: int, rules: Rules) -> Payment:
+    """Mutual termination: the team pays a share of the remaining wages."""
+    player = world.players[player_id]
+    contract = player.contract
+    _require(contract is not None, f"{player.handle} has no contract")
+    assert contract is not None
+    amount = termination_payout(world, player_id, payout_percent=payout_percent, rules=rules)
+    payment = Payment(contract.team_id, player.id, amount, "termination")
     _pay(world, payment)
     _detach(world, player)
     player.contract = None

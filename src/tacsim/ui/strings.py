@@ -12,6 +12,10 @@ START_BUTTON = "Start career"
 LOAD_BUTTON = "Load saved game"
 NO_TEAM_SELECTED = "Select a team in the table first."
 NO_SAVE_FOUND = "No saved game found at {path}."
+LOAD_FAILED = "Could not load {path}: {error}."
+SAVE_FAILED = "Could not save to {path}: {error}."
+INVALID_SEED = "Enter a non-negative integer seed."
+INVALID_NUMBER = "Enter a whole number."
 LOADED = "Loaded {path}."
 
 # hub

@@ -205,3 +205,22 @@ def test_subsidy_tickets_and_qualification_bonus(data: DataSet) -> None:
     assert qualified and all(
         career.finance.teams[t].season["qualification"] == bonus for t in qualified
     )
+
+
+def test_surplus_upkeep_targets_rich_reserves_and_balances_ledger(data: DataSet) -> None:
+    career = Career(data, 11, manager_team_id=MANAGER)
+    world, rules = career.world, career.rules.finance
+    team = world.teams[MANAGER]
+    finance = career.finance.teams[MANAGER]
+    team.funds = money.monthly_costs(world, team, rules) * rules.rich_reserve_months
+    assert money.surplus_upkeep(world, team, rules) == 0
+    team.funds = 10_000_000
+    finance.month_start_funds = 10_000_000
+    expected_upkeep = money.surplus_upkeep(world, team, rules)
+    assert expected_upkeep > 0
+    start_funds = team.funds
+    for _ in range(4):
+        career.advance_week()
+    change = team.funds - start_funds
+    assert sum(finance.season.values()) == change
+    assert finance.season["operations"] <= -(money.operations(team, rules) + expected_upkeep) // 2

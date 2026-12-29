@@ -214,6 +214,11 @@ def surplus(world: WorldState, team: TeamRecord, rules: FinanceRules) -> int:
     return max(0, team.funds - reserve)
 
 
+def surplus_upkeep(world: WorldState, team: TeamRecord, rules: FinanceRules) -> int:
+    """Monthly scale upkeep on surplus cash above ``rich_reserve_months`` of costs."""
+    return surplus(world, team, rules) * rules.rich_surplus_upkeep_permille // 1000
+
+
 def is_rich(world: WorldState, team: TeamRecord, rules: FinanceRules) -> bool:
     return surplus(world, team, rules) > 0
 
@@ -713,7 +718,12 @@ def close_month(  # noqa: PLR0917 - one entry point for the career loop
         finance = state.teams[team_id]
         note(finance, Category.WAGES, -wages_paid.get(team_id, 0))
         book(team, finance, Category.STIPEND, stipend(team, rules))
-        book(team, finance, Category.OPERATIONS, -operations(team, rules))
+        book(
+            team,
+            finance,
+            Category.OPERATIONS,
+            -(operations(team, rules) + surplus_upkeep(world, team, rules)),
+        )
         book(team, finance, Category.MERCH, merch(finance, rules))
         for contract in list(finance.sponsors):
             book(team, finance, Category.SPONSORS, contract.monthly)

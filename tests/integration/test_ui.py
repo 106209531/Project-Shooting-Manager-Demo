@@ -23,17 +23,18 @@ from tacsim.ai.series import SeriesResult
 from tacsim.career import manager
 from tacsim.career.season import Career, SeriesTask
 from tacsim.management import finance as money
+from tacsim.management.contracts import RuleViolationError, sign_pro
 from tacsim.models.catalog import Region
 from tacsim.models.staff import StaffRole
 from tacsim.schema.loader import DataSet, validate_data_dir
 from tacsim.sim.match import MatchRunner
-from tacsim.ui import strings
+from tacsim.ui import paths, strings
 from tacsim.ui.app import StartScreen, TacsimApp
 from tacsim.ui.budget_bar import BudgetBar
 from tacsim.ui.hub_screen import HubScreen
 from tacsim.ui.keys import HelpScreen
 from tacsim.ui.series_screen import SeriesScreen
-from tacsim.ui.sortable_table import SortableTable, sort_value
+from tacsim.ui.sortable_table import FitTable, SortableTable, sort_value
 from tacsim.ui.split_bar import SplitBar
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
@@ -492,3 +493,103 @@ def test_sort_values() -> None:
     assert sort_value("Veto/Pick 57") == (0, 57.0, "")
     assert sort_value("45%") == (0, 45.0, "")
     assert sort_value("abc") > sort_value("99")
+
+
+def test_start_screen_handles_bad_save_and_invalid_seed(
+    data: DataSet, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(_start_errors(data, tmp_path, monkeypatch))
+
+
+async def _start_errors(data: DataSet, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    bad_save = tmp_path / "career.json"
+    bad_save.write_text("{corrupt", encoding="utf-8")
+    monkeypatch.setattr(paths, "save_to_load", lambda: bad_save)
+    app = TacsimApp(data)
+    async with app.run_test(size=(160, 50)) as pilot:
+        assert isinstance(app.screen, StartScreen)
+        await pilot.click("#load")
+        await pilot.pause()
+        assert isinstance(app.screen, StartScreen)
+        assert "Could not load" in str(app.screen.query_one("#message", Static).render())
+
+        app.screen.query_one("#seed", Input).value = "abc"
+        await pilot.click("#start")
+        await pilot.pause()
+        assert isinstance(app.screen, StartScreen)
+        assert strings.INVALID_SEED in str(app.screen.query_one("#message", Static).render())
+
+
+def test_market_abroad_and_starter_toggle_and_number_validation(data: DataSet) -> None:
+    asyncio.run(_market_and_squad_fixes(data))
+
+
+async def _market_and_squad_fixes(data: DataSet) -> None:
+    app = TacsimApp(data)
+    async with app.run_test(size=(170, 50)) as pilot:
+        await pilot.click("#start")
+        await pilot.pause()
+        hub = app.screen
+        assert isinstance(hub, HubScreen)
+        career = hub.career
+        team = manager.my_team(career)
+
+        # Own foreign-origin player must never appear in Players abroad.
+        own_starter = career.world.players[team.roster[0]]
+        other_region = next(r for r in Region if r is not team.region)
+        own_starter.region = other_region
+        hub.show_page("market")
+        hub.query_one("#market_kind", Select).value = "abroad"
+        await pilot.pause()
+        market_table = hub.query_one("#market", DataTable)
+        listed_keys = {str(row.key.value) for row in market_table.ordered_rows}
+        assert own_starter.id not in listed_keys
+        for pid in listed_keys:
+            contract = career.world.players[pid].contract
+            assert contract is not None
+            assert contract.team_id != team.id
+            assert career.world.teams[contract.team_id].region is not team.region
+
+        # Bidding on own player raises RuleViolationError cleanly.
+        with pytest.raises(RuleViolationError, match="already on your team"):
+            manager.bid_for_player(career, own_starter.id, fee=1_000_000, wage=5000, seasons=1)
+
+        # Invalid non-numeric wage shows an error message instead of defaulting silently.
+        hub.query_one("#market_wage", Input).value = "-50"
+        hub.query_one("#sign", Button).press()
+        await pilot.pause()
+        assert strings.INVALID_NUMBER in str(hub.query_one("#message", Static).render())
+
+        # toggle_starter prefers a healthy available bench player over an injured one.
+        injured_bench = team.bench[0]
+        healthy_bench = next(
+            p.id
+            for p in career.world.active_players()
+            if p.contract is None and p.age >= career.rules.ages.pro_min
+        )
+        sign_pro(
+            career.world,
+            healthy_bench,
+            team.id,
+            wage=2000,
+            seasons=1,
+            calendar=career.calendar,
+            rules=career.rules,
+        )
+        career.world.players[injured_bench].unavailable_weeks = 2
+        for attr in career.world.players[injured_bench].ratings:
+            career.world.players[injured_bench].ratings[attr] = 1900
+        for attr in career.world.players[healthy_bench].ratings:
+            career.world.players[healthy_bench].ratings[attr] = 1000
+        hub.refresh_all()
+        hub.show_page("squad")
+        squad_table = hub.query_one("#squad", FitTable)
+        starter_row = next(
+            i for i, row in enumerate(squad_table.ordered_rows) if str(row.key.value) in team.roster
+        )
+        squad_table.move_cursor(row=starter_row)
+        await pilot.pause()
+        hub.query_one("#toggle_starter", Button).press()
+        await pilot.pause()
+        assert healthy_bench in team.roster
+        assert injured_bench in team.bench

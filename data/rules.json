@@ -342,7 +342,8 @@
     "rich_reserve_months": 36,
     "rich_wage_headroom_percent": 60,
     "rich_transfer_percent": 60,
-    "rich_renewal_premium_percent": 40
+    "rich_renewal_premium_percent": 40,
+    "rich_surplus_upkeep_permille": 20
   },
   "staff": {
     "slots": {
